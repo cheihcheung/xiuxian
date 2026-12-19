@@ -50,6 +50,21 @@ BMYL.RenderScenes = {
             ${chObj.trialKey === "huashen" && (!s.spiritAttack || !s.spiritAttack.huafanDone) ? `<button class="jade-btn primary sm" id="btn-quest-huafan">化凡悟道</button>` : ""}
             <button class="jade-btn sm" id="btn-quest-replay">剧情回放</button>
           </div>
+          ${(() => {
+            const sqs = ((BMYL.Quests && BMYL.Quests.SIDE_QUESTS) || [])
+              .filter(sq => !(s.claimedSideQuests || []).includes(sq.id) && s.level >= (sq.lvReq || 1))
+              .slice(0, 3);
+            if (!sqs.length) return "";
+            return `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(230,179,85,0.28);display:flex;flex-direction:column;gap:3px;font-size:11px;">
+              ${sqs.map(sq => {
+                const p = BMYL.Turn.getSideQuestProgress(s, sq);
+                return `<div style="display:flex;justify-content:space-between;gap:8px;color:${p.ready ? "var(--jade-bright)" : "var(--text-sub)"};">
+                  <span>▸ [支线] ${sq.title}</span>
+                  <strong>${p.ready ? "可领奖!" : p.label}</strong>
+                </div>`;
+              }).join("")}
+            </div>`;
+          })()}
         </div>`;
     } else if (s.mode === "sandbox") {
       const gateLv = Number(Object.keys(BMYL.Constants.TRIAL_GATES).find(g => s.level <= Number(g)));
@@ -70,10 +85,15 @@ BMYL.RenderScenes = {
         </div>`;
     }
 
-    // 8 格百艺入口（需求 09：已激活排前面，未解锁排后面！）
+    // 首页百艺入口（已激活排前面，未解锁排后面！任务/人物/灵宠直达！）
+    const claimableSq = ((BMYL.Quests && BMYL.Quests.SIDE_QUESTS) || []).filter(sq => BMYL.Turn.getSideQuestProgress(s, sq).ready).length;
     const rawEntries = [
+      { key: "quests",  label: "任务中心", icon: "medal",   unlocked: true, sub: claimableSq ? `可领奖 ${claimableSq}` : `支线24/主线84`, focal: claimableSq > 0, act: () => BMYL.RenderModals.openQuests(app) },
       { key: "furnace", label: "百炼炉",  icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
       { key: "bag",     label: "储物袋",  icon: "qi",      unlocked: true, sub: "4列格子", act: () => BMYL.RenderModals.openBag(app) },
+      { key: "npcs",    label: "人物志",  icon: "party",   unlocked: true, sub: `全${(BMYL.NPCs || []).length}人`, act: () => BMYL.RenderModals.openNpcs(app) },
+      { key: "pets",    label: "灵宠进化", icon: "wish",    unlocked: true, sub: `${(s.pets || []).length}/8 三阶`, act: () => BMYL.RenderModals.openPetEvo(app) },
+      { key: "catalog", label: "百艺图鉴", icon: "map",     unlocked: true, sub: `${BMYL.Compendium ? BMYL.Compendium.total : 731}条全谱`, act: () => BMYL.RenderModals.openCatalog() },
       { key: "alchemy", label: "丹房炼丹", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "alchemy"), sub: "必出极品", act: () => { app.furnaceTab = "dan"; app.switchScene("furnace"); } },
       { key: "garden",  label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), sub: "回元灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
       { key: "forge",   label: "炉铸炼器", icon: "repair",  unlocked: BMYL.State.isUnlocked(s, "forge"), sub: "道源锻造", act: () => { app.furnaceTab = "forge"; app.switchScene("furnace"); } },

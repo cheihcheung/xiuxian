@@ -152,6 +152,15 @@ BMYL.State = (function () {
       alchemistRank: 0,
       valleyRuns: {},
 
+      // 多流派玩法 / 支线进度 / 真天劫与死因
+      playstyle: "alchemy",
+      claimedSideQuests: [],
+      tribulation: null,
+      diedCause: null,
+      petEvoStage: {},
+      equippedTech: "XG-01",
+      equippedTreasures: [],
+
       // 丹霞学院丹道大比状态 + 地火炼气塔/强榜/散仙状态
       danCompDone: false,
       pagodaBest: 0,
@@ -338,6 +347,13 @@ BMYL.State = (function () {
     if (typeof s.sect.incense !== "number") s.sect.incense = 0;
     if (typeof s.sect.spiritLv !== "number") s.sect.spiritLv = 1;
     if (!s.sect.role) s.sect.role = "杂役";
+    if (!s.playstyle) s.playstyle = "alchemy";
+    if (!Array.isArray(s.claimedSideQuests)) s.claimedSideQuests = [];
+    if (typeof s.tribulation === "undefined") s.tribulation = null;
+    if (typeof s.diedCause === "undefined") s.diedCause = null;
+    if (!s.petEvoStage) s.petEvoStage = {};
+    if (!s.equippedTech) s.equippedTech = "XG-01";
+    if (!Array.isArray(s.equippedTreasures)) s.equippedTreasures = [];
     return s;
   }
 

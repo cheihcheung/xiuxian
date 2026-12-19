@@ -1292,6 +1292,263 @@ BMYL.Turn = (function () {
     return { ok: true, chObj, playScene };
   }
 
+  // ========= v4.0 多流派 / 可见支线任务 / 灵宠三阶进化 / 真·多波天劫与身死道消 =========
+
+  function setPlaystyle(s, key) {
+    const ps = (BMYL.Playstyles || []).find(p => p.key === key);
+    if (!ps) return { ok: false, msg: "未知流派。" };
+    s.playstyle = key;
+    BMYL.State.addLog(s, `切换主修流派：【${ps.name}】（${ps.bonus}）`, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg: `已切至【${ps.name}】！` };
+  }
+
+  function getSideQuestProgress(s, sq) {
+    const claimed = (s.claimedSideQuests || []).includes(sq.id);
+    if (claimed) return { cur: 1, max: 1, ready: false, claimed: true, label: "已领奖" };
+    let cur = 0, max = sq.target || sq.qty || 1;
+    switch (sq.kind) {
+      case "turnin":
+      case "itemOwn":
+        cur = s.items[sq.itemId] || 0; max = sq.qty || 1; break;
+      case "actionCount":
+        cur = s.actionCount || 0; max = sq.target || 1; break;
+      case "recipes":
+        cur = (s.unlockedRecipes || []).length; max = sq.target || 5; break;
+      case "alchemist":
+        cur = s.alchemistRank || 0; max = sq.target || 1; break;
+      case "valley":
+        cur = Object.values(s.valleyRuns || {}).reduce((a, b) => a + b, 0); max = sq.target || 1; break;
+      case "pagoda":
+        cur = s.pagodaBest || 0; max = sq.target || 1; break;
+      case "arena":
+        cur = (s.arenaBeaten || []).length; max = sq.target || 1; break;
+      case "fusedFlames":
+        cur = (s.fusedFlames || []).length; max = sq.target || 2; break;
+      case "incense":
+        cur = (s.sect && s.sect.incense) || 0; max = sq.target || 50; break;
+      case "compMax":
+        cur = Object.values(s.compStage || {}).filter(v => v >= 4).length; max = sq.target || 1; break;
+      default:
+        cur = 0; max = 1;
+    }
+    const ready = cur >= max && s.level >= (sq.lvReq || 1);
+    const label = s.level < (sq.lvReq || 1) ? `需Lv${sq.lvReq}` : `${Math.min(cur, max)}/${max}`;
+    return { cur, max, ready, claimed: false, label };
+  }
+
+  function claimSideQuest(s, sqId) {
+    const sq = (BMYL.Quests && BMYL.Quests.SIDE_QUESTS || []).find(x => x.id === sqId);
+    if (!sq) return { ok: false, msg: "无此支线任务。" };
+    const prog = getSideQuestProgress(s, sq);
+    if (prog.claimed) return { ok: false, msg: "该任务已领取奖励。" };
+    if (!prog.ready) return { ok: false, msg: `条件未满（${prog.label}）` };
+    if (sq.kind === "turnin") s.items[sq.itemId] -= (sq.qty || 1);
+    s.claimedSideQuests = s.claimedSideQuests || [];
+    s.claimedSideQuests.push(sqId);
+    const curName = BMYL.Constants.getCurrencyName(s.level);
+    s.stones += sq.rewardStones || 0;
+    s.exp += sq.rewardExp || 0;
+    if (s.sect) s.sect.incense = (s.sect.incense || 0) + (sq.rewardIncense || 0);
+    checkAutoLevelUp(s);
+    BMYL.Audio.seal();
+    const msg = `完成支线【${sq.title}】！得${curName}+${sq.rewardStones}、修为+${sq.rewardExp}、香火+${sq.rewardIncense || 0}！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.recordChronicle(s, "支线", msg);
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function evolvePet(s, petId) {
+    const chain = (BMYL.Compendium && BMYL.Compendium.petEvoChains || []).find(c => c.id === petId);
+    if (!chain) return { ok: false, msg: "无此灵宠进化链。" };
+    if (!(s.pets || []).includes(petId)) return { ok: false, msg: "尚未收服此灵宠。" };
+    s.petEvoStage = s.petEvoStage || {};
+    const cur = s.petEvoStage[petId] || 0; // 0=灵宠 1=仙兽 2=仙宠终态
+    if (cur >= 2) return { ok: false, msg: `【${chain.final}】已达终态！` };
+    const lvNeed = cur === 0 ? 15 : 91;
+    const essNeed = cur === 0 ? 12 : 40;
+    const stNeed = cur === 0 ? 35 : 150;
+    if (s.level < lvNeed) return { ok: false, msg: `需主角达 Lv${lvNeed} 方可进化！` };
+    if (s.ess < essNeed || s.stones < stNeed) return { ok: false, msg: `需道源×${essNeed} + 货币×${stNeed}！` };
+    s.ess -= essNeed; s.stones -= stNeed;
+    s.petEvoStage[petId] = cur + 1;
+    const newName = cur === 0 ? chain.mid : chain.final;
+    BMYL.Audio.breakthrough();
+    const msg = `灵宠蜕变！晋升为【${newName}】（${chain.perk}）！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg, stage: cur + 1, name: newName };
+  }
+
+  // 真·多波天劫 / 雷劫 / 天道惩罚配置（低阶轻警示，高阶致命可身死道消！）
+  function getTribulationProfile(s, trialKey) {
+    const trial = BMYL.Story.TRIALS[trialKey];
+    if (!trial) return null;
+    const tlv = trial.targetLv;
+    let waves = 1, tierName = "清风小雷劫", basePct = 0.14, fatal = false;
+    if (tlv >= 231)      { waves = 9; tierName = "混沌灭世神雷 · 天道清算"; basePct = 0.34; fatal = true; }
+    else if (tlv >= 181) { waves = 7; tierName = "九霄神罚雷劫"; basePct = 0.30; fatal = true; }
+    else if (tlv >= 141) { waves = 7; tierName = "大罗界压仙劫"; basePct = 0.28; fatal = true; }
+    else if (tlv >= 91)  { waves = 6; tierName = "九重仙元天劫"; basePct = 0.25; fatal = true; }
+    else if (tlv >= 81)  { waves = 9; tierName = "九九紫霄渡劫雷"; basePct = 0.26; fatal = true; }
+    else if (tlv >= 51)  { waves = 5; tierName = "灵界紫霄雷劫"; basePct = 0.22; fatal = true; }
+    else if (tlv >= 41)  { waves = 4; tierName = "化神问心天罚"; basePct = 0.20; fatal = true; }
+    else if (tlv >= 31)  { waves = 3; tierName = "照胆心魔雷劫"; basePct = 0.18; fatal = false; }
+    else if (tlv >= 21)  { waves = 3; tierName = "三九丹霞雷劫"; basePct = 0.16; fatal = false; }
+    const debt = (s.karma && s.karma.debt) || 0;
+    const karmaPenalty = Math.min(0.6, debt * 0.015);
+    const arrayResist = Math.min(0.35, ((s.activeFormations || []).length) * 0.07);
+    const styleResist = s.playstyle === "array" ? 0.12 : s.playstyle === "body" ? 0.08 : 0;
+    return { trialKey, trial, waves, tierName, basePct, karmaPenalty, arrayResist, styleResist, fatal };
+  }
+
+  function startTribulation(s, trialKey) {
+    if (trialKey === "shenwang" && (!s.sect || (s.sect.incense || 0) < 200)) {
+      return { ok: false, msg: `神王香火门槛未满！须至少凝聚 200 香火愿力（当前 ${(s.sect && s.sect.incense) || 0}）。` };
+    }
+    if (trialKey === "huashen" && (!s.spiritAttack || !s.spiritAttack.huafanDone)) {
+      return { ok: false, needHuafan: true, msg: "心境未满！欲破化神，须先完成【化凡悟道】凝出意境！" };
+    }
+    const prof = getTribulationProfile(s, trialKey);
+    if (!prof) return { ok: false, msg: "无此道试。" };
+    const st = BMYL.Math.calcStats(s);
+    if (s.hp < Math.round(st.hpMax * 0.35)) s.hp = Math.round(st.hpMax * 0.35);
+    const tb = {
+      trialKey,
+      name: prof.trial.name,
+      targetRealm: prof.trial.targetRealm,
+      targetLv: prof.trial.targetLv,
+      tierName: prof.tierName,
+      wave: 1,
+      maxWaves: prof.waves,
+      basePct: prof.basePct,
+      karmaPenalty: prof.karmaPenalty,
+      arrayResist: prof.arrayResist + prof.styleResist,
+      fatal: prof.fatal,
+      logs: [`苍穹乌云聚拢！${prof.tierName}（共 ${prof.waves} 道天雷）降临！${prof.karmaPenalty > 0 ? `业力加重天罚 +${Math.round(prof.karmaPenalty * 100)}%！` : ""}`],
+      done: false,
+      passed: false,
+      died: false,
+      looseImmortal: false
+    };
+    s.tribulation = tb;
+    BMYL.State.save(s);
+    return { ok: true, tribulation: tb };
+  }
+
+  function stepTribulation(s, choice) {
+    const tb = s.tribulation;
+    if (!tb || tb.done) return { ok: false, msg: "当前无进行中的天劫。" };
+    const st = BMYL.Math.calcStats(s);
+    const waveMul = 0.72 + (tb.wave / tb.maxWaves) * 0.65;
+    let rawDmg = Math.max(12, Math.round(st.hpMax * tb.basePct * waveMul * (1 + tb.karmaPenalty) * (1 - tb.arrayResist)));
+    if (s.items["ART-DFZ"] > 0) rawDmg = Math.round(rawDmg * 0.8); // 定风珠减伤
+
+    let mit = 1.0, note = "";
+    if (choice === "sancai" && tb.trialKey === "dujie") {
+      tb.done = true; tb.passed = false; tb.looseImmortal = true;
+      s.isLooseImmortal = true;
+      s.hp = Math.max(1, Math.round(st.hpMax * 0.3));
+      s.exp = Math.round(s.exp * 0.7);
+      s.tribulation = null;
+      const msg = "渡劫危急关头，你祭八卦炉护魂兵解，避开黑白无常勾魂锁链，转修【散仙】保得一命！";
+      BMYL.State.addLog(s, msg, "warn");
+      BMYL.State.recordChronicle(s, "散仙", msg);
+      BMYL.State.save(s);
+      return { ok: true, done: true, passed: false, looseImmortal: true, msg };
+    } else if (choice === "furnace") {
+      if ((s.furnace.wall || 0) >= 8) {
+        s.furnace.wall -= 8; mit = 0.38;
+        note = "祭太清八卦炉吞雷护主（炉壁-8），";
+      } else {
+        mit = 0.9; note = "炉壁濒裂勉强挡了一瞬，";
+      }
+    } else if (choice === "talisman") {
+      const talId = Object.keys(s.items).find(id => s.items[id] > 0 && BMYL.Catalog.items[id] && BMYL.Catalog.items[id].cat === "talisman");
+      if (talId) {
+        s.items[talId] -= 1; mit = 0.25;
+        note = `燃【${BMYL.Catalog.items[talId].name}】引雷偏折，`;
+      } else {
+        mit = 1.0; note = "储物袋无符可燃！硬吃此雷，";
+      }
+    } else if (choice === "pill") {
+      const pId = Object.keys(s.items).find(id => s.items[id] > 0 && BMYL.Catalog.items[id] && BMYL.Catalog.items[id].cat === "pill");
+      if (pId) {
+        s.items[pId] -= 1; mit = 0.52;
+        s.hp = Math.min(st.hpMax, s.hp + Math.round(st.hpMax * 0.2));
+        s.status.heartDemon = Math.max(0, s.status.heartDemon - 12);
+        note = `服【${BMYL.Catalog.items[pId].name}】稳心护元（回血20%），`;
+      } else {
+        mit = 1.0; note = "无丹可服！";
+      }
+    } else if (choice === "tank") {
+      mit = 1.0;
+      s.body.筋骨 += 2;
+      s.insightBonus += 1;
+      note = "咬牙肉身淬雷（筋骨+2 · 悟性+1）！";
+    }
+
+    const dmg = Math.max(5, Math.round(rawDmg * mit));
+    s.hp = Math.max(0, s.hp - dmg);
+    tb.logs.push(`第 ${tb.wave}/${tb.maxWaves} 道天雷：${note}受雷伤 -${dmg}（剩余气血 ${s.hp}/${st.hpMax}）。`);
+    BMYL.Audio.hit(true);
+
+    if (s.hp <= 0) {
+      tb.done = true; tb.passed = false;
+      if (tb.fatal) {
+        tb.died = true;
+        s.diedCause = `渡【${tb.tierName} · ${tb.name}】第 ${tb.wave} 道天雷失败，肉身崩解、身死道消！`;
+        s.hp = 0;
+        BMYL.State.addLog(s, s.diedCause, "warn");
+        BMYL.State.recordChronicle(s, "坐化", s.diedCause);
+        s.tribulation = null;
+        BMYL.Audio.fail();
+        BMYL.State.save(s);
+        return { ok: true, done: true, passed: false, died: true, msg: s.diedCause };
+      } else {
+        s.hp = Math.max(1, Math.round(st.hpMax * 0.25));
+        s.exp = Math.round(s.exp * 0.8);
+        s.status.injury = "雷震轻伤";
+        s.status.injuryDays = 20;
+        s.tribulation = null;
+        const msg = `低阶雷劫受挫（经脉微震、修为-20%），幸未伤及本源，养伤后再冲！`;
+        BMYL.State.addLog(s, msg, "warn");
+        BMYL.Audio.fail();
+        BMYL.State.save(s);
+        return { ok: true, done: true, passed: false, died: false, msg };
+      }
+    }
+
+    if (tb.wave >= tb.maxWaves) {
+      const oldLv = s.level;
+      const trial = BMYL.Story.TRIALS[tb.trialKey];
+      if (trial && (s.items[trial.pill] || 0) > 0) s.items[trial.pill] -= 1;
+      s.level = Math.max(s.level + 1, tb.targetLv);
+      s.exp = Math.max(0, s.exp - BMYL.Math.getExpNext(oldLv));
+      BMYL.Math.growBodyOnLevelUp(s, oldLv, s.level);
+      const r = BMYL.Math.getRealm(s.level);
+      s.lifespan.base = r.lifespan;
+      s.lifespan.max = r.lifespan + s.lifespan.bonus;
+      const newSt = BMYL.Math.calcStats(s);
+      s.hp = newSt.hpMax; s.qi = newSt.qiMax; s.load = 0;
+      s.chapterTrialCleared = true;
+      s.karma.merit = (s.karma.merit || 0) + (tb.maxWaves >= 6 ? 15 : 5);
+      tb.done = true; tb.passed = true;
+      const msg = `挺过全部 ${tb.maxWaves} 道【${tb.tierName}】！晋入【${tb.targetRealm}】(Lv${s.level})，寿元升至 ${s.lifespan.max} 岁！`;
+      BMYL.State.addLog(s, msg, "epic");
+      BMYL.State.recordChronicle(s, "渡劫", msg);
+      s.tribulation = null;
+      BMYL.Audio.breakthrough();
+      BMYL.State.save(s);
+      return { ok: true, done: true, passed: true, msg };
+    }
+
+    tb.wave += 1;
+    BMYL.State.save(s);
+    return { ok: true, done: false, tribulation: tb };
+  }
+
   return {
     applyEffect, checkAutoLevelUp, performAction, advanceDays, tickLife,
     unlockGardenPlot, plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
@@ -1301,6 +1558,8 @@ BMYL.Turn = (function () {
     recruitDisciple, setDiscipleRole, dispatchDisciple, advanceCompanionQuest,
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,
+    setPlaystyle, getSideQuestProgress, claimSideQuest, evolvePet,
+    getTribulationProfile, startTribulation, stepTribulation,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter
   };
 })();

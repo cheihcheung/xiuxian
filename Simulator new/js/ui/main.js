@@ -103,6 +103,7 @@ BMYL.App = {
     document.querySelectorAll(".scene-tab").forEach(btn => btn.addEventListener("click", () => this.switchScene(btn.dataset.scene)));
     document.getElementById("hud-player-card").addEventListener("click", () => BMYL.RenderModals.openCharSheet(this));
     document.getElementById("btn-ap-info").addEventListener("click", () => BMYL.RenderModals.openApInfo());
+    document.getElementById("btn-open-quests")?.addEventListener("click", () => BMYL.RenderModals.openQuests(this));
     // 菜单按钮
     document.getElementById("btn-open-menu").addEventListener("click", () => BMYL.RenderModals.openMenu(this));
     // 实时生命线流速切换（暂停 / 1× / 5×）

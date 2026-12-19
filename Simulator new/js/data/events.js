@@ -1,8 +1,8 @@
-/* 补全版：36 条分界域旬末事件 + 16 条奇遇事件（填补 v0.9 §8.2 待细化项） */
+﻿/* 补全版：36 条分界域周期事件 + 16 条奇遇事件（填补 v0.9 §8.2 待细化项） */
 window.BMYL = window.BMYL || {};
 
 BMYL.Events = {
-  // 36 条手写旬末事件（分档：small / opportunity / friction / risk）
+  // 36 条手写周期事件（分档：small / opportunity / friction / risk）
   XUN_POOL: [
     // --- 日常小事件（small） ---
     { id: "EVT-01", tier: "small", realm: "any", title: "阿团偷吃灵谷",
@@ -66,7 +66,7 @@ BMYL.Events = {
         { text: "泡壶赤檀灵茶围炉听故事", tag: "心魔-6｜心情+8", eff: { demon: -6, mood: 8 } }
       ] },
     { id: "EVT-11", tier: "small", realm: "any", title: "丹渣堆生出暖意",
-      text: "腐熟了一旬的回元灰冒出淡淡白气，温度恰好，正是极好的田肥。",
+      text: "腐熟了十天的回元灰冒出淡淡白气，温度恰好，正是极好的田肥。",
       options: [
         { text: "立刻收入灰缸备用", tag: "回元灰+2", eff: { items: { "HUI-01": 2 } } },
         { text: "分出一份给灵田试肥", tag: "田力+1｜青芜草+1", eff: { fieldFert: 1, items: { "CAO-001": 1 } } }
@@ -117,7 +117,7 @@ BMYL.Events = {
         { text: "赠他一份回元灰配比", tag: "容+0.3｜灵愿+3", eff: { wish: 3, dao: { 容: 0.3 } } }
       ] },
     { id: "EVT-19", tier: "opportunity", realm: "any", title: "灵泉小涨",
-      text: "今旬灵脉清朗，院角泉眼咕嘟咕嘟多涌出几缕甘洌灵水。",
+      text: "近日灵脉清朗，院角泉眼咕嘟咕嘟多涌出几缕甘洌灵水。",
       options: [
         { text: "装瓶储备", tag: "灵泉水+3", eff: { items: { "CAO-075": 3 } } },
         { text: "就地静坐纳灵", tag: "修为+55｜负荷-15%", eff: { exp: 55, loadPct: -0.15 } }
@@ -169,7 +169,7 @@ BMYL.Events = {
     { id: "EVT-27", tier: "friction", realm: "any", title: "灵脉微微渗浊",
       text: "地脉节点冒出一缕浑黄浊气，田叶边缘略微发蔫。",
       options: [
-        { text: "休耕半旬净浊", tag: "浊气-5｜灵田产暂缓", eff: { turbidity: -5 } },
+        { text: "休耕五天净浊", tag: "浊气-5｜灵田产暂缓", eff: { turbidity: -5 } },
         { text: "以封蚀符镇压", tag: "封蚀符-1｜浊气-8", eff: { items: { "FU-023": -1 }, turbidity: -8 } }
       ] },
     { id: "EVT-28", tier: "friction", realm: "any", title: "同伴旧伤微痛",
@@ -179,7 +179,7 @@ BMYL.Events = {
         { text: "请医购买药膏", tag: "灵石-8｜心情+8", eff: { stones: -8, mood: 8 } }
       ] },
     { id: "EVT-29", tier: "friction", realm: "any", title: "炉壁积灰过厚",
-      text: "连轴转了好几旬，炉壁内侧结了一层暗红焦垢，温度偏高。",
+      text: "连轴转了好些天，炉壁内侧结了一层暗红焦垢，温度偏高。",
       options: [
         { text: "仔细刮下作炉壁灰", tag: "回元灰+1｜炉壁+6", eff: { items: { "HUI-01": 1 }, wallAdd: 6 } },
         { text: "草草继续烧火", tag: "炉壁-8｜浊气+2", eff: { wallAdd: -8, turbidity: 2 } }
@@ -240,7 +240,7 @@ BMYL.Events = {
     { id: "ENC-06", name: "残破铜钟共鸣", minLv: 9, cost: "负荷+20%", text: "一口锈钟随百炼炉共振，震出一缕锻骨金气。", eff: { loadPct: 0.2, body: { 筋骨: 5 }, exp: 200 } },
     { id: "ENC-07", name: "雷击古椿", minLv: 14, cost: "气血-20%", text: "雷暴过后，山崖古椿焦芯里凝着一段百年雷击木。", eff: { hpPct: -0.2, items: { "CAO-018": 2 }, exp: 260 } },
     { id: "ENC-08", name: "茶楼旧闻·神火考残页", minLv: 11, cost: "灵石-12", text: "说书人悄悄塞给你一页发黄残书，记载着“九天离火实为南明离火误传”。", eff: { stones: -12, insight: 2, exp: 240, dao: { 问: 0.4 } } },
-    { id: "ENC-09", name: "无主小灵泉", minLv: 16, cost: "花一旬整修", text: "在山谷背阴处发现一汪微弱灵泉，汲取一缕清液洗髓经脉。", eff: { body: { 经脉: 6 }, toxin: -1.5, exp: 420 } },
+    { id: "ENC-09", name: "无主小灵泉", minLv: 16, cost: "花十天整修", text: "在山谷背阴处发现一汪微弱灵泉，汲取一缕清液洗髓经脉。", eff: { body: { 经脉: 6 }, toxin: -1.5, exp: 420 } },
     { id: "ENC-10", name: "器匠古锤印", minLv: 20, cost: "炉材-4", text: "天工器冢暗格里发现刻着“百炼”二字的试锤石，与父锤同源。", eff: { items: { "CAI-001": -4 }, wallAdd: 20, body: { 筋骨: 8 }, insight: 2 } },
     { id: "ENC-11", name: "浮光贝珠", minLv: 26, cost: "耗灵力30%", text: "潮滩拾得一枚含着潮汐韵律的珍珠，神魂顿时澄明。", eff: { qiPct: -0.3, body: { 神魂: 10 }, wish: 10, exp: 1200 } },
     { id: "ENC-12", name: "万契古碑", minLv: 32, cost: "容+0.5", text: "抚过被苔藓覆盖的兽盟古誓，理解“契不是占有，是同行”。", eff: { dao: { 容: 0.5 }, wish: 14, exp: 2200 } },

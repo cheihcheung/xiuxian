@@ -1,33 +1,36 @@
-/* 游戏状态 schema、正典沈渡预设、沙盒 Lv0 创角器与本地存档 */
+/* 状态 schema v2.0：精力制 / 按天历法 / 逐步解锁 / 药圃 / 炉铸 / 剧情队列 / 设置 / 自动存档 */
 window.BMYL = window.BMYL || {};
 
 BMYL.State = (function () {
-  const SAVE_KEY = "BMYL_NEW_SAVE_V1";
-  const LEGACY_KEY = "BMYL_NEW_LEGACY_V1";
+  const SAVE_KEY = "BMYL_NEW_SAVE_V2";
+  const LEGACY_KEY = "BMYL_NEW_LEGACY_V2";
+  const SETTINGS_KEY = "BMYL_NEW_SETTINGS_V2";
 
   function weightedPick(list) {
     const total = list.reduce((a, b) => a + (b.weight || 1), 0);
     let r = Math.random() * total;
-    for (const item of list) {
-      r -= (item.weight || 1);
-      if (r <= 0) return item;
-    }
+    for (const item of list) { r -= (item.weight || 1); if (r <= 0) return item; }
     return list[0];
   }
 
   function pickRootElements(tierKey) {
     const els = BMYL.Constants.ROOT_ELEMENTS;
     if (tierKey === "wu") return [];
-    if (tierKey === "yi") {
-      const m = BMYL.Constants.MUTANT_ELEMENTS;
-      return [m[Math.floor(Math.random() * m.length)]];
-    }
-    if (tierKey === "tian" || tierKey === "shang") {
-      return [els[Math.floor(Math.random() * els.length)]];
-    }
+    if (tierKey === "yi") return [BMYL.Constants.MUTANT_ELEMENTS[Math.floor(Math.random() * 5)]];
+    if (tierKey === "tian" || tierKey === "shang") return [els[Math.floor(Math.random() * els.length)]];
     const count = tierKey === "zhongshang" ? 2 : tierKey === "zhong" ? 3 : 5;
-    const copy = els.slice().sort(() => Math.random() - 0.5);
-    return copy.slice(0, count);
+    return els.slice().sort(() => Math.random() - 0.5).slice(0, count);
+  }
+
+  function getSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+      return Object.assign({ textSpeed: "fast", autoSave: true }, s || {});
+    } catch { return { textSpeed: "fast", autoSave: true }; }
+  }
+
+  function saveSettings(cfg) {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg)); } catch {}
   }
 
   function getLegacy() {
@@ -40,12 +43,12 @@ BMYL.State = (function () {
 
   function createCanonState() {
     const s = {
-      version: "1.0",
+      version: "2.0",
       mode: "canon",
       name: "沈渡",
-      title: "青芜坞百宝斋学徒 · 守炉匠之后",
+      title: "青芜宗 108 号杂役 · 守炉匠之后",
       age: 18,
-      lifespan: { base: 100, bonus: 0, max: 100, lifePillUses: 0 },
+      lifespan: { base: 110, bonus: 0, max: 110, lifePillUses: 0 },
       level: 1,
       exp: 0,
       root: {
@@ -57,8 +60,8 @@ BMYL.State = (function () {
         harmonized: false
       },
       constitution: "逆序胚",
-      originName: "青芜坞杂货铺学徒",
-      hookName: "父亲旧炉与祈灵节",
+      originName: "青芜宗杂役",
+      hookName: "验脉之辱与丹炉殿破炉",
       body: { 筋骨: 20, 经脉: 20, 丹田: 20, 神魂: 20 },
       insightBonus: 0,
       hp: 120,
@@ -68,12 +71,18 @@ BMYL.State = (function () {
       techConv: 0.66,
       daoHeart: { 护: 1, 问: 1, 容: 1 },
       karma: { merit: 0, debt: 0 },
-      status: { injury: null, injuryXun: 0, pillToxin: 0, heartDemon: 0, mood: 80 },
-      buffs: { expBonus: 0, expBonusXun: 0 },
+      status: { injury: null, injuryDays: 0, pillToxin: 0, heartDemon: 0, mood: 80 },
+      buffs: { expBonus: 0, expBonusDays: 0 },
+
+      // 精力制（每 10 天 2 点精力）
+      ap: 2,
+      apMax: 2,
+      actionCount: 0,
+      chapterActions: 0,
 
       // 货币与资源
-      stones: 10,
-      ess: 8,
+      stones: 8,
+      ess: 4,
       wish: 0,
       sectContrib: 0,
       items: {
@@ -82,28 +91,38 @@ BMYL.State = (function () {
         "CAO-003": 2,
         "CAO-075": 3,
         "CAI-001": 2,
+        "HUI-01": 1,
         "DAN-001": 1,
-        "SHI-01": 1,
-        "FU-001": 1
+        "SHI-01": 1
       },
+      forgedItems: [],
 
-      // 时间与世界时钟
-      time: { year: 1, seasonIdx: 0, xun: 1, totalXun: 0 },
-      world: { tide: "平年", noEventStreak: 0, overMineStreak: 0 },
+      // 历法：统一按天/年（1年 = 120天）
+      time: { totalDays: 0, seasonIdx: 0 },
+      world: { tide: "平年", noEventStreak: 0 },
       location: "qingwu",
-      selectedAction: "cultivate",
 
-      // 主线进度
+      // 逐步解锁（需求 05：开局只开采药与休整！）
+      unlocks: ["herb", "rest"],
+
+      // 墙角药圃 2 垄（需求 07：炉灰催熟）
+      garden: [
+        { cropId: null, daysLeft: 0, totalDays: 0, ashCount: 0, dead: false },
+        { cropId: null, daysLeft: 0, totalDays: 0, ashCount: 0, dead: false }
+      ],
+
+      // 主线与剧情队列
       chapter: 1,
       chapterBossCleared: false,
       chapterTrialCleared: false,
       ended: false,
       endingKey: null,
+      seenScenes: [],
+      pendingScene: "prologue", // 开局先演《验脉之辱》
 
-      // 百炼炉
       furnace: {
         tierKey: "fan",
-        seals: ["jie"], // 开局已见炉解
+        seals: [],
         core: "war",
         wall: 100,
         wallMax: 100,
@@ -112,49 +131,36 @@ BMYL.State = (function () {
         recordedSkills: []
       },
 
-      // 收集线
-      flames: ["HY-01"],
+      flames: [],
       spirits: [],
       companions: [],
       pets: [],
       clues: [],
       techs: ["XG-01"],
-      xiaoman: "unknown", // unknown / saved / consumed
+      xiaoman: "unknown",
       encountersDone: [],
       eventsCooldown: {},
 
-      // 归庐洞府
       estate: {
         unlocked: false,
         veinHealth: 100,
         turbidity: 0,
         fieldFert: 1,
-        fieldStreak: 0,
         wall: 100,
         wallMax: 100,
         lastNet: 16.7,
-        facilities: { array: 1, farm: 1, alchemy: 1, forge: 0, talisman: 0, body: 1, pet: 0, kitchen: 1, ledger: 1 },
-        assignments: { su: "alchemy", bai: "explore", sang: "farm", xie: "forge" }
+        facilities: { array: 1, farm: 1, alchemy: 1, forge: 0, talisman: 0, body: 0, pet: 0, kitchen: 1, ledger: 1 }
       },
 
-      // 百炉宗
-      sect: {
-        unlocked: false,
-        tierKey: "hut",
-        members: 6,
-        wallDur: 200
-      },
-
-      // 日志与编年史（导出小说大纲用）
+      sect: { unlocked: false, tierKey: "hut", members: 6, wallDur: 200 },
       logs: [],
       chronicle: []
     };
 
     const st = BMYL.Math.calcStats(s);
-    s.hp = st.hpMax;
-    s.qi = st.qiMax;
-    addLog(s, "百宝斋阁楼晨光微透，旧物箱里的三足小破炉似乎在等你伸手。", "epic");
-    recordChronicle(s, "序幕", "沈渡十八岁，青芜坞百宝斋学徒。祈灵节将至，古赤檀鹿角初现蚀斑，父留小破炉露出八道旧纹。");
+    s.hp = st.hpMax; s.qi = st.qiMax;
+    addLog(s, "大雨初歇，108 号杂役木牌温热。先去采药或休整，静待丹炉殿的变局。", "epic");
+    recordChronicle(s, "序幕", "天序院验脉判五行驳脉废籍，柳如烟撕婚书、周衍踢下高台。雨夜倒在青芜宗门前，得柳阿婆收留。");
     return s;
   }
 
@@ -167,14 +173,10 @@ BMYL.State = (function () {
     const hook = locked.hook || BMYL.Constants.HOOKS[Math.floor(Math.random() * BMYL.Constants.HOOKS.length)];
     const attrs = pickRootElements(rootTier.key);
     const lifeBase = Math.round((60 + Math.floor(Math.random() * 21)) * (consti.lifeMul || 1) / 5) * 5;
-    return {
-      name: locked.name || "林尘",
-      origin, rootTier, attrs, cap, consti, hook, lifeBase
-    };
+    return { name: locked.name || "林尘", origin, rootTier, attrs, cap, consti, hook, lifeBase };
   }
 
   function createSandboxState(draft) {
-    const baseBody = { 筋骨: 10, 经脉: 10, 丹田: 10, 神魂: 10 };
     const s = createCanonState();
     s.mode = "sandbox";
     s.name = (draft.name || "无名散修").trim().slice(0, 8);
@@ -194,62 +196,68 @@ BMYL.State = (function () {
     s.constitution = draft.consti.name;
     s.originName = draft.origin.name;
     s.hookName = draft.hook.name;
-    s.body = baseBody;
+    s.body = { 筋骨: 10, 经脉: 10, 丹田: 10, 神魂: 10 };
     s.constiMod = draft.consti.bodyMod || {};
-    s.daoHeart = {
-      护: 1 + (draft.origin.dao.护 || 0),
-      问: 1 + (draft.origin.dao.问 || 0),
-      容: 1 + (draft.origin.dao.容 || 0)
-    };
+    s.daoHeart = { 护: 1 + (draft.origin.dao.护 || 0), 问: 1 + (draft.origin.dao.问 || 0), 容: 1 + (draft.origin.dao.容 || 0) };
     s.stones = draft.origin.stones;
-    s.ess = 4;
-    s.items = Object.assign({ "CAO-075": 2, "SHI-01": 1 }, draft.origin.items);
-    s.furnace.seals = ["jie"];
-    s.flames = [];
+    s.ess = 6;
+    s.items = Object.assign({ "CAO-075": 2, "SHI-01": 1, "HUI-01": 1 }, draft.origin.items);
+    s.unlocks = ["herb", "rest", "cultivate", "explore", "furnace", "alchemy", "forge", "body", "estate"];
+    s.furnace.seals = ["jie", "dan", "tian"];
+    s.pendingScene = null;
     s.logs = [];
     s.chronicle = [];
 
-    // 应用周目传承包（若有）
     const legacy = getLegacy();
     if (legacy) {
       s.insightBonus += 3;
       s.stones += Math.round((legacy.stones || 0) * 0.2);
       s.ess += Math.round((legacy.ess || 0) * 0.2);
       s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 2;
-      addLog(s, `前世遗泽觉醒：承袭「${legacy.name}」的部分悟性与旧物！`, "epic");
-      recordChronicle(s, "传承", `前世「${legacy.name}」留下道韵遗泽（悟性+3、灵石与源质两成传承）。`);
+      addLog(s, `前世遗泽觉醒：承袭「${legacy.name}」的两成灵石/源质与悟性+3！`, "epic");
+      recordChronicle(s, "传承", `承袭前世「${legacy.name}」遗泽。`);
     }
 
     const st = BMYL.Math.calcStats(s);
-    s.hp = st.hpMax;
-    s.qi = 0;
-    addLog(s, `你以【${draft.origin.name}】之身踏入此世，引子：「${draft.hook.name}」。先吐纳感气，满60修为即可开脉入引灵！`, "epic");
-    recordChronicle(s, "出身", `${s.name}，${draft.origin.name}，${draft.rootTier.name}（${draft.attrs.join("/") || "无脉"}，容量${draft.cap.name}），体质「${draft.consti.name}」。因「${draft.hook.name}」踏上仙途。`);
+    s.hp = st.hpMax; s.qi = 0;
+    addLog(s, `以【${draft.origin.name}】踏入此世，因「${draft.hook.name}」求道。吐纳满80修为即可开脉入炼气一层！`, "epic");
+    recordChronicle(s, "出身", `${s.name}，${draft.origin.name}，${draft.rootTier.name}，体质「${draft.consti.name}」。`);
     return s;
   }
 
+  function isUnlocked(s, key) {
+    if (!s) return false;
+    if (s.mode === "sandbox" && key !== "sect") return true;
+    return s.unlocks.includes(key);
+  }
+
+  function unlock(s, key) {
+    if (!s.unlocks.includes(key)) {
+      s.unlocks.push(key);
+      return true;
+    }
+    return false;
+  }
+
   function addLog(s, text, cls = "") {
-    const tag = `第${s.time.year}年${BMYL.Constants.SEASONS[s.time.seasonIdx].name}${s.time.xun}旬`;
+    const tag = `入道${BMYL.Constants.fmtTime(s.time.totalDays)}`;
     s.logs.unshift({ tag, text, cls });
-    if (s.logs.length > 60) s.logs.pop();
+    if (s.logs.length > 70) s.logs.pop();
   }
 
   function recordChronicle(s, kind, text) {
     s.chronicle.push({
-      year: s.time.year,
+      totalDays: s.time.totalDays,
       age: s.age,
-      xun: s.time.totalXun,
       realm: BMYL.Math.getRealmLabel(s.level),
       kind,
       text
     });
   }
 
-  function save(s) {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
-      return true;
-    } catch { return false; }
+  function save(s, force = false) {
+    if (!force && !getSettings().autoSave) return false;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); return true; } catch { return false; }
   }
 
   function load() {
@@ -259,20 +267,11 @@ BMYL.State = (function () {
     } catch { return null; }
   }
 
-  function hasSave() {
-    return !!localStorage.getItem(SAVE_KEY);
-  }
+  function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
 
   return {
-    createCanonState,
-    rollSandboxDraft,
-    createSandboxState,
-    addLog,
-    recordChronicle,
-    save,
-    load,
-    hasSave,
-    getLegacy,
-    saveLegacy
+    createCanonState, rollSandboxDraft, createSandboxState,
+    isUnlocked, unlock, addLog, recordChronicle,
+    save, load, hasSave, getLegacy, saveLegacy, getSettings, saveSettings
   };
 })();

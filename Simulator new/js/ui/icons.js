@@ -91,7 +91,10 @@ BMYL.Icons = {
 
   // 人物头像徽章（SVG 原创剪影+主色）
   avatar(id = "player", color = "#e6b355") {
-    const labelMap = { player: "沈", su: "苏", bai: "白", sang: "桑", xie: "谢" };
+    const labelMap = {
+      player: "沈", su: "苏", bai: "白", sang: "桑", xie: "谢",
+      zhou: "周", liu: "柳", apo: "婆", huituan: "灰", wenren: "闻", hengjun: "衡"
+    };
     const ch = labelMap[id] || "修";
     return `<svg viewBox="0 0 60 60" width="100%" height="100%">
       <defs>

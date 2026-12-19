@@ -73,7 +73,15 @@ BMYL.Combat = (function () {
       selectedEnemyIdx: 0,
       turnQueue: [],
       meta, // { isChapterBoss, hiddenFlame, source }
-      log: [`灵台视界展开！遭遇 ${list.map(e => e.name).join("、")}。`],
+      log: [
+        `灵台视界展开！【队伍】${allies.map(a => a.name).join(" / ")} 迎战 ${list.map(e => `${e.name}(Lv${e.lv})`).join("、")}。`,
+        ...allies.filter(a => !a.isPlayer).slice(0, 2).map(a =>
+          a.id === "su" ? "苏青梧扬袖引火：“小心破绽，丹火交给我！”"
+          : a.id === "bai" ? "白阿离扣动百机匣：“看我的连弩破甲！”"
+          : a.id === "sang" ? "桑禾举起赤檀枝：“我替大家守住生机。”"
+          : "谢观澜横出照胆：“观照已开，招式破绽尽在眼中。”"
+        )
+      ],
       ended: false,
       result: null
     };

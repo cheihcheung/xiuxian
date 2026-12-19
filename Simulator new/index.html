@@ -1,173 +1,158 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>百脉一炉 · 八封百炼修仙模拟器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>炉天问道 · 八封百炼修仙模拟器</title>
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/scenes.css" />
   <link rel="stylesheet" href="css/fx.css" />
 </head>
 <body>
-  <!-- 全屏动态背景画布：云雾、灵机光点、炉火余烬、击打粒子 -->
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div id="ambient-mountains" aria-hidden="true"></div>
   <div id="float-layer" aria-hidden="true"></div>
 
-  <!-- 游戏主容器（严格 100vw × 100vh，无滚动条网页感） -->
   <div id="app" class="app-root">
+    <!-- ========= 0. 开机加载动画（点击可跳过） ========= -->
+    <section id="screen-boot" class="screen active">
+      <div class="boot-center">
+        <div class="boot-furnace" id="boot-furnace-art"></div>
+        <h1 class="game-title boot-title">炉天问道</h1>
+        <p class="boot-step-text" id="boot-step-text">点燃丹炉…</p>
+        <div class="boot-bar-track"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+        <small class="boot-skip-hint">轻触任意处跳过</small>
+      </div>
+    </section>
 
-    <!-- ========= 1. 启动封面（游戏标题界面） ========= -->
-    <section id="screen-title" class="screen active">
-      <div class="title-mist-overlay"></div>
+    <!-- ========= 1. 标题封面 ========= -->
+    <section id="screen-title" class="screen">
       <div class="title-center">
         <div class="title-furnace-halo" id="title-furnace-art"></div>
-        <div class="title-seal-badge">道炉 · 谱外第一</div>
-        <h1 class="game-title">百脉一炉</h1>
-        <p class="game-subtitle">八封归元 · 灵机守恒 · 一旬一命</p>
+        <div class="title-seal-badge">道炉 · 谱外第一 · 九境九十级</div>
+        <h1 class="game-title">炉天问道</h1>
+        <p class="game-subtitle">八封归元 · 灵机守恒 · 像看小说一样修仙</p>
         <p class="game-epigraph">“灵机不会凭空来，也不会凭空走——你只是把它换了个地方放。”</p>
 
         <div class="title-menu">
+          <button class="jade-plaque secondary" id="btn-continue-save" style="display:none;">
+            <span class="plaque-seal gold">续</span>
+            <span class="plaque-body">
+              <strong>继续修行</strong>
+              <small id="continue-save-desc">读取本机存档</small>
+            </span>
+          </button>
           <button class="jade-plaque primary" id="btn-start-canon">
             <span class="plaque-seal">正</span>
             <span class="plaque-body">
-              <strong>正典剧本 · 沈渡</strong>
-              <small>青芜坞 Lv1 起步 · 25章主线 · 四灵与三结局</small>
+              <strong>新的开始 · 沈渡传</strong>
+              <small>验脉之辱 → 丹炉殿破炉 → 25章爽文反转与三结局</small>
             </span>
           </button>
           <button class="jade-plaque" id="btn-start-sandbox">
             <span class="plaque-seal teal">游</span>
             <span class="plaque-body">
               <strong>同世沙盒 · 凡人开局</strong>
-              <small>Lv0 凡人十步创角 · 寿元倒计时 · 死后五路与传承</small>
-            </span>
-          </button>
-          <button class="jade-plaque secondary" id="btn-continue-save" style="display:none;">
-            <span class="plaque-seal gold">续</span>
-            <span class="plaque-body">
-              <strong>再续仙途</strong>
-              <small id="continue-save-desc">继续上次存档</small>
+              <small>Lv0 凡人十步创角 · 真实寿元 · 传承周目</small>
             </span>
           </button>
         </div>
 
         <div class="title-footer-row">
-          <button class="mini-seal-btn" id="btn-title-lore">体系总览</button>
+          <button class="mini-seal-btn" id="btn-title-settings">设置</button>
+          <button class="mini-seal-btn" id="btn-title-lore">关于本作</button>
           <button class="mini-seal-btn" id="btn-title-audio">雅乐：开</button>
-          <span class="version-tag">v1.0 · 纯 JS 离线单机</span>
         </div>
       </div>
     </section>
 
-    <!-- ========= 2. 沙盒创角界面（v0.7 十步生成器） ========= -->
+    <!-- ========= 2. 沙盒创角 ========= -->
     <section id="screen-creator" class="screen">
       <div class="creator-shell">
         <div class="creator-header">
-          <button class="icon-pill-btn" id="btn-creator-back">← 返回封面</button>
+          <button class="icon-pill-btn" id="btn-creator-back">← 返回</button>
           <div class="creator-title-wrap">
             <h2>凝魂入世 · 凡人创角</h2>
             <span class="sub-badge" id="creator-reroll-left">剩余重掷：2 次</span>
           </div>
-          <button class="icon-pill-btn gold" id="btn-creator-canon-jump">一键正典沈渡</button>
+          <button class="icon-pill-btn gold" id="btn-creator-canon-jump">正典沈渡</button>
         </div>
         <div class="creator-body" id="creator-content"></div>
         <div class="creator-footer">
           <button class="jade-btn" id="btn-creator-reroll">重掷命格</button>
-          <button class="jade-btn primary" id="btn-creator-confirm">踏入青芜 · 感气开局</button>
+          <button class="jade-btn primary" id="btn-creator-confirm">踏入仙途</button>
         </div>
       </div>
     </section>
 
-    <!-- ========= 3. 核心游戏界面（HUD + 主舞台 + 底栏行动坞） ========= -->
+    <!-- ========= 3. 主游戏壳体（电脑宽屏 / 手机竖屏自适应） ========= -->
     <section id="screen-game" class="screen">
-      <!-- 顶部 HUD：人物铭牌 / 天象罗盘 / 资源与功能键 -->
+      <!-- 顶部 HUD：简洁清晰、零遮挡、手机端自动折为三行 -->
       <header class="hud-top">
-        <!-- 左：主角状态铭牌 -->
-        <div class="hud-player-card" id="hud-player-card" title="点击查看人物面板与六维三账">
-          <div class="portrait-medallion" id="hud-player-avatar"></div>
-          <div class="player-meta">
-            <div class="player-name-row">
-              <strong id="hud-name">沈渡</strong>
-              <span class="realm-badge" id="hud-realm">引灵一层</span>
-              <span class="age-badge" id="hud-age">18/100岁</span>
-            </div>
-            <div class="hud-bars">
-              <div class="mini-bar hp" title="气血 / 生机">
-                <span class="bar-label">血</span>
-                <div class="bar-track"><div class="bar-fill" id="hud-hp-fill"></div></div>
-                <span class="bar-val" id="hud-hp-val">120/120</span>
+        <div class="hud-row-main">
+          <div class="hud-player-card" id="hud-player-card" title="点击查看修士面板与九境阶梯">
+            <div class="portrait-medallion" id="hud-player-avatar"></div>
+            <div class="player-meta">
+              <div class="player-name-row">
+                <strong id="hud-name">沈渡</strong>
+                <span class="realm-badge" id="hud-realm">炼气一层</span>
+                <span class="lv-badge" id="hud-lv">Lv1/90</span>
               </div>
-              <div class="mini-bar qi" title="灵力 / 真元">
-                <span class="bar-label">灵</span>
-                <div class="bar-track"><div class="bar-fill" id="hud-qi-fill"></div></div>
-                <span class="bar-val" id="hud-qi-val">120/120</span>
-              </div>
-              <div class="mini-bar load" title="承载负荷（80%灵压 / 100%过载 / 120%爆体）">
-                <span class="bar-label">载</span>
-                <div class="bar-track"><div class="bar-fill" id="hud-load-fill"></div></div>
-                <span class="bar-val" id="hud-load-val">0%</span>
+              <div class="hud-bars-grid desktop-only-bars">
+                <div class="mini-bar hp" title="气血 / 生机"><span class="bar-label">血</span><div class="bar-track"><div class="bar-fill" id="hud-hp-fill"></div></div><span class="bar-val" id="hud-hp-val">120</span></div>
+                <div class="mini-bar exp" title="修为进度"><span class="bar-label">修</span><div class="bar-track"><div class="bar-fill" id="hud-exp-fill-top"></div></div><span class="bar-val" id="hud-exp-val-top">0%</span></div>
+                <div class="mini-bar spirit" title="精神力 / 神魂识海"><span class="bar-label">神</span><div class="bar-track"><div class="bar-fill" id="hud-spirit-fill"></div></div><span class="bar-val" id="hud-spirit-val">20</span></div>
+                <div class="mini-bar qi" title="灵力 / 真元"><span class="bar-label">灵</span><div class="bar-track"><div class="bar-fill" id="hud-qi-fill"></div></div><span class="bar-val" id="hud-qi-val">120</span></div>
+                <div class="mini-bar body" title="炼体 / 筋骨炉壁"><span class="bar-label">体</span><div class="bar-track"><div class="bar-fill" id="hud-body-fill"></div></div><span class="bar-val" id="hud-body-val">20</span></div>
+                <div class="mini-bar will" title="坚毅 / 道心稳固度（100-心魔）"><span class="bar-label">毅</span><div class="bar-track"><div class="bar-fill" id="hud-will-fill"></div></div><span class="bar-val" id="hud-will-val">100%</span></div>
               </div>
             </div>
           </div>
+
+          <div class="hud-compass">
+            <div class="compass-top">
+              <span class="season-seal" id="hud-season">春生</span>
+              <strong id="hud-date">入道 0 天</strong>
+              <span class="tide-badge" id="hud-tide">平年</span>
+            </div>
+            <div class="compass-bottom">
+              <span class="loc-pin">◈</span>
+              <span id="hud-location">青芜宗 · 山门</span>
+              <span class="sep">|</span>
+              <span id="hud-age">18/110岁</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="res-strip desktop-only-res" id="hud-resources"></div>
+            <button class="ap-pill" id="btn-ap-info" title="点击查看精力规则">🔋 <span id="hud-ap">2/2</span></button>
+            <button class="sys-orb-btn menu-orb" id="btn-open-menu" title="菜单（背包/传记/图鉴/存档/设置）">☰</button>
+          </div>
         </div>
 
-        <!-- 中：天象罗盘与地点 -->
-        <div class="hud-compass">
-          <div class="compass-top">
-            <span class="season-seal" id="hud-season">春生</span>
-            <strong id="hud-date">第 1 年 · 第 1 旬</strong>
-            <span class="tide-badge" id="hud-tide">平年</span>
-          </div>
-          <div class="compass-bottom">
-            <span class="loc-pin">◈</span>
-            <span id="hud-location">人界 · 青芜坞</span>
-            <span class="sep">|</span>
-            <span id="hud-qi-density">灵机 0.8×</span>
-            <span class="sep">|</span>
-            <span id="hud-chapter-tag">卷一 · 第1章</span>
-          </div>
+        <!-- 手机端专用第 2/3 行（电脑端自动隐藏，确保零遮挡、6大核心条一目了然） -->
+        <div class="hud-mobile-bars">
+          <div class="mini-bar hp"><span class="bar-label">血</span><div class="bar-track"><div class="bar-fill" id="mob-hp-fill"></div></div><span class="bar-val" id="mob-hp-val">120</span></div>
+          <div class="mini-bar qi"><span class="bar-label">灵</span><div class="bar-track"><div class="bar-fill" id="mob-qi-fill"></div></div><span class="bar-val" id="mob-qi-val">120</span></div>
+          <div class="mini-bar exp"><span class="bar-label">修</span><div class="bar-track"><div class="bar-fill" id="mob-exp-fill"></div></div><span class="bar-val" id="mob-exp-val">0%</span></div>
+          <div class="mini-bar body"><span class="bar-label">体</span><div class="bar-track"><div class="bar-fill" id="mob-body-fill"></div></div><span class="bar-val" id="mob-body-val">20</span></div>
+          <div class="mini-bar spirit"><span class="bar-label">神</span><div class="bar-track"><div class="bar-fill" id="mob-spirit-fill"></div></div><span class="bar-val" id="mob-spirit-val">20</span></div>
+          <div class="mini-bar will"><span class="bar-label">毅</span><div class="bar-track"><div class="bar-fill" id="mob-will-fill"></div></div><span class="bar-val" id="mob-will-val">100%</span></div>
         </div>
-
-        <!-- 右：资源槽与圆形功能按钮 -->
-        <div class="hud-right">
-          <div class="res-strip" id="hud-resources"></div>
-          <div class="hud-sys-btns">
-            <button class="sys-orb-btn" id="btn-open-char" title="人物 · 三账六维 · 功法">人</button>
-            <button class="sys-orb-btn" id="btn-open-bag" title="储物 · 丹药 · 灵符 · 灵宝">囊</button>
-            <button class="sys-orb-btn" id="btn-open-catalog" title="万宝图鉴 · 焰谱 · 百炉谱">鉴</button>
-            <button class="sys-orb-btn" id="btn-open-chronicle" title="仙途传记 · 导出小说大纲">传</button>
-            <button class="sys-orb-btn" id="btn-save-game" title="手动存档">存</button>
-            <button class="sys-orb-btn" id="btn-toggle-audio" title="雅乐开关">音</button>
-          </div>
-        </div>
+        <div class="hud-mobile-stats" id="mob-stat-grid"></div>
       </header>
 
-      <!-- 左侧浮标导航：五大游戏场景切换 -->
+      <!-- 导航：电脑端左侧竖排 / 手机端底部均分等宽 5 格 -->
       <nav class="hud-scene-tabs" id="scene-nav">
-        <button class="scene-tab active" data-scene="stage" title="当前所在场景与主线交互">
-          <span class="tab-icon" id="nav-icon-stage"></span>
-          <span class="tab-text">洞府</span>
-        </button>
-        <button class="scene-tab" data-scene="furnace" title="百炼炉台 · 八封神印 · 丹印/炉解/温炉">
-          <span class="tab-icon" id="nav-icon-furnace"></span>
-          <span class="tab-text">炉台</span>
-        </button>
-        <button class="scene-tab" data-scene="estate" title="归庐经营 · 天衡账本 · 回元灰 · 百炉宗">
-          <span class="tab-icon" id="nav-icon-estate"></span>
-          <span class="tab-text">归庐</span>
-        </button>
-        <button class="scene-tab" data-scene="map" title="四界舆图 · 游历探索 · 历练Boss">
-          <span class="tab-icon" id="nav-icon-map"></span>
-          <span class="tab-text">舆图</span>
-        </button>
-        <button class="scene-tab" data-scene="party" title="同伴 · 灵宠 · 契纹 · 因果道心">
-          <span class="tab-icon" id="nav-icon-party"></span>
-          <span class="tab-text">众灵</span>
-        </button>
+        <button class="scene-tab active" data-scene="stage"><span class="tab-icon" id="nav-icon-stage"></span><span class="tab-text">洞府</span></button>
+        <button class="scene-tab" data-scene="furnace"><span class="tab-icon" id="nav-icon-furnace"></span><span class="tab-text">炉台</span></button>
+        <button class="scene-tab" data-scene="estate"><span class="tab-icon" id="nav-icon-estate"></span><span class="tab-text">归庐</span></button>
+        <button class="scene-tab" data-scene="map"><span class="tab-icon" id="nav-icon-map"></span><span class="tab-text">舆图</span></button>
+        <button class="scene-tab" data-scene="party"><span class="tab-icon" id="nav-icon-party"></span><span class="tab-text">众灵</span></button>
       </nav>
 
-      <!-- 主舞台（中间游戏视窗） -->
+      <!-- 主舞台 -->
       <main class="game-stage" id="game-stage">
         <div class="stage-view active" id="view-stage"></div>
         <div class="stage-view" id="view-furnace"></div>
@@ -175,49 +160,34 @@
         <div class="stage-view" id="view-map"></div>
         <div class="stage-view" id="view-party"></div>
         <div class="stage-view" id="view-combat"></div>
+        <div class="stage-view" id="view-story"></div>
       </main>
 
-      <!-- 左下可折叠：仙途简报 -->
-      <aside class="log-ribbon" id="log-ribbon">
-        <div class="log-ribbon-head" id="log-ribbon-toggle">
-          <span>◈ 仙途简报</span>
-          <span class="log-toggle-hint" id="log-toggle-hint">收起</span>
-        </div>
-        <div class="log-ribbon-body" id="log-feed"></div>
-      </aside>
-
-      <!-- 底栏行动坞（Classic Game Action Hotbar + 结束本旬印玺） -->
+      <!-- 底部行动坞（充足留白，hover 绝不遮挡/裁切！） -->
       <footer class="hud-bottom" id="hud-bottom">
         <div class="action-dock" id="action-dock"></div>
         <div class="end-turn-wrap">
-          <div class="exp-mini-strip" title="当前修为进度">
-            <span id="hud-exp-label">修为 0/100</span>
-            <div class="exp-track"><div class="exp-fill" id="hud-exp-fill"></div></div>
+          <div class="time-ctrl-group">
+            <button class="jade-btn sm" id="btn-skip-days" title="快进时间（遇抉择停下）">快进 ▾</button>
+            <button class="jade-btn sm primary" id="btn-pass-10" title="不耗剩余精力直接过10天">过10天</button>
           </div>
-          <button class="end-xun-seal" id="btn-end-xun" title="推进一旬（10日），执行所选主行动与天衡结算">
-            <span class="seal-ring"></span>
-            <span class="seal-inner">
-              <strong>结束本旬</strong>
-              <small>+10 日</small>
-            </span>
-          </button>
         </div>
       </footer>
     </section>
 
-    <!-- ========= 全局游戏弹窗层（剧情卷轴 / 奇遇 / 道试 / 面板 / 结局） ========= -->
+    <!-- ========= 全局卷轴弹窗层 ========= -->
     <div id="modal-backdrop" class="modal-backdrop hidden">
       <div id="modal-container" class="modal-scroll"></div>
     </div>
 
-    <!-- 轻量提示 Toast -->
     <div id="toast-container" class="toast-container"></div>
   </div>
 
-  <!-- 数据层（classic script 确保 file:// 双击即开无 CORS 问题） -->
+  <!-- 数据层 -->
   <script src="js/audio.js"></script>
   <script src="js/data/constants.js"></script>
   <script src="js/data/catalog.js"></script>
+  <script src="js/data/dialogue.js"></script>
   <script src="js/data/story.js"></script>
   <script src="js/data/events.js"></script>
   <script src="js/data/enemies.js"></script>
@@ -232,6 +202,7 @@
   <!-- 视图层 -->
   <script src="js/ui/icons.js"></script>
   <script src="js/ui/vfx.js"></script>
+  <script src="js/ui/render_story.js"></script>
   <script src="js/ui/render_scenes.js"></script>
   <script src="js/ui/render_combat.js"></script>
   <script src="js/ui/render_modals.js"></script>

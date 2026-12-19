@@ -106,6 +106,12 @@
                 <div class="mini-bar qi" title="灵力 / 真元"><span class="bar-label">灵</span><div class="bar-track"><div class="bar-fill" id="hud-qi-fill"></div></div><span class="bar-val" id="hud-qi-val">120</span></div>
                 <div class="mini-bar body" title="炼体 / 筋骨炉壁"><span class="bar-label">体</span><div class="bar-track"><div class="bar-fill" id="hud-body-fill"></div></div><span class="bar-val" id="hud-body-val">20</span></div>
                 <div class="mini-bar will" title="坚毅 / 道心稳固度（100-心魔）"><span class="bar-label">毅</span><div class="bar-track"><div class="bar-fill" id="hud-will-fill"></div></div><span class="bar-val" id="hud-will-val">100%</span></div>
+                <div class="mini-bar life life-span-bar" title="实时寿元生命线（大限耗尽将力竭坐化）">
+                  <span class="bar-label">寿</span>
+                  <div class="bar-track"><div class="bar-fill ll-fill" id="hud-life-fill"></div></div>
+                  <span class="bar-val ll-val-compact" id="hud-life-val">18.0/100</span>
+                  <button class="ll-speed-btn" id="btn-life-speed" type="button" title="切换实时生命线流速（暂停/1×/5×）">1×▶</button>
+                </div>
               </div>
             </div>
           </div>
@@ -132,7 +138,7 @@
           </div>
         </div>
 
-        <!-- 手机端专用第 2/3 行（电脑端自动隐藏，确保零遮挡、6大核心条一目了然） -->
+        <!-- 手机端专用第 2/3 行（电脑端自动隐藏，确保零遮挡、7大核心条一目了然） -->
         <div class="hud-mobile-bars">
           <div class="mini-bar hp"><span class="bar-label">血</span><div class="bar-track"><div class="bar-fill" id="mob-hp-fill"></div></div><span class="bar-val" id="mob-hp-val">120</span></div>
           <div class="mini-bar qi"><span class="bar-label">灵</span><div class="bar-track"><div class="bar-fill" id="mob-qi-fill"></div></div><span class="bar-val" id="mob-qi-val">120</span></div>
@@ -140,16 +146,14 @@
           <div class="mini-bar body"><span class="bar-label">体</span><div class="bar-track"><div class="bar-fill" id="mob-body-fill"></div></div><span class="bar-val" id="mob-body-val">20</span></div>
           <div class="mini-bar spirit"><span class="bar-label">神</span><div class="bar-track"><div class="bar-fill" id="mob-spirit-fill"></div></div><span class="bar-val" id="mob-spirit-val">20</span></div>
           <div class="mini-bar will"><span class="bar-label">毅</span><div class="bar-track"><div class="bar-fill" id="mob-will-fill"></div></div><span class="bar-val" id="mob-will-val">100%</span></div>
+          <div class="mini-bar life life-span-bar">
+            <span class="bar-label">寿</span>
+            <div class="bar-track"><div class="bar-fill ll-fill" id="mob-life-fill"></div></div>
+            <span class="bar-val ll-val-compact" id="mob-life-val">18.0/100</span>
+            <button class="ll-speed-btn" id="btn-mob-life-speed" type="button" title="切换流速">1×▶</button>
+          </div>
         </div>
         <div class="hud-mobile-stats" id="mob-stat-grid"></div>
-
-        <!-- 实时生命线 / 寿元进度条（全端常驻：啥也不干到 100 岁力竭坐化！） -->
-        <div class="lifeline-strip" id="lifeline-strip">
-          <span class="ll-label">寿元</span>
-          <div class="ll-track"><div class="ll-fill" id="hud-life-fill"></div></div>
-          <span class="ll-val" id="hud-life-val">18.0/100岁</span>
-          <button class="ll-speed-btn" id="btn-life-speed" title="切换实时生命线流速（暂停/1×/5×）">1× ▶</button>
-        </div>
       </header>
 
       <!-- 导航：电脑端左侧竖排 / 手机端底部均分等宽 5 格 -->

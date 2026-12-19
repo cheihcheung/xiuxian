@@ -106,15 +106,18 @@ BMYL.App = {
     document.getElementById("btn-open-quests")?.addEventListener("click", () => BMYL.RenderModals.openQuests(this));
     // 菜单按钮
     document.getElementById("btn-open-menu").addEventListener("click", () => BMYL.RenderModals.openMenu(this));
-    // 实时生命线流速切换（暂停 / 1× / 5×）
-    document.getElementById("btn-life-speed")?.addEventListener("click", () => {
+    // 实时生命线流速切换（暂停 / 1× / 5×，桌面+手机共用，阻止冒泡误打开修士面板！）
+    const toggleLifeSpeed = (e) => {
+      e.stopPropagation();
       if (!this.state) return;
       const cur = this.state.lifeSpeed ?? 1;
       this.state.lifeSpeed = cur === 0 ? 1 : cur === 1 ? 5 : 0;
       BMYL.State.save(this.state);
       this.renderHUD();
       this.toast(`生命线流速：${this.state.lifeSpeed === 0 ? "已暂停" : this.state.lifeSpeed === 1 ? "正常流逝(1×)" : "五倍流逝(5×)"}`, "good");
-    });
+    };
+    document.getElementById("btn-life-speed")?.addEventListener("click", toggleLifeSpeed);
+    document.getElementById("btn-mob-life-speed")?.addEventListener("click", toggleLifeSpeed);
 
     // 启动实时生命线心跳（每秒推进 1天×lifeSpeed；阅读剧情/弹窗/战斗时自动暂停！）
     if (!this._lifeTimer) {
@@ -312,21 +315,25 @@ BMYL.App = {
       <div class="mob-stat-cell"><span>入道</span><strong>${BMYL.Constants.fmtTime(s.time.totalDays)}</strong></div>
       <div class="mob-stat-cell"><span>寿元</span><strong>${s.age}/${s.lifespan.max}</strong></div>`;
 
-    // 实时生命线进度条（青玉→琥珀→猩红大限脉冲）
+    // 实时生命线进度条（已并入左上角属性条网格，桌面/手机双端同步更新！）
     const ageVal = typeof s.ageExact === "number" ? s.ageExact : s.age;
     const lifePct = Math.min(100, Math.max(1, Math.round((ageVal / Math.max(1, s.lifespan.max)) * 100)));
-    const lfEl = document.getElementById("hud-life-fill");
-    if (lfEl) {
-      lfEl.style.width = `${lifePct}%`;
-      lfEl.className = "ll-fill" + (lifePct >= 85 ? " danger" : lifePct >= 65 ? " warn" : "");
-    }
-    const lvEl = document.getElementById("hud-life-val");
-    if (lvEl) lvEl.textContent = `${ageVal.toFixed(1)}/${s.lifespan.max}岁`;
-    const spEl = document.getElementById("btn-life-speed");
-    if (spEl) {
-      const spd = s.lifeSpeed ?? 1;
-      spEl.textContent = spd === 0 ? "暂停 ⏸" : `${spd}× ▶`;
-    }
+    const lifeCls = "bar-fill ll-fill" + (lifePct >= 85 ? " danger" : lifePct >= 65 ? " warn" : "");
+    const lifeTxt = `${ageVal.toFixed(1)}/${s.lifespan.max}`;
+    const spd = s.lifeSpeed ?? 1;
+    const spdTxt = spd === 0 ? "⏸" : `${spd}×▶`;
+    ["hud-life-fill", "mob-life-fill"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.style.width = `${lifePct}%`; el.className = lifeCls; }
+    });
+    ["hud-life-val", "mob-life-val"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = lifeTxt;
+    });
+    ["btn-life-speed", "btn-mob-life-speed"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = spdTxt;
+    });
 
     // 同步左侧导航【洞府 / 道场 / 仙府 / 神国】称呼
     const estateBtnText = document.querySelector('.scene-tab[data-scene="estate"] .tab-text');

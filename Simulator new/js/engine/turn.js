@@ -390,6 +390,38 @@ BMYL.Turn = (function () {
     return { ok: true, msg: `喜获【${crop.name}】×${qty}！修为+20。` };
   }
 
+  // 坊市买卖（双向经济：按当前境界开放对应阶位货物！）
+  function buyItem(s, itemId, qty = 1) {
+    const info = BMYL.Catalog.items[itemId];
+    if (!info || qty < 1) return { ok: false, msg: "无效商品。" };
+    const price = Math.max(1, info.price || Math.round((info.eq || 2) * 1.8));
+    const disc = (s.alchemistRank || 0) >= 1 && info.cat === "herb" ? 0.95 : 1.0;
+    const totalCost = Math.max(1, Math.round(price * qty * disc));
+    if (s.stones < totalCost) return { ok: false, msg: `灵石不足（需 ${totalCost}，当前 ${s.stones}）。` };
+    s.stones -= totalCost;
+    s.items[itemId] = (s.items[itemId] || 0) + qty;
+    BMYL.Audio.click();
+    const msg = `购入【${info.name}】×${qty}（-${totalCost}灵石）`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function sellItem(s, itemId, qty = 1) {
+    const info = BMYL.Catalog.items[itemId];
+    if (!info || (s.items[itemId] || 0) < qty || qty < 1) return { ok: false, msg: "库存不足。" };
+    const unit = Math.max(1, Math.round((info.price || (info.eq || 2) * 1.5) * 0.65));
+    const gain = unit * qty;
+    s.items[itemId] -= qty;
+    s.stones += gain;
+    if ((info.tier || 1) >= 3 || gain >= 30) s.exposure = Math.min(100, (s.exposure || 0) + 4);
+    BMYL.Audio.click();
+    const msg = `出售【${info.name}】×${qty}（+${gain}灵石）`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
   // 炉铸炼器（需求 07）
   function forgeItem(s, recipeId) {
     const r = BMYL.Constants.FORGE_RECIPES.find(x => x.id === recipeId);
@@ -729,7 +761,11 @@ BMYL.Turn = (function () {
     }
     for (const [matId, qty] of Object.entries(pill.recipe)) s.items[matId] -= qty;
     const hasDan = s.furnace.seals.includes("dan");
-    const spiritLvBonus = (s.body.神魂 || 20) >= pill.tier * 12 ? 1 : 0;
+    const spNeed = pill.tier * 12;
+    const sp = s.body.神魂 || 20;
+    const grade = hasDan ? (sp >= spNeed ? BMYL.Constants.QUALITY_GRADES[3] : BMYL.Constants.QUALITY_GRADES[2])
+      : (sp >= spNeed ? BMYL.Constants.QUALITY_GRADES[1] : BMYL.Constants.QUALITY_GRADES[0]);
+    const spiritLvBonus = sp >= spNeed ? 1 : 0;
     const coreBonus = coreObj ? (coreObj.age >= 10000 ? 3 : coreObj.age >= 1000 ? 2 : 1) : 0;
     const qtyOut = (hasDan ? (2 + (spiritLvBonus && Math.random() < 0.25 ? 1 : 0)) : 1) + coreBonus;
     s.items[pillId] = (s.items[pillId] || 0) + qtyOut;
@@ -738,7 +774,7 @@ BMYL.Turn = (function () {
     s.exp += 18 + pill.tier * 14 + coreBonus * 25;
     checkAutoLevelUp(s);
     BMYL.Audio.alchemy();
-    const gradeLabel = hasDan ? "极品丹纹(低毒)" : "中级常丹";
+    const gradeLabel = `${grade.name}${grade.key === "ji" ? "丹纹(低毒)" : `(${grade.recoil})`}`;
     const msg = `丹印成丹！得${gradeLabel}【${pill.name}】×${qtyOut}${coreObj ? `（融入${coreObj.name}！）` : ""}，丹渣化太清炉灰+1。`;
     BMYL.State.addLog(s, msg, "good");
     // 4转以上或千年+兽核炼丹触发多色丹雷！
@@ -849,6 +885,15 @@ BMYL.Turn = (function () {
   function advanceChapter(s) {
     const chObj = BMYL.Story.CHAPTERS.find(c => c.ch === s.chapter);
     if (!chObj) return { ok: false, msg: "已达终章。" };
+    if (chObj.minActions && s.chapterActions < chObj.minActions && !s.chapterBossCleared) {
+      return { ok: false, msg: `本章历练未满（还需行动 ${chObj.minActions - s.chapterActions} 次）` };
+    }
+    if (chObj.boss && !s.chapterBossCleared) {
+      return { ok: false, msg: "须先击败本章强敌！" };
+    }
+    if (chObj.trialKey && !s.chapterTrialCleared) {
+      return { ok: false, msg: "须先通过本章突破道试！" };
+    }
     const r = chObj.rewards || {};
     applyEffect(s, { exp: r.exp || 0, stones: r.stones || 0, ess: r.ess || 0, items: r.items });
 
@@ -924,6 +969,17 @@ BMYL.Turn = (function () {
     const playScene = (chObj.scene && !s.seenScenes.includes(chObj.scene)) ? chObj.scene : null;
 
     if (s.chapter < BMYL.Story.CHAPTERS.length) {
+      // 模拟跨章历练与赶路岁月（避免“70天成神帝”的违和感！）
+      const leapDays = chObj.ch <= 5 ? 20 : chObj.ch <= 10 ? 120 : chObj.ch <= 20 ? 360 : chObj.ch <= 30 ? 1200 : 2400;
+      const prevYear = Math.floor(s.time.totalDays / 120);
+      s.time.totalDays += leapDays;
+      const newYear = Math.floor(s.time.totalDays / 120);
+      if (newYear > prevYear) s.age += (newYear - prevYear);
+      s.time.seasonIdx = Math.floor((s.time.totalDays % 120) / 30) % 4;
+      if (s.sect && s.sect.unlocked) {
+        s.sect.incense = (s.sect.incense || 0) + Math.round((s.sect.members || 6) * 0.25);
+      }
+
       s.chapter += 1;
       s.chapterBossCleared = false;
       s.chapterTrialCleared = false;
@@ -938,7 +994,7 @@ BMYL.Turn = (function () {
 
   return {
     applyEffect, checkAutoLevelUp, performAction, advanceDays,
-    plantCrop, fertilizePlot, harvestPlot, forgeItem,
+    plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,

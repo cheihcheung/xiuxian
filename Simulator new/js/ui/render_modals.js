@@ -116,6 +116,73 @@ BMYL.RenderModals = {
     }));
   },
 
+  // 坊市买卖（双向交易：购买灵草/灵材/丹药/灵符 + 出售闲置）
+  marketTab: "buy",
+  marketTier: 1,
+  catalogTab: "herb",
+
+  openMarket(app) {
+    const s = app.state;
+    const maxTier = Math.min(9, Math.max(2, Math.ceil(s.level / 10) + 1));
+    const tab = this.marketTab || "buy";
+    const tFilt = this.marketTier || 1;
+    let body = "";
+    if (tab === "buy") {
+      const list = Object.values(BMYL.Catalog.items).filter(it => (it.price || 0) > 0 && it.cat !== "ash" && (it.tier || 1) === tFilt);
+      body = `
+        <div class="filter-pills">
+          ${Array.from({ length: maxTier }, (_, i) => i + 1).map(t => `<button class="filter-pill ${t === tFilt ? "active" : ""}" data-mtier="${t}">${t}阶</button>`).join("")}
+        </div>
+        <div class="card-grid-2" style="max-height:300px;overflow-y:auto;">
+          ${list.slice(0, 24).map(it => {
+            const p = Math.max(1, Math.round(it.price * ((s.alchemistRank || 0) >= 1 && it.cat === "herb" ? 0.95 : 1)));
+            return `<div class="craft-card">
+              <strong>${it.name} <span class="tag-pill gold">${it.grade || "下~极品"}</span></strong>
+              <small>${(it.desc || "").slice(0, 44)}</small>
+              <div class="craft-foot">
+                <small>${p} 灵石｜有 ${s.items[it.id] || 0}</small>
+                <button class="jade-btn sm primary" data-buy-id="${it.id}" ${s.stones < p ? "disabled" : ""}>购买</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    } else {
+      const owned = Object.entries(s.items).filter(([, q]) => q > 0).map(([id, q]) => ({ id, q, info: BMYL.Catalog.items[id] })).filter(x => x.info && x.info.cat !== "ash");
+      body = owned.length ? `<div class="card-grid-2" style="max-height:300px;overflow-y:auto;">
+        ${owned.map(({ id, q, info }) => {
+          const sellP = Math.max(1, Math.round((info.price || (info.eq || 2) * 1.5) * 0.65));
+          return `<div class="craft-card">
+            <strong>${info.name} <span class="tag-pill">×${q}</span></strong>
+            <small>${info.tier || 1}阶 · ${info.grade || "下~极品"}</small>
+            <div class="craft-foot">
+              <small>回收 ${sellP} 灵石</small>
+              <button class="jade-btn sm" data-sell-id="${id}">出售×1</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>` : `<p style="color:var(--text-dim);">暂无可售之物。</p>`;
+    }
+    this.open(`
+      <div class="modal-head"><h3>⚖️ 云梦坊市 · 灵石 ${s.stones}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="filter-pills">
+          <button class="filter-pill ${tab === "buy" ? "active" : ""}" data-mtab="buy">采购物资</button>
+          <button class="filter-pill ${tab === "sell" ? "active" : ""}" data-mtab="sell">变现出售</button>
+        </div>
+        ${body}
+      </div>`, true);
+    document.querySelectorAll("[data-mtab]").forEach(b => b.addEventListener("click", () => { this.marketTab = b.dataset.mtab; this.openMarket(app); }));
+    document.querySelectorAll("[data-mtier]").forEach(b => b.addEventListener("click", () => { this.marketTier = +b.dataset.mtier; this.openMarket(app); }));
+    document.querySelectorAll("[data-buy-id]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.buyItem(s, b.dataset.buyId, 1);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
+    }));
+    document.querySelectorAll("[data-sell-id]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.sellItem(s, b.dataset.sellId, 1);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
+    }));
+  },
+
   // 丹师公会认证（精神力定品！）
   openAlchemistGuild(app) {
     const s = app.state;
@@ -401,10 +468,10 @@ BMYL.RenderModals = {
   openBag(app) {
     const s = app.state;
     const f = this.bagFilter;
-    const cats = [["all","全部"],["pill","丹药"],["herb","灵草"],["ash","回元灰"],["talisman","灵符"],["other","其他"]];
-    const icoMap = { pill: "💊", herb: "🌿", ash: "⚱️", talisman: "📜", food: "🍵", mat: "🪨" };
+    const cats = [["all","全部"],["pill","丹药"],["herb","灵草"],["core","内丹"],["ash","炉灰"],["talisman","灵符"],["other","其他"]];
+    const icoMap = { pill: "💊", herb: "🌿", ash: "⚱️", talisman: "📜", food: "🍵", mat: "🪨", core: "💎" };
     const entries = Object.entries(s.items).filter(([, q]) => q > 0).map(([id, q]) => ({ id, q, info: BMYL.Catalog.items[id] }))
-      .filter(x => x.info && (f === "all" || x.info.cat === f || (f === "other" && !["pill","herb","ash","talisman"].includes(x.info.cat))));
+      .filter(x => x.info && (f === "all" || x.info.cat === f || (f === "other" && !["pill","herb","ash","talisman","core"].includes(x.info.cat))));
 
     const minCells = 12;
     const blanks = Math.max(0, minCells - entries.length);
@@ -554,14 +621,42 @@ BMYL.RenderModals = {
   },
 
   openCatalog() {
+    const tab = this.catalogTab || "herb";
+    const items = Object.values(BMYL.Catalog.items);
+    const counts = {
+      herb: items.filter(i => i.cat === "herb").length,
+      pill: items.filter(i => i.cat === "pill").length,
+      talisman: items.filter(i => i.cat === "talisman").length,
+      mat: items.filter(i => i.cat === "mat" || i.cat === "core").length,
+      zh: (BMYL.Catalog.FORMATIONS || []).length + (BMYL.Catalog.TALISMAN_TREASURES || []).length
+    };
+    let grid = "";
+    if (tab === "furnace") {
+      grid = BMYL.Catalog.FURNACE_BOOK.map(f => `<div class="party-card"><strong>${f.name}</strong><small class="tag-pill">${f.tier}</small><small style="color:var(--text-sub);">${f.desc}</small></div>`).join("");
+    } else if (tab === "flame") {
+      grid = BMYL.Catalog.FLAMES.map(f => `<div class="party-card"><strong>${f.name}</strong><small class="tag-pill ember">${f.kind}</small><small style="color:var(--text-sub);">${f.desc}</small></div>`).join("");
+    } else if (tab === "zh") {
+      grid = (BMYL.Catalog.TALISMAN_TREASURES || []).map(x => `<div class="party-card"><strong>${x.name}</strong><small class="tag-pill gold">符宝 · ${x.grade}</small><small style="color:var(--text-sub);">${x.desc}</small></div>`).join("")
+        + (BMYL.Catalog.FORMATIONS || []).map(x => `<div class="party-card"><strong>${x.name}</strong><small class="tag-pill cyan">${x.tier}阶阵 · ${x.grade}</small><small style="color:var(--text-sub);">${x.desc}</small></div>`).join("");
+    } else {
+      const list = items.filter(i => tab === "mat" ? (i.cat === "mat" || i.cat === "core") : i.cat === tab);
+      grid = list.map(i => `<div class="party-card"><strong>${i.name}</strong><small class="tag-pill gold">${i.tier || 1}阶 · ${i.grade || "下~极品"}</small><small style="color:var(--text-sub);">${(i.desc || "").slice(0, 62)}</small></div>`).join("");
+    }
     this.open(`
-      <div class="modal-head"><h3>📚 万宝图鉴</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>📚 万宝图鉴（共 ${items.length} 件物品 + ${counts.zh} 符宝/阵法）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <strong style="color:var(--gold-bright);">《百炉谱》十二炉</strong>
-        <div class="party-grid">${BMYL.Catalog.FURNACE_BOOK.map(f => `<div class="party-card"><strong>${f.name}</strong><small class="tag-pill">${f.tier}</small><small style="color:var(--text-sub);">${f.desc}</small></div>`).join("")}</div>
-        <strong style="color:var(--gold-bright);margin-top:6px;">《焰谱图录》七奇焰 + 五源火</strong>
-        <div class="party-grid">${BMYL.Catalog.FLAMES.map(f => `<div class="party-card"><strong>${f.name}</strong><small class="tag-pill ember">${f.kind}</small><small style="color:var(--text-sub);">${f.desc}</small></div>`).join("")}</div>
+        <div class="filter-pills">
+          <button class="filter-pill ${tab === "herb" ? "active" : ""}" data-ctab="herb">灵草 ${counts.herb}</button>
+          <button class="filter-pill ${tab === "pill" ? "active" : ""}" data-ctab="pill">丹药 ${counts.pill}</button>
+          <button class="filter-pill ${tab === "talisman" ? "active" : ""}" data-ctab="talisman">灵符 ${counts.talisman}</button>
+          <button class="filter-pill ${tab === "mat" ? "active" : ""}" data-ctab="mat">灵材/内丹 ${counts.mat}</button>
+          <button class="filter-pill ${tab === "zh" ? "active" : ""}" data-ctab="zh">符宝/阵法 ${counts.zh}</button>
+          <button class="filter-pill ${tab === "furnace" ? "active" : ""}" data-ctab="furnace">百炉谱</button>
+          <button class="filter-pill ${tab === "flame" ? "active" : ""}" data-ctab="flame">焰谱</button>
+        </div>
+        <div class="party-grid" style="max-height:340px;overflow-y:auto;">${grid}</div>
       </div>`, true);
+    document.querySelectorAll("[data-ctab]").forEach(b => b.addEventListener("click", () => { this.catalogTab = b.dataset.ctab; this.openCatalog(); }));
   },
 
   openChronicle(app) {

@@ -425,10 +425,18 @@ BMYL.Combat = (function () {
         }
       });
       BMYL.Turn.applyEffect(s, { exp, ess, stones });
+      // 真实战利品掉落（灵草/灵材/兽核内丹）
+      const lootPool = ["CAO-001", "CAO-002", "CAI-001", "CAO-075"];
+      const dropId = lootPool[Math.floor(Math.random() * lootPool.length)];
+      s.items[dropId] = (s.items[dropId] || 0) + 1;
+      const coreDrop = s.level >= 51 ? "CORE-1000" : s.level >= 11 ? "CORE-100" : "CORE-10";
+      if (c.enemies.some(e => e.isBoss) || Math.random() < 0.35) {
+        s.items[coreDrop] = (s.items[coreDrop] || 0) + 1;
+      }
       if (c.meta && c.meta.isChapterBoss) {
         s.chapterBossCleared = true;
       }
-      BMYL.State.addLog(s, `灵台捷报！获修为+${exp}、源质+${ess}、灵石+${stones}。`, "epic");
+      BMYL.State.addLog(s, `灵台捷报！获修为+${exp}、源质+${ess}、灵石+${stones}、战利品${(BMYL.Catalog.items[dropId] || {}).name || dropId}+1。`, "epic");
       BMYL.Audio.breakthrough();
     } else if (c.result === "retry") {
       s.hp = Math.round(BMYL.Math.calcStats(s).hpMax * 0.5);

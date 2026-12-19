@@ -78,6 +78,7 @@ BMYL.RenderScenes = {
       { key: "garden",  label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), sub: "回元灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
       { key: "forge",   label: "炉铸炼器", icon: "repair",  unlocked: BMYL.State.isUnlocked(s, "forge"), sub: "源质锻造", act: () => { app.furnaceTab = "forge"; app.switchScene("furnace"); } },
       { key: "estate",  label: "归庐洞府", icon: "estate",  unlocked: BMYL.State.isUnlocked(s, "estate"), sub: "天衡/香火", act: () => app.switchScene("estate") },
+      { key: "market",  label: "云梦坊市", icon: "stone",   unlocked: true, sub: "买/卖物资", act: () => BMYL.RenderModals.openMarket(app) },
       { key: "auction", label: "坊市拍卖", icon: "wish",    unlocked: true, sub: "捡漏/寄售", act: () => BMYL.RenderModals.openAuction(app) },
       { key: "valley",  label: "秘境谷",   icon: "compass", unlocked: s.level >= 1, sub: "限级历练", act: () => BMYL.RenderModals.openSecretValleys(app) },
       { key: "pagoda",  label: "炼气塔",   icon: "body",    unlocked: s.level >= 1, sub: `通${s.pagodaBest || 0}/9层`, act: () => BMYL.RenderModals.openPagoda(app) },

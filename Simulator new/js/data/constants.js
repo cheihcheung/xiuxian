@@ -47,12 +47,12 @@ BMYL.Constants = {
     { key: "shendi",   world: "神界", name: "神帝",     minLv: 231, maxLv: 240, lifespan: 999999999, energy: "天道主宰", color: "#fff8db" }
   ],
 
-  // 品级 × 品阶双轴（03 号圣经：品阶越高，效果越强、副作用/丹毒越低！）
+  // 品级 × 品阶双轴（正统修仙口径：下品 → 中品 → 上品 → 极品，品阶越高副作用/丹毒越低！）
   QUALITY_GRADES: [
-    { key: "chu", name: "初级", effMul: 0.75, toxinMul: 1.2, costMul: 1.3, recoil: "副作用较大", color: "#9da8ab" },
-    { key: "zhong", name: "中级", effMul: 0.90, toxinMul: 0.8, costMul: 1.1, recoil: "轻微反噬", color: "#68c78a" },
-    { key: "gao", name: "高级", effMul: 1.10, toxinMul: 0.5, costMul: 1.0, recoil: "稳定可靠", color: "#5db5e6" },
-    { key: "ji",  name: "极品", effMul: 1.40, toxinMul: 0.2, costMul: 0.8, recoil: "几乎无副作用", color: "#ffd578" }
+    { key: "xia",   name: "下品", effMul: 0.75, toxinMul: 1.2, costMul: 1.3, recoil: "副作用较大", color: "#9da8ab" },
+    { key: "zhong", name: "中品", effMul: 0.90, toxinMul: 0.8, costMul: 1.1, recoil: "轻微反噬", color: "#68c78a" },
+    { key: "shang", name: "上品", effMul: 1.10, toxinMul: 0.5, costMul: 1.0, recoil: "稳定可靠", color: "#5db5e6" },
+    { key: "ji",    name: "极品", effMul: 1.40, toxinMul: 0.2, costMul: 0.8, recoil: "几乎无副作用", color: "#ffd578" }
   ],
 
   // 炉影重铸（倍化提纯）时间与代价规则（04 号圣经：防崩数值、禁二次套娃）

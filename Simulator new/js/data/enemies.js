@@ -46,8 +46,8 @@ BMYL.Enemies = {
   },
 
   PRESETS: {
-    boss_badger: () => [BMYL.Enemies.makeBossFromScale(4, "蚀纹獾王", "土", "木", 22, 1.15, 2.2, "蚀爪", "裂地扑", 5)],
-    boss_root_puppet: () => [BMYL.Enemies.makeBossFromScale(8, "蚀根傀", "土", "金", 24, 1.2, 2.2, "根击", "根刺爆", 5)],
+    boss_badger: () => [BMYL.Enemies.makeBossFromScale(2, "蚀纹獾王", "土", "木", 9.5, 0.72, 1.45, "蚀爪", "裂地扑", 3)],
+    boss_root_puppet: () => [BMYL.Enemies.makeBossFromScale(6, "蚀根傀", "土", "金", 16, 0.95, 1.85, "根击", "根刺爆", 4)],
     boss_wenren_ch5: () => [{
       id: "wenren5", name: "闻人镜（清序使）", lv: 10, elem: "金", weak: "火", resist: "金",
       isBoss: true, isSuppressor: true, surviveTurns: 3,
@@ -61,7 +61,7 @@ BMYL.Enemies = {
       BMYL.Enemies.makeMob("人界", 12, "蚀雾灰狼·乙", "蚀", "火"),
       BMYL.Enemies.makeMob("人界", 12, "蚀雾灰狼·丙", "蚀", "木")
     ],
-    boss_flame_tapir: () => [BMYL.Enemies.makeBossFromScale(20, "噬焰貘", "火", "水", 26, 1.3, 2.3, "焰爪", "吞焰", 5)],
+    boss_flame_tapir: () => [BMYL.Enemies.makeBossFromScale(18, "噬焰貘", "火", "水", 20, 1.15, 2.1, "焰爪", "吞焰", 5)],
     boss_moon_hound: () => [BMYL.Enemies.makeBossFromScale(26, "吞月犴", "土", "木", 26, 1.3, 2.4, "月蚀爪", "狂月冲击", 5)],
     boss_thousand_hand_remnant: () => [BMYL.Enemies.makeBossFromScale(30, "蚀傀·千手残相", "金", "火", 28, 1.25, 2.4, "铁臂扫", "千手压", 6)],
     boss_wenren_ch10: () => [BMYL.Enemies.makeBossFromScale(41, "闻人镜·升仙台", "金", "火", 28, 1.38, 2.5, "序剑", "序印·裁", 5)],

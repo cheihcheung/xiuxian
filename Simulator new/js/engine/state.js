@@ -139,8 +139,11 @@ BMYL.State = (function () {
       alchemistRank: 0,
       valleyRuns: {},
 
-      // 丹霞学院丹道大比状态
+      // 丹霞学院丹道大比状态 + 地火炼气塔/强榜/散仙状态
       danCompDone: false,
+      pagodaBest: 0,
+      arenaBeaten: [],
+      isLooseImmortal: false,
 
       // 炉影重铸防套娃标记（itemId -> true）
       recastMarks: {},
@@ -299,6 +302,9 @@ BMYL.State = (function () {
     if (typeof s.alchemistRank !== "number") s.alchemistRank = 0;
     if (!s.valleyRuns) s.valleyRuns = {};
     if (typeof s.danCompDone !== "boolean") s.danCompDone = false;
+    if (typeof s.pagodaBest !== "number") s.pagodaBest = 0;
+    if (!Array.isArray(s.arenaBeaten)) s.arenaBeaten = [];
+    if (typeof s.isLooseImmortal !== "boolean") s.isLooseImmortal = false;
     if (!s.recastMarks) s.recastMarks = {};
     if (typeof s.furnace.insideWorld !== "boolean") s.furnace.insideWorld = false;
     if (!s.furnace.recast) s.furnace.recast = { itemId: null, daysLeft: 0, totalDays: 0, qtyOut: 0 };

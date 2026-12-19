@@ -1,4 +1,4 @@
-﻿/* 《炉天问道》核心图鉴库（忠实整理自 v0.5 物品总谱 & v0.6 图鉴 731 条核心代表） */
+/* 《炉天问道》核心图鉴库（忠实整理自 v0.5 物品总谱 & v0.6 图鉴 731 条核心代表） */
 window.BMYL = window.BMYL || {};
 
 BMYL.Catalog = {
@@ -19,6 +19,11 @@ BMYL.Catalog = {
     "CAO-057": { id: "CAO-057", name: "玄玉参", cat: "herb", tier: 8, eq: 1140, price: 1700, elem: "土", desc: "补气固本之珍，八转丹药基石。" },
     "CAO-073": { id: "CAO-073", name: "赤檀叶", cat: "herb", tier: 3, eq: 10, price: 15, elem: "木", desc: "青芜坞古赤檀落叶，泡茶安神，灵祠亲和。" },
     "CAO-075": { id: "CAO-075", name: "灵泉水", cat: "mat", tier: 1, eq: 1.0, price: 1, elem: "水", desc: "常用炼丹媒材。" },
+    // 仙界/神界神话灵果（07 号圣经）
+    "MYTH-P3000": { id: "MYTH-P3000", name: "三千年蟠桃", cat: "herb", tier: 6, eq: 400, price: 900, elem: "木", effect: { lifespanAdd: 0.2, qiPct: 1.0 }, desc: "瑶池仙果，增寿稳元。" },
+    "MYTH-P9000": { id: "MYTH-P9000", name: "九千年蟠桃", cat: "herb", tier: 8, eq: 1800, price: 4200, elem: "木", effect: { lifespanAdd: 0.35, body: { 丹田: 40, 神魂: 40 } }, desc: "瑶池极品，重塑老君仙尊躯体辅材！" },
+    "MYTH-RSG":   { id: "MYTH-RSG",   name: "五庄观人参果", cat: "herb", tier: 8, eq: 2000, price: 4800, elem: "木", effect: { demon: -100, toxin: -3, body: { 筋骨: 35, 神魂: 45 } }, desc: "草还丹果，以净蚀灰救活果树获赠。" },
+    "MYTH-HZL":   { id: "MYTH-HZL",   name: "黄中李", cat: "herb", tier: 9, eq: 5000, price: 12000, elem: "净", effect: { body: { 筋骨: 120, 经脉: 120, 丹田: 120, 神魂: 120 } }, desc: "荒古神墓极品神果，神格破境无副作用！" },
 
     // 灵材 / 回元灰 / 兽核内丹（斗罗年份制）
     "CAI-001": { id: "CAI-001", name: "炉材·粗灵铁", cat: "mat", tier: 1, eq: 2.0, price: 3, elem: "金", desc: "修补炉壁与锻造器胚的基础灵材。" },
@@ -46,6 +51,15 @@ BMYL.Catalog = {
     "DAN-049": { id: "DAN-049", name: "蕴灵丹", cat: "pill", tier: 7, eq: 380, price: 1200, elem: "木", effect: { qiPct: 0.8, loadPct: -0.3 }, recipe: { "CAO-049": 1, "CAO-057": 1 }, desc: "七转蕴灵，温养本命器与灵宠。" },
     "DAN-057": { id: "DAN-057", name: "太清护心丹", cat: "pill", tier: 8, eq: 960, price: 3000, elem: "火", effect: { hpPct: 0.9, demon: -40 }, recipe: { "CAO-041": 1, "CAO-057": 1 }, desc: "八转护心，渡劫抵御天劫与心魔。" },
     "DAN-062": { id: "DAN-062", name: "续命灵丹", cat: "pill", tier: 8, eq: 960, price: 4200, elem: "木", effect: { lifespanAdd: 0.15, toxin: 0.8 }, desc: "延长当前境界15%寿元（耐药递减，硬顶50%）。" },
+    "MYTH-9JD": { id: "MYTH-9JD", name: "兜率九转金丹", cat: "pill", tier: 9, eq: 6000, price: 15000, elem: "归元", effect: { hpPct: 1.0, qiPct: 1.0, demon: -100, toxin: -3, body: { 筋骨: 80, 神魂: 80 } }, desc: "老君独门绝学！集太阳/太阴真火与八卦炉炼成。" },
+    "MYTH-SHENG":{ id: "MYTH-SHENG", name: "太清归元神丹", cat: "pill", tier: 9, eq: 9000, price: 24000, elem: "归元", effect: { hpPct: 1.0, qiPct: 1.0, body: { 筋骨: 150, 丹田: 150, 神魂: 150 } }, desc: "证道神尊/神帝之无瑕底牌！" },
+    // 仙神神话至宝（图鉴/持有奖励）
+    "ART-DFZ":  { id: "ART-DFZ",  name: "定风珠", cat: "mat", tier: 4, eq: 160, price: 500, elem: "土", desc: "灵宝：免疫蚀风暴雷与空间撕扯，渡劫必备！" },
+    "ART-ZJHL": { id: "ART-ZJHL", name: "紫金红葫芦", cat: "mat", tier: 5, eq: 800, price: 2400, elem: "火", desc: "兜率宫遗宝，强收妖丹废火与残魂。" },
+    "ART-YJP":  { id: "ART-YJP",  name: "羊脂玉净瓶", cat: "mat", tier: 5, eq: 800, price: 2400, elem: "水", desc: "净化无明业火与死水蚀土。" },
+    "ART-BJS":  { id: "ART-BJS",  name: "阴阳芭蕉扇", cat: "mat", tier: 5, eq: 900, price: 2800, elem: "风", desc: "阴扇压炉温，阳扇助火破大阵。" },
+    "ART-DSB":  { id: "ART-DSB",  name: "打神鞭（定道鞭）", cat: "mat", tier: 6, eq: 3200, price: 9000, elem: "净", desc: "专克占坑位之伪神叛神！" },
+    "ART-LUPU": { id: "ART-LUPU", name: "《太清天道炉谱》完本", cat: "mat", tier: 7, eq: 9999, price: 0, elem: "归元", desc: "补全第一页后重开「天道主宰」最高规则！" },
 
     // 灵符 & 灵食
     "FU-001": { id: "FU-001", name: "引火符", cat: "talisman", tier: 1, eq: 2, price: 4, elem: "火", desc: "战斗中投掷造成火属性伤害并挂火印。" },

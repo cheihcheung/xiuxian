@@ -80,6 +80,8 @@ BMYL.RenderScenes = {
       { key: "estate",  label: "归庐洞府", icon: "estate",  unlocked: BMYL.State.isUnlocked(s, "estate"), sub: "天衡/香火", act: () => app.switchScene("estate") },
       { key: "auction", label: "坊市拍卖", icon: "wish",    unlocked: true, sub: "捡漏/寄售", act: () => BMYL.RenderModals.openAuction(app) },
       { key: "valley",  label: "秘境谷",   icon: "compass", unlocked: s.level >= 1, sub: "限级历练", act: () => BMYL.RenderModals.openSecretValleys(app) },
+      { key: "pagoda",  label: "炼气塔",   icon: "body",    unlocked: s.level >= 1, sub: `通${s.pagodaBest || 0}/9层`, act: () => BMYL.RenderModals.openPagoda(app) },
+      { key: "arena",   label: "强榜擂台", icon: "qi",      unlocked: s.level >= 1, sub: `胜${(s.arenaBeaten || []).length}/5`, act: () => BMYL.RenderModals.openArena(app) },
       { key: "guild",   label: "丹师公会", icon: "medal",   unlocked: true, sub: `${s.alchemistRank ? `${s.alchemistRank}品丹师` : "未认证"}`, act: () => BMYL.RenderModals.openAlchemistGuild(app) },
       { key: "map",     label: "四界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
       { key: "party",   label: "众灵道侣", icon: "party",   unlocked: true, sub: `出战${Math.min(5, 1 + s.companions.length)}/5`, act: () => app.switchScene("party") }
@@ -400,8 +402,11 @@ BMYL.RenderScenes = {
           <div class="th-metric"><small>宗门/香火</small><strong>${sectInfo.name} · ${BMYL.Math.getIncenseMul(s)}×</strong></div>
         </div>
         ${s.sect.unlocked ? `<div class="item-card-row" style="margin-bottom:8px;">
-          <div><strong>护山祭灵 ${s.sect.spiritLv || 1} 阶 · 香火愿力 ${s.sect.incense || 0}</strong><small>耗太清炉灰×2 + 灵石×${15 * (s.sect.spiritLv || 1)} 供奉祭灵，全面加速主角修炼！</small></div>
-          <button class="jade-btn sm primary" id="btn-nurture-spirit">供奉祭灵</button>
+          <div><strong>护山祭灵 ${s.sect.spiritLv || 1} 阶 · 香火愿力 ${s.sect.incense || 0} · 职位【${s.sect.role || "杂役"}】</strong><small>耗太清炉灰×2 + 灵石×${15 * (s.sect.spiritLv || 1)} 供奉祭灵；香火达标可晋升宗门职位提高分成！</small></div>
+          <div style="display:flex;gap:6px;">
+            <button class="jade-btn sm" id="btn-promote-role">晋升职位</button>
+            <button class="jade-btn sm primary" id="btn-nurture-spirit">供奉祭灵</button>
+          </div>
         </div>` : ""}
         <div class="facility-grid">
           ${BMYL.Constants.FACILITIES.map(f => {
@@ -419,6 +424,10 @@ BMYL.RenderScenes = {
           }).join("")}
         </div>
       </div>`;
+    document.getElementById("btn-promote-role")?.addEventListener("click", () => {
+      const res = BMYL.Turn.promoteSectRole(s);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    });
     document.getElementById("btn-nurture-spirit")?.addEventListener("click", () => {
       const res = BMYL.Turn.nurtureSectSpirit(s);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();

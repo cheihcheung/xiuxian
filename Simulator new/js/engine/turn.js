@@ -631,6 +631,60 @@ BMYL.Turn = (function () {
     return { ok: true, msg: "弃丹避雷，全身而退。" };
   }
 
+  // 地火炼气塔闯关（06 号圣经：深层灵气翻倍，硬验炼体与精神力！）
+  function climbPagoda(s, floor) {
+    const f = BMYL.Constants.PAGODA_FLOORS.find(x => x.floor === floor);
+    if (!f) return { ok: false, msg: "无此塔层。" };
+    if (floor > (s.pagodaBest || 0) + 1) return { ok: false, msg: `请先闯过第 ${(s.pagodaBest || 0) + 1} 层！` };
+    if (s.body.筋骨 < f.bodyReq || s.body.神魂 < f.spiritReq) {
+      return { ok: false, msg: `难以扛住地火心魔！需筋骨 ≥ ${f.bodyReq}、神魂 ≥ ${f.spiritReq}（当前 ${s.body.筋骨}/${s.body.神魂}）。` };
+    }
+    s.pagodaBest = Math.max(s.pagodaBest || 0, floor);
+    s.exp += f.expBonus;
+    s.ess += f.essGain;
+    s.body.筋骨 += 2; s.body.神魂 += 2;
+    checkAutoLevelUp(s);
+    BMYL.Audio.breakthrough();
+    const msg = `闯过炼气塔【${f.name}】！修为+${f.expBonus}、源质+${f.essGain}、筋骨/神魂各+2！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  // 强榜擂台挑战（06 号圣经）
+  function challengeArena(s, rank) {
+    const entry = BMYL.Constants.ARENA_RANKINGS.find(r => r.rank === rank);
+    if (!entry) return { ok: false, msg: "无此榜单对手。" };
+    if (s.arenaBeaten.includes(rank)) return { ok: false, msg: "已击败此强榜高手！" };
+    if (s.level + 2 < entry.lv) return { ok: false, msg: `对手强横（Lv${entry.lv}），建议先升至 Lv${entry.lv - 2} 以上再战！` };
+    s.arenaBeaten.push(rank);
+    s.stones += entry.rewardStones;
+    if (s.sect) s.sect.incense = (s.sect.incense || 0) + entry.rewardIncense;
+    s.reputation = (s.reputation || 0) + 15;
+    BMYL.Audio.breakthrough();
+    const msg = `强榜击败【${entry.name}】！晋升第 ${rank} 名，灵石+${entry.rewardStones}、香火+${entry.rewardIncense}！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  // 宗门职位晋升（03 号圣经：根据香火愿力晋级分红）
+  function promoteSectRole(s) {
+    const roles = BMYL.Constants.SECT_ROLES;
+    const curIdx = Math.max(0, roles.findIndex(r => r.name === s.sect.role || r.key === s.sect.role));
+    const next = roles[curIdx + 1];
+    if (!next) return { ok: false, msg: "已登宗门最高掌门之位！" };
+    if ((s.sect.incense || 0) < next.minIncense) {
+      return { ok: false, msg: `香火愿力不足（晋升【${next.name}】需 ${next.minIncense}，当前 ${s.sect.incense || 0}）。` };
+    }
+    s.sect.role = next.name;
+    BMYL.Audio.breakthrough();
+    const msg = `晋升万炉宗【${next.name}】！享收益分成：${next.share}！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
   // 元婴圆满「化凡悟道」凝意境（05 号圣经：破化神必考！放下偏门极境！）
   function completeHuafan(s, domainKey) {
     const def = BMYL.Constants.HUAFAN_DOMAINS.find(d => d.key === domainKey);
@@ -747,6 +801,10 @@ BMYL.Turn = (function () {
   }
 
   function attemptTrial(s, trialKey) {
+    // 07 号圣经：神王起须聚足够香火愿力（香火硬门槛！）
+    if (trialKey === "shenwang" && (!s.sect || (s.sect.incense || 0) < 200)) {
+      return { ok: false, msg: `神王香火门槛未满！须至少凝聚 200 香火愿力（当前 ${(s.sect && s.sect.incense) || 0}）。` };
+    }
     const trial = BMYL.Story.TRIALS[trialKey];
     if (!trial) return { ok: false, msg: "无此道试。" };
     // 05 号圣经：破化神必先完成「化凡悟道」凝意境！
@@ -774,6 +832,11 @@ BMYL.Turn = (function () {
       BMYL.State.recordChronicle(s, "突破", `通过道试「${trial.name}」，晋入${trial.targetRealm}（寿元${s.lifespan.max}岁）。`);
       BMYL.State.save(s);
       return { ok: true, passed: true, msg: `通过道试「${trial.name}」，晋入【${trial.targetRealm}】！` };
+    }
+    // 渡劫失败保命分支：兵解躲过黑白无常转【散仙】！（07 号圣经）
+    if (trialKey === "dujie" && s.mode === "sandbox") {
+      s.isLooseImmortal = true;
+      BMYL.State.addLog(s, "渡劫受挫但以八卦炉护魂兵解，躲过黑白无常勾魂，转修【散仙】！", "warn");
     }
     const st = BMYL.Math.calcStats(s);
     s.hp = Math.max(1, Math.round(st.hpMax * 0.45));
@@ -828,6 +891,15 @@ BMYL.Turn = (function () {
       s.laojun.sleeping = false;
       BMYL.State.addLog(s, "温魂丹生效，太上老君残魂重醒！", "epic");
     }
+    if (chObj.ch === 29 && s.laojun) {
+      s.laojun.awake = true; s.laojun.sleeping = false; s.laojun.soul = 100;
+      s.laojun.bodyParts = { root: true, bone: true, pill: true };
+      BMYL.State.addLog(s, "亲手以九千年蟠桃+圣血+九转金丹为【太上老君重塑仙尊躯体】！", "epic");
+    }
+    if (chObj.ch === 39) {
+      s.title = "诸天至高 · 天道主宰";
+      BMYL.State.addLog(s, "补全《太清天道炉谱》第一页、归还归元源气！登临【天道主宰】！", "epic");
+    }
     if (chObj.ch === 6) s.estate.unlocked = true;
     if (r.sectUnlock) {
       s.sect.unlocked = true; s.sect.tierKey = r.sectUnlock;
@@ -851,7 +923,7 @@ BMYL.Turn = (function () {
 
     const playScene = (chObj.scene && !s.seenScenes.includes(chObj.scene)) ? chObj.scene : null;
 
-    if (s.chapter < 25) {
+    if (s.chapter < BMYL.Story.CHAPTERS.length) {
       s.chapter += 1;
       s.chapterBossCleared = false;
       s.chapterTrialCleared = false;
@@ -869,6 +941,7 @@ BMYL.Turn = (function () {
     plantCrop, fertilizePlot, harvestPlot, forgeItem,
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
+    climbPagoda, challengeArena, promoteSectRole,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter
   };
 })();

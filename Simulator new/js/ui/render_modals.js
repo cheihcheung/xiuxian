@@ -226,6 +226,60 @@ BMYL.RenderModals = {
     }));
   },
 
+  // 地火炼气塔（9层，硬验炼体与精神力！）
+  openPagoda(app) {
+    const s = app.state;
+    this.open(`
+      <div class="modal-head"><h3>🗼 地火炼气塔 · 当前最高 ${s.pagodaBest || 0}/9 层</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-sub);">越深层地火与心火越狂暴，硬验<strong>筋骨（${s.body.筋骨}）</strong>与<strong>神魂（${s.body.神魂}）</strong>！</p>
+        <div class="card-grid-2">
+          ${BMYL.Constants.PAGODA_FLOORS.map(f => {
+            const done = (s.pagodaBest || 0) >= f.floor;
+            const lock = f.floor > (s.pagodaBest || 0) + 1;
+            return `<div class="craft-card" style="opacity:${lock ? 0.5 : 1};">
+              <strong>${f.name} <span class="tag-pill ${done ? "jade" : "gold"}">${done ? "已通" : "待闯"}</span></strong>
+              <small>需筋骨 ${f.bodyReq} / 神魂 ${f.spiritReq}｜修为+${f.expBonus} · 源质+${f.essGain}</small>
+              <div class="craft-foot">
+                <small>炼体神魂双+2</small>
+                <button class="jade-btn sm primary" data-pagoda="${f.floor}" ${(done || lock) ? "disabled" : ""}>${done ? "已破" : "闯塔"}</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`, true);
+    document.querySelectorAll("[data-pagoda]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.climbPagoda(s, +b.dataset.pagoda);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openPagoda(app);
+    }));
+  },
+
+  // 强榜擂台挑战
+  openArena(app) {
+    const s = app.state;
+    this.open(`
+      <div class="modal-head"><h3>⚔️ 强榜擂台 · 已胜 ${(s.arenaBeaten || []).length}/${BMYL.Constants.ARENA_RANKINGS.length}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="card-grid-2">
+          ${BMYL.Constants.ARENA_RANKINGS.map(r => {
+            const done = (s.arenaBeaten || []).includes(r.rank);
+            return `<div class="craft-card" style="opacity:${done ? 0.65 : 1};">
+              <strong>第${r.rank}名 · ${r.name} <span class="tag-pill gold">Lv${r.lv}</span></strong>
+              <small>${r.desc}</small>
+              <div class="craft-foot">
+                <small>灵石+${r.rewardStones} · 香火+${r.rewardIncense}</small>
+                <button class="jade-btn sm primary" data-arena="${r.rank}" ${done ? "disabled" : ""}>${done ? "已胜" : "挑战"}</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`, true);
+    document.querySelectorAll("[data-arena]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.challengeArena(s, +b.dataset.arena);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openArena(app);
+    }));
+  },
+
   // 丹霞学院/拍卖会快捷说明保留
   openSimpleScroll(app, title, text) {
     this.open(`
@@ -527,13 +581,13 @@ BMYL.RenderModals = {
     const s = app.state;
     const canGonglu = s.spirits.length >= 4 && s.companions.length >= 4;
     this.open(`
-      <div class="modal-head"><h3>◈ 万炉同燃 · 终局抉择</h3></div>
+      <div class="modal-head"><h3>◈ 万炉同燃 · 终局三选一</h3></div>
       <div class="modal-body">
-        <div class="modal-story-text">无相消散，三道火光悬于掌心：</div>
+        <div class="modal-story-text">晦天神帝陨落，归元源气与《太清天道炉谱》完本悬于掌心，由诸天至高【天道主宰】亲定四界未来：</div>
         <div class="modal-choices">
-          <button class="event-choice-btn" data-end="xudeng"><strong>修补升仙台 · 续灯</strong><small>减半抽灵</small></button>
-          <button class="event-choice-btn" data-end="duanti"><strong>摧毁升仙台 · 断梯</strong><small>四界隔绝</small></button>
-          <button class="event-choice-btn" data-end="gonglu" ${canGonglu ? "" : "disabled"}><strong>分火万家 · 共炉（真结局）</strong><small>${canGonglu ? "万炉同燃！" : "需四灵四同伴"}</small></button>
+          <button class="event-choice-btn" data-end="xudeng"><strong>兜率重开 · 旧序复辟</strong><small>老君重坐兜率，削减索取，万年安宁</small></button>
+          <button class="event-choice-btn" data-end="duanti"><strong>四界自治 · 断绝天梯</strong><small>斩断神/仙强控锁链，各自为政</small></button>
+          <button class="event-choice-btn" data-end="gonglu" ${canGonglu ? "" : "disabled"}><strong>万炉同燃 · 众生共炉（真结局）</strong><small>${canGonglu ? "分火四界，再无废籍！" : "需四灵四同伴"}</small></button>
         </div>
       </div>`);
     document.querySelectorAll("[data-end]").forEach(btn => btn.addEventListener("click", () => {

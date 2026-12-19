@@ -93,10 +93,45 @@ BMYL.Constants = {
 
   // 限级历练秘境谷（03 号圣经：严格门禁，超阶禁入！）
   SECRET_VALLEYS: [
-    { id: "v_baicao", name: "百草幽谷", minLv: 1,  maxLv: 10, costStones: 5,  coreDrop: "CORE-10",   herbDrop: "CAO-002", desc: "仅限炼气 1–10 层进入。产百年青芜草与十年兽核。" },
-    { id: "v_yundan", name: "陨丹古墟", minLv: 11, maxLv: 20, costStones: 14, coreDrop: "CORE-100",  herbDrop: "CAO-017", desc: "仅限筑基 11–20 层进入。古代废丹堆与百年内丹宝库！" },
-    { id: "v_leiyuan",name: "雷渊秘境", minLv: 21, maxLv: 30, costStones: 28, coreDrop: "CORE-1000", herbDrop: "CAO-018", desc: "仅限金丹 21–30 层进入。产雷击木与千年雷兽内丹！" },
-    { id: "v_xianzhong",name:"仙冢秘境",minLv: 31, maxLv: 50, costStones: 55, coreDrop: "CORE-1000", herbDrop: "CAO-025", desc: "仅限元婴~化神 31–50 层进入。上古飞升失败者遗宝。" }
+    { id: "v_baicao",   name: "百草幽谷", minLv: 1,   maxLv: 10,  costStones: 5,    coreDrop: "CORE-10",    herbDrop: "CAO-002",   desc: "仅限炼气 1–10 层进入。产百年青芜草与十年兽核。" },
+    { id: "v_yundan",   name: "陨丹古墟", minLv: 11,  maxLv: 20,  costStones: 14,   coreDrop: "CORE-100",   herbDrop: "CAO-017",   desc: "仅限筑基 11–20 层进入。古代废丹堆与百年内丹宝库！" },
+    { id: "v_leiyuan",  name: "雷渊秘境", minLv: 21,  maxLv: 30,  costStones: 28,   coreDrop: "CORE-1000",  herbDrop: "CAO-018",   desc: "仅限金丹 21–30 层进入。产雷击木与千年雷兽内丹！" },
+    { id: "v_xianzhong",name: "仙冢秘境", minLv: 31,  maxLv: 50,  costStones: 55,   coreDrop: "CORE-1000",  herbDrop: "CAO-025",   desc: "仅限元婴~化神 31–50 层进入。上古飞升失败者遗宝。" },
+    { id: "v_xingyun",  name: "星陨神墟", minLv: 51,  maxLv: 90,  costStones: 160,  coreDrop: "CORE-10000", herbDrop: "CAO-057",   desc: "仅限灵界 51–90 层进入。产万年神兽内丹与渡劫材料！" },
+    { id: "v_shenmu",   name: "荒古神墓", minLv: 151, maxLv: 240, costStones: 1200, coreDrop: "CORE-10000", herbDrop: "MYTH-HZL",  desc: "仅限仙王~神帝进入。隐藏黄中李与打神鞭线索！" }
+  ],
+
+  // 地火炼气塔（9 层，越深灵气越浓但硬验炼体与精神力！06 号圣经）
+  PAGODA_FLOORS: [
+    { floor: 1, name: "一层·微温地脉", bodyReq: 18,  spiritReq: 15,  expBonus: 120,   essGain: 8 },
+    { floor: 2, name: "二层·青焰室",   bodyReq: 30,  spiritReq: 25,  expBonus: 260,   essGain: 14 },
+    { floor: 3, name: "三层·赤火穴",   bodyReq: 50,  spiritReq: 42,  expBonus: 580,   essGain: 22 },
+    { floor: 4, name: "四层·焚脉台",   bodyReq: 75,  spiritReq: 62,  expBonus: 1200,  essGain: 34 },
+    { floor: 5, name: "五层·紫炎渊",   bodyReq: 110, spiritReq: 90,  expBonus: 2600,  essGain: 52 },
+    { floor: 6, name: "六层·心火幻境", bodyReq: 155, spiritReq: 130, expBonus: 5800,  essGain: 80 },
+    { floor: 7, name: "七层·地心熔炉", bodyReq: 220, spiritReq: 180, expBonus: 12500, essGain: 120 },
+    { floor: 8, name: "八层·古焰残池", bodyReq: 320, spiritReq: 260, expBonus: 28000, essGain: 190 },
+    { floor: 9, name: "九层·太清火眼", bodyReq: 460, spiritReq: 380, expBonus: 68000, essGain: 300 }
+  ],
+
+  // 强榜挑战名单（06 号圣经：冲榜拿炼气塔配额与贡献）
+  ARENA_RANKINGS: [
+    { rank: 50, name: "外院·周衍",   lv: 6,  rewardStones: 20,  rewardIncense: 20,  desc: "昔日踹你下高台的外院天骄。" },
+    { rank: 20, name: "丹霞·柳如烟", lv: 18, rewardStones: 60,  rewardIncense: 40,  desc: "丹霞谷内门新星。" },
+    { rank: 10, name: "天序·执锋",   lv: 34, rewardStones: 160, rewardIncense: 90,  desc: "天序城精锐剑修。" },
+    { rank: 3,  name: "灵都·海锋子", lv: 62, rewardStones: 480, rewardIncense: 220, desc: "灵界浮光海年轻一代魁首。" },
+    { rank: 1,  name: "仙盟·凌霄子", lv: 120,rewardStones: 1800,rewardIncense: 600, desc: "玄仙级绝世榜首！" }
+  ],
+
+  // 宗门职位阶梯与分红比例（03 号圣经）
+  SECT_ROLES: [
+    { key: "zayi",   name: "杂役/学徒", share: "基础100%", minIncense: 0,    desc: "扫灰种田，不看灵根皆可晋升。" },
+    { key: "waimen", name: "外门弟子",  share: "月俸×1",   minIncense: 30,   desc: "巡山跑腿、初阶丹符制作。" },
+    { key: "neimen", name: "内门弟子",  share: "月俸×2",   minIncense: 100,  desc: "领队历练秘境谷。" },
+    { key: "zhuan",  name: "真传弟子",  share: "灵脉+2%",  minIncense: 260,  desc: "享公共灵脉加成与师承绝学。" },
+    { key: "zhanglao",name:"堂主/长老", share: "堂口5-10%",minIncense: 600,  desc: "分管丹/器/田/外事/刑律。" },
+    { key: "taishang",name:"太上长老",  share: "总储15%+否决权", minIncense: 1500, desc: "护山危机出手，重大决议一票否决！" },
+    { key: "zhangmen",name:"掌门/宗主", share: "掌总账与道统",   minIncense: 3000, desc: "开派主宰，统率万炉四界分号。" }
   ],
 
   // 化凡悟道可选意境（05 号圣经：破化神必考！意境 = 精神攻击！）
@@ -261,6 +296,11 @@ BMYL.Constants = {
     { id: "tiangong",  name: "衡光天宫 · 主枢",   realm: "神界", cls: "realm-god",      qi: 3.5,  danger: 5, x: 75, y: 58, unlockCh: 19, desc: "衡钧镇守的天序主枢，重铸界钉、踏入太初之前最后一关。" },
     { id: "taichu",    name: "太初仙域 · 清尘巷", realm: "仙界", cls: "realm-immortal", qi: 4.5,  danger: 5, x: 86, y: 20, unlockCh: 21, desc: "仙庭底层清尘巷，凡尘香火抗衡纯度天劫。" },
     { id: "wanludian", name: "万炉殿",            realm: "仙界", cls: "realm-immortal", qi: 4.8,  danger: 5, x: 91, y: 60, unlockCh: 22, desc: "仙庭以炼界炉抽灵之地；顶层隐有日炉残室（太阳真火）。" },
+    { id: "youming",   name: "幽冥地府 · 忘川",   realm: "灵界", cls: "realm-ruin",     qi: 2.0,  danger: 4, x: 54, y: 36, unlockCh: 17, desc: "鬼门关、黑白无常、崔判官生死簿所在，渡劫散仙与救魂暗线。" },
+    { id: "wuzhuang",  name: "五庄观 · 人参果园", realm: "仙界", cls: "realm-immortal", qi: 4.2,  danger: 4, x: 78, y: 12, unlockCh: 25, desc: "镇元子隐世道场，以太清净蚀灰救活果树获赠草还丹。" },
+    { id: "yaochi",    name: "瑶池 · 蟠桃园",     realm: "仙界", cls: "realm-immortal", qi: 4.6,  danger: 4, x: 92, y: 12, unlockCh: 26, desc: "西王母仙园，三/六/九千年蟠桃助重塑老君仙尊躯体。" },
+    { id: "shenyu",    name: "诸天神域 · 神墓",   realm: "神界", cls: "realm-god",      qi: 5.5,  danger: 5, x: 92, y: 42, unlockCh: 31, desc: "归灵古神族与荒古神墓所在，香火凝神国直逼晦天神庭！" },
+    { id: "huitian",   name: "晦天神庭 · 裂口",   realm: "神界", cls: "realm-god",      qi: 6.2,  danger: 5, x: 94, y: 74, unlockCh: 38, desc: "万古幕后黑手晦天神帝盘踞之地，补全《炉谱》终战舞台！" },
     { id: "guixu",     name: "归墟炉心",          realm: "归墟", cls: "realm-ruin",     qi: 0.7,  danger: 5, x: 82, y: 78, unlockCh: 23, desc: "废灵与蚀海汇聚之地，第四灵墟莲归位、八印全亮之所；炉解收益+50%。" }
   ],
 

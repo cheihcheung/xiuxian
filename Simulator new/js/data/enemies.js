@@ -83,11 +83,21 @@ BMYL.Enemies = {
     // 三场隐藏源火 Boss
     boss_hidden_vermilion: () => [BMYL.Enemies.makeBossFromScale(63, "离巢火傀（南明离火）", "火", "水", 25, 1.4, 2.4, "离羽", "朱明烈焰", 5, "HY-09")],
     boss_hidden_sun: () => [BMYL.Enemies.makeBossFromScale(84, "日炉金乌傀（太阳真火）", "火", "水", 25, 1.45, 2.5, "金乌爪", "大日熔炉", 5, "HY-10")],
-    boss_hidden_moon: () => [BMYL.Enemies.makeBossFromScale(86, "望舒影兽（太阴真火）", "冰", "火", 25, 1.4, 2.4, "月蚀爪", "太阴凝渊", 5, "HY-11")]
+    boss_hidden_moon: () => [BMYL.Enemies.makeBossFromScale(86, "望舒影兽（太阴真火）", "冰", "火", 25, 1.4, 2.4, "月蚀爪", "太阴凝渊", 5, "HY-11")],
+    // 卷三~八新增 Boss（夺舍老怪 / 幽冥 / 仙帝 / 晦天神帝）
+    boss_seize_master: () => [BMYL.Enemies.makeBossFromScale(66, "夺舍老祖·阴玄子", "蚀", "净", 26, 1.35, 2.5, "锁魂指", "夺舍融魂", 5)],
+    boss_hell_judge: () => [BMYL.Enemies.makeBossFromScale(80, "幽冥假判官（被篡改）", "蚀", "归元", 27, 1.4, 2.5, "生死钩", "勾魂簿压", 5)],
+    boss_thunder_trib: () => [BMYL.Enemies.makeBossFromScale(88, "九九雷部天劫化身", "雷", "土", 28, 1.42, 2.6, "紫宵雷", "灭世九雷", 5)],
+    boss_jailer_xian: () => [BMYL.Enemies.makeBossFromScale(116, "炼丹牢狱典狱仙将", "火", "水", 28, 1.4, 2.5, "锁仙链", "炼仙业焰", 5)],
+    boss_wenren_xian: () => [BMYL.Enemies.makeBossFromScale(128, "闻人镜（试心死斗）", "金", "归元", 26, 1.35, 2.4, "序剑", "封序印", 5)],
+    boss_gate_kings: () => [BMYL.Enemies.makeBossFromScale(164, "南天门叛守天王", "金", "火", 30, 1.45, 2.6, "魔音劈", "镇天巨伞", 6)],
+    boss_fake_xiandi: () => [BMYL.Enemies.makeBossFromScale(178, "蚀天伪仙帝", "蚀", "归元", 34, 1.5, 2.7, "序律剑域", "炼界魔傀", 6)],
+    boss_god_general: () => [BMYL.Enemies.makeBossFromScale(216, "晦天神庭·至高神将", "雷", "净", 32, 1.48, 2.6, "神罚矛", "崩界雷狱", 6)],
+    boss_huitian_final: () => [BMYL.Enemies.makeBossFromScale(238, "晦天神帝 · 蚀天魔祖", "蚀", "归元", 38, 1.58, 2.9, "千面照影", "废界洪流", 6)]
   },
 
   makeExploreEncounter(loc, playerLv = 2) {
-    const lv = Math.max(1, Math.min(90, playerLv + (loc.danger >= 4 ? 1 : 0)));
+    const lv = Math.max(1, Math.min(240, playerLv + (loc.danger >= 4 ? 1 : 0)));
     const names = {
       "人界": ["蚀雾灰狼", "野化赤獾", "荒山石傀", "流窜劫修"],
       "灵界": ["蚀潮鳐奴", "浮海铁蟹", "林间影狐", "衡光哨傀"],

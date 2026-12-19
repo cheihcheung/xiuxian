@@ -50,8 +50,8 @@ BMYL.Story = {
       rewards: { exp: 1200, stones: 40, ess: 35, items: { "DAN-017": 1, "DAN-002": 2 }, seal: "hu", wallSet: 25 } },
 
     { ch: 6, vol: "卷二·九州风雷", title: "丹霞百草", lvRange: [11, 15], loc: "danxia", scene: "ch6_tea",
-      summary: "抵丹霞城获歇云小院，正式开启归庐洞府与天衡账本。茶楼听“八卦炉”说书，评鉴会用半枯草打脸丹霞谷外门弟子柳如烟，得残页·一！",
-      boss: "mob_danxia_wave", unlockText: "归庐洞府｜天衡账本｜残页·一｜打脸柳如烟",
+      summary: "抵丹霞城获歇云小院，正式开启洞府道场与天衡账本。茶楼听“八卦炉”说书，评鉴会用半枯草打脸丹霞谷外门弟子柳如烟，得残页·一！",
+      boss: "mob_danxia_wave", unlockText: "洞府道场｜天衡账本｜残页·一｜打脸柳如烟",
       rewards: { exp: 2800, stones: 80, ess: 45, items: { "HUI-01": 4, "CAO-001": 6, "CAO-002": 4, "CAO-003": 6, "CAO-075": 6, "SHI-01": 3 }, pages: [1], pets: ["CH-02", "CH-03", "CH-07"], unlocks: ["estate"] } },
     { ch: 7, vol: "卷二·丹火藏锋", title: "地火窟的丹灵", lvRange: [15, 21], loc: "dihuo", scene: "ch7_xiaoman",
       summary: "潜入地火窟夺赤铜焰（主修吞火进化！）。战噬焰貘遇九转丹灵小满；当众拒姜岐燃寿丹，炼温魂丹醒老君，迎金丹道试(Lv21)。",

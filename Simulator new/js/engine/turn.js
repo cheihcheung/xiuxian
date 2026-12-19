@@ -8,7 +8,7 @@ BMYL.Turn = (function () {
     const st = BMYL.Math.calcStats(s);
     if (eff.exp) { s.exp += eff.exp; notes.push(`修为+${eff.exp}`); }
     if (eff.stones) { s.stones = Math.max(0, s.stones + eff.stones); notes.push(`灵石${eff.stones > 0 ? "+" : ""}${eff.stones}`); }
-    if (eff.ess) { s.ess = Math.max(0, s.ess + eff.ess); notes.push(`源质${eff.ess > 0 ? "+" : ""}${eff.ess}`); }
+    if (eff.ess) { s.ess = Math.max(0, s.ess + eff.ess); notes.push(`道源${eff.ess > 0 ? "+" : ""}${eff.ess}`); }
     if (eff.wish) { s.wish = Math.max(0, s.wish + eff.wish); notes.push(`灵愿+${eff.wish}`); }
     if (eff.sectContrib) { s.sectContrib += eff.sectContrib; notes.push(`炉勋+${eff.sectContrib}`); }
     if (eff.merit) { s.karma.merit += eff.merit; notes.push(`功德+${eff.merit}`); }
@@ -73,11 +73,11 @@ BMYL.Turn = (function () {
       s.level = 1;
       s.body = { 筋骨: 20, 经脉: 20, 丹田: 20, 神魂: 20 };
       if (s.constiMod) Object.entries(s.constiMod).forEach(([k, v]) => { s.body[k] += v * 5; });
-      s.lifespan.base = 110;
-      s.lifespan.max = 110 + s.lifespan.bonus;
+      s.lifespan.base = 100;
+      s.lifespan.max = 100 + s.lifespan.bonus;
       const st = BMYL.Math.calcStats(s);
       s.hp = st.hpMax; s.qi = st.qiMax;
-      BMYL.State.addLog(s, "感气开脉成功！正式踏入【炼气一层】，寿元升至 110 岁！", "epic");
+      BMYL.State.addLog(s, "感气开脉成功！正式踏入【炼气一层】，寿元升至 100 岁！", "epic");
       BMYL.State.recordChronicle(s, "入道", "完成凡人序章，踏入炼气一层。");
       BMYL.Audio.breakthrough();
     }
@@ -177,7 +177,7 @@ BMYL.Turn = (function () {
         const stones = Math.round((4 + loc.danger * 3 + Math.random() * 5) * season.exploreMul);
         const ess = Math.round(5 + loc.danger * 3);
         s.stones += stones; s.ess += ess; s.exp += 24 + loc.danger * 14;
-        msg = `游历采集：灵石+${stones}、源质+${ess}、修为+${24 + loc.danger * 14}`;
+        msg = `游历采集：灵石+${stones}、道源+${ess}、修为+${24 + loc.danger * 14}`;
       }
     }
 
@@ -285,15 +285,16 @@ BMYL.Turn = (function () {
         if (s.estate.turbidity >= 20) s.estate.veinHealth = Math.max(20, s.estate.veinHealth - 6);
       }
 
-      // 跨年增龄
+      // 跨年增龄（同步更新 ageExact，且所有模式真寿尽坐化！）
       if (newYear > prevYear) {
-        s.age += 1;
+        s.ageExact = +(Math.max(s.ageExact || s.age, s.age + 1)).toFixed(2);
+        s.age = Math.floor(s.ageExact);
         const tr = Math.random();
         s.world.tide = tr < 0.22 ? "小年" : tr > 0.78 ? "大年" : "平年";
         BMYL.State.addLog(s, `入道第 ${newYear} 年！你已 ${s.age}/${s.lifespan.max} 岁，灵潮【${s.world.tide}】。`, "epic");
-        if (s.age >= s.lifespan.max && s.mode === "sandbox") {
+        if (s.age >= s.lifespan.max) {
           s.ended = true; s.endingKey = "zuohua";
-          BMYL.State.recordChronicle(s, "坐化", `${s.name}寿至 ${s.age} 岁，于炉火旁坐化。`);
+          BMYL.State.recordChronicle(s, "坐化", `${s.name}寿至 ${s.age} 岁，大限耗尽，于炉火旁力竭坐化。`);
           return { ok: true, followup: { kind: "death" } };
         }
       }
@@ -390,6 +391,88 @@ BMYL.Turn = (function () {
     return { ok: true, msg: `喜获【${crop.name}】×${qty}！修为+20。` };
   }
 
+  // 实时生命线心跳（一进游戏就会真实流逝寿元，啥也不干到 100 岁力竭坐化！）
+  function tickLife(s, days = 1) {
+    if (!s || s.ended || days <= 0) return { died: false };
+    s.time.totalDays += days;
+    s.time.seasonIdx = Math.floor((s.time.totalDays % 120) / 30) % 4;
+    s.ageExact = +((s.ageExact || s.age || 18) + days / 120).toFixed(4);
+    const newAge = Math.floor(s.ageExact);
+    if (newAge > s.age) {
+      s.age = newAge;
+      if (s.sect && s.sect.unlocked) {
+        s.sect.incense = (s.sect.incense || 0) + Math.max(4, Math.round((s.sect.members || 6) * 0.4));
+      }
+      BMYL.State.addLog(s, `岁月流逝，你已 ${s.age}/${s.lifespan.max} 岁。`, s.age >= s.lifespan.max * 0.85 ? "warn" : "");
+    }
+    if (s.ageExact >= s.lifespan.max) {
+      s.ended = true; s.endingKey = "zuohua";
+      s.age = Math.floor(s.lifespan.max);
+      BMYL.State.recordChronicle(s, "坐化", `${s.name}未能在大限前破境，寿至 ${s.age} 岁力竭坐化。`);
+      BMYL.State.save(s, true);
+      return { died: true };
+    }
+    return { died: false };
+  }
+
+  // 购买并参悟玉简（永久解锁丹方 / 符方 / 阵图！）
+  function buyAndLearnScroll(s, scrollId) {
+    const sc = (BMYL.Catalog.SCROLLS || {})[scrollId];
+    if (!sc) return { ok: false, msg: "无此玉简。" };
+    if ((s.unlockedRecipes || []).includes(sc.targetId)) return { ok: false, msg: "已参悟此玉简！" };
+    if (s.stones < sc.price) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（需 ${sc.price}）。` };
+    s.stones -= sc.price;
+    s.unlockedRecipes.push(sc.targetId);
+    s.body.神魂 += 1;
+    BMYL.Audio.seal();
+    const msg = `参悟【${sc.name}】！永久掌握制作之法，神魂+1！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  // 制符（激活全部 60 种灵符！）
+  function craftTalisman(s, fuId) {
+    const fu = BMYL.Catalog.items[fuId];
+    if (!fu || fu.cat !== "talisman" || !fu.recipe) return { ok: false, msg: "无此符方。" };
+    if (!(s.unlockedRecipes || []).includes(fuId)) return { ok: false, msg: "尚未参悟对应符方玉简！请前往坊市玉简坊购得。" };
+    for (const [matId, qty] of Object.entries(fu.recipe)) {
+      if ((s.items[matId] || 0) < qty) return { ok: false, msg: `缺材：${(BMYL.Catalog.items[matId] || {}).name || matId}×${qty}` };
+    }
+    for (const [matId, qty] of Object.entries(fu.recipe)) s.items[matId] -= qty;
+    s.items[fuId] = (s.items[fuId] || 0) + 1;
+    s.exp += 12 + (fu.tier || 1) * 10;
+    s.body.神魂 += 1;
+    checkAutoLevelUp(s);
+    BMYL.Audio.alchemy();
+    const msg = `绘成【${fu.name}】×1！神魂+1，修为+${12 + (fu.tier || 1) * 10}。`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  // 布阵（激活全部 34 座阵法！永久提升修炼速度与炉壁上限！）
+  function deployFormation(s, zhId) {
+    const zh = (BMYL.Catalog.FORMATIONS || []).find(x => x.id === zhId);
+    if (!zh) return { ok: false, msg: "无此阵法。" };
+    if (!(s.unlockedRecipes || []).includes(zhId)) return { ok: false, msg: "尚未参悟对应阵图玉简！" };
+    if ((s.activeFormations || []).includes(zhId)) return { ok: false, msg: "此阵已布置运行中！" };
+    if (s.stones < zh.costStones) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（需 ${zh.costStones}）。` };
+    if ((s.items[zh.costMat] || 0) < zh.costMatQty) {
+      return { ok: false, msg: `缺材：${(BMYL.Catalog.items[zh.costMat] || {}).name || zh.costMat}×${zh.costMatQty}` };
+    }
+    s.stones -= zh.costStones;
+    s.items[zh.costMat] -= zh.costMatQty;
+    s.activeFormations.push(zhId);
+    s.furnace.wallMax += zh.wallBonus || 10;
+    s.furnace.wall = Math.min(s.furnace.wallMax, s.furnace.wall + (zh.wallBonus || 10));
+    BMYL.Audio.breakthrough();
+    const msg = `布成【${zh.name}】！修炼速度永久+${Math.round((zh.cultBonus || 0.05) * 100)}%，炉壁上限+${zh.wallBonus || 10}！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
   // 坊市买卖（双向经济：按当前境界开放对应阶位货物！）
   function buyItem(s, itemId, qty = 1) {
     const info = BMYL.Catalog.items[itemId];
@@ -427,7 +510,7 @@ BMYL.Turn = (function () {
     const r = BMYL.Constants.FORGE_RECIPES.find(x => x.id === recipeId);
     if (!r) return { ok: false, msg: "无此器方。" };
     if (s.forgedItems.includes(r.id)) return { ok: false, msg: "已炉铸过此灵宝。" };
-    if (s.ess < r.ess) return { ok: false, msg: `源质不足（需 ${r.ess}）` };
+    if (s.ess < r.ess) return { ok: false, msg: `道源不足（需 ${r.ess}）` };
     if (s.stones < r.stones) return { ok: false, msg: `灵石不足（需 ${r.stones}）` };
     if ((s.items[r.mat] || 0) < r.matQty) return { ok: false, msg: `缺材 ${BMYL.Catalog.items[r.mat].name}×${r.matQty}` };
     s.ess -= r.ess;
@@ -570,13 +653,13 @@ BMYL.Turn = (function () {
     return { ok: true, msg, stage };
   }
 
-  // 丹师公会认证（精神力定品！）
+  // 丹师公会认证（神念定品！）
   function certifyAlchemist(s, targetRank) {
     const def = BMYL.Constants.ALCHEMIST_RANKS.find(r => r.rank === targetRank);
     if (!def) return { ok: false, msg: "无此丹师品阶。" };
     if ((s.alchemistRank || 0) >= targetRank) return { ok: false, msg: "已获此品阶认证。" };
     if (targetRank > (s.alchemistRank || 0) + 1) return { ok: false, msg: "请先通过上一品阶认证。" };
-    if ((s.body.神魂 || 0) < def.spiritReq) return { ok: false, msg: `精神力（神魂）不足！需 ≥ ${def.spiritReq}（当前 ${s.body.神魂}）。` };
+    if ((s.body.神魂 || 0) < def.spiritReq) return { ok: false, msg: `神念（神魂）不足！需 ≥ ${def.spiritReq}（当前 ${s.body.神魂}）。` };
     if (s.stones < def.stonesFee) return { ok: false, msg: `认证费不足（需 ${def.stonesFee} 灵石）。` };
     s.stones -= def.stonesFee;
     s.alchemistRank = targetRank;
@@ -653,9 +736,9 @@ BMYL.Turn = (function () {
       const wallGain = 10 + colors * 4;
       s.furnace.wall = Math.min(s.furnace.wallMax, s.furnace.wall + wallGain);
       s.ess += 15 + colors * 8;
-      BMYL.State.addLog(s, `引八卦炉吞噬 ${colors} 色丹雷淬壁！炉壁+${wallGain}、源质+${15 + colors * 8}！`, "epic");
+      BMYL.State.addLog(s, `引八卦炉吞噬 ${colors} 色丹雷淬壁！炉壁+${wallGain}、道源+${15 + colors * 8}！`, "epic");
       BMYL.State.save(s);
-      return { ok: true, msg: `炉壁淬炼+${wallGain}，源质+${15 + colors * 8}！` };
+      return { ok: true, msg: `炉壁淬炼+${wallGain}，道源+${15 + colors * 8}！` };
     }
     s.items[pillId] = Math.max(0, (s.items[pillId] || 0) - 1);
     BMYL.State.addLog(s, `放弃一枚【${pillName}】避开丹雷，平安无事。`, "good");
@@ -663,7 +746,7 @@ BMYL.Turn = (function () {
     return { ok: true, msg: "弃丹避雷，全身而退。" };
   }
 
-  // 地火炼气塔闯关（06 号圣经：深层灵气翻倍，硬验炼体与精神力！）
+  // 地火炼气塔闯关（06 号圣经：深层灵气翻倍，硬验炼体与神念！）
   function climbPagoda(s, floor) {
     const f = BMYL.Constants.PAGODA_FLOORS.find(x => x.floor === floor);
     if (!f) return { ok: false, msg: "无此塔层。" };
@@ -677,7 +760,7 @@ BMYL.Turn = (function () {
     s.body.筋骨 += 2; s.body.神魂 += 2;
     checkAutoLevelUp(s);
     BMYL.Audio.breakthrough();
-    const msg = `闯过炼气塔【${f.name}】！修为+${f.expBonus}、源质+${f.essGain}、筋骨/神魂各+2！`;
+    const msg = `闯过炼气塔【${f.name}】！修为+${f.expBonus}、道源+${f.essGain}、筋骨/神魂各+2！`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -795,7 +878,7 @@ BMYL.Turn = (function () {
     s.ess += essGain;
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
     BMYL.Audio.hit(false);
-    const msg = `炉解【${info.name}】→ 源质+${essGain}，回元灰+1。`;
+    const msg = `炉解【${info.name}】→ 道源+${essGain}，回元灰+1。`;
     BMYL.State.addLog(s, msg, "good");
     return { ok: true, msg };
   }
@@ -952,14 +1035,15 @@ BMYL.Turn = (function () {
       if (stInfo) { s.sect.members = stInfo.members; s.sect.wallDur = stInfo.wall; }
     }
 
-    if (s.level < chObj.lvRange[1]) {
-      const oldLv = s.level;
-      s.level = chObj.lvRange[1];
-      BMYL.Math.growBodyOnLevelUp(s, oldLv, s.level);
-      const rm = BMYL.Math.getRealm(s.level);
-      s.lifespan.base = rm.lifespan;
-      s.lifespan.max = rm.lifespan + s.lifespan.bonus;
+    if (s.chapter === 1 && s.mode === "canon") {
+      // 保留老玩家自然节奏（第1章解锁不卡死）
     }
+    // 阶段1：彻底移除 advanceChapter 免费跳级（不再 s.level = chObj.lvRange[1]）！
+    // 若通过章节获得修为后自然升级，正常走 checkAutoLevelUp(s)
+    checkAutoLevelUp(s);
+    const rm = BMYL.Math.getRealm(s.level);
+    s.lifespan.base = rm.lifespan;
+    s.lifespan.max = rm.lifespan + s.lifespan.bonus;
     const newSt = BMYL.Math.calcStats(s);
     s.hp = newSt.hpMax; s.qi = newSt.qiMax;
 
@@ -993,8 +1077,9 @@ BMYL.Turn = (function () {
   }
 
   return {
-    applyEffect, checkAutoLevelUp, performAction, advanceDays,
+    applyEffect, checkAutoLevelUp, performAction, advanceDays, tickLife,
     plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
+    buyAndLearnScroll, craftTalisman, deployFormation,
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,

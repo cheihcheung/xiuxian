@@ -103,7 +103,33 @@ BMYL.App = {
     document.querySelectorAll(".scene-tab").forEach(btn => btn.addEventListener("click", () => this.switchScene(btn.dataset.scene)));
     document.getElementById("hud-player-card").addEventListener("click", () => BMYL.RenderModals.openCharSheet(this));
     document.getElementById("btn-ap-info").addEventListener("click", () => BMYL.RenderModals.openApInfo());
+    // 菜单按钮
     document.getElementById("btn-open-menu").addEventListener("click", () => BMYL.RenderModals.openMenu(this));
+    // 实时生命线流速切换（暂停 / 1× / 5×）
+    document.getElementById("btn-life-speed")?.addEventListener("click", () => {
+      if (!this.state) return;
+      const cur = this.state.lifeSpeed ?? 1;
+      this.state.lifeSpeed = cur === 0 ? 1 : cur === 1 ? 5 : 0;
+      BMYL.State.save(this.state);
+      this.renderHUD();
+      this.toast(`生命线流速：${this.state.lifeSpeed === 0 ? "已暂停" : this.state.lifeSpeed === 1 ? "正常流逝(1×)" : "五倍流逝(5×)"}`, "good");
+    });
+
+    // 启动实时生命线心跳（每秒推进 1天×lifeSpeed；阅读剧情/弹窗/战斗时自动暂停！）
+    if (!this._lifeTimer) {
+      this._lifeTimer = setInterval(() => {
+        if (!this.state || this.state.ended) return;
+        if (!document.getElementById("screen-game").classList.contains("active")) return;
+        if (document.body.classList.contains("in-fullscreen-stage")) return;
+        const bd = document.getElementById("modal-backdrop");
+        if (bd && !bd.classList.contains("hidden")) return;
+        const spd = this.state.lifeSpeed ?? 1;
+        if (spd <= 0) return;
+        const res = BMYL.Turn.tickLife(this.state, spd);
+        this.renderHUD();
+        if (res.died) BMYL.RenderModals.openDeath(this);
+      }, 1000);
+    }
 
     // 快进 & 过10天
     document.getElementById("btn-skip-days").addEventListener("click", () => BMYL.RenderModals.openSkipMenu(this));
@@ -274,15 +300,36 @@ BMYL.App = {
     document.getElementById("mob-will-fill").closest(".mini-bar").className = "mini-bar will" + willCls;
     document.getElementById("mob-will-val").textContent = `${willVal}%`;
 
-    // 手机第 3 行 3 列属性格（绝不遮挡！）
+    // 手机第 3 行 3 列属性格（绝不遮挡，动态三界货币！）
+    const curName = BMYL.Constants.getCurrencyName(s.level);
     const ljLabel = s.laojun && s.laojun.awake ? (s.laojun.sleeping ? "眠" : `${s.laojun.soul}`) : "封";
     document.getElementById("mob-stat-grid").innerHTML = `
-      <div class="mob-stat-cell"><span>灵石</span><strong>${s.stones}</strong></div>
-      <div class="mob-stat-cell"><span>源质</span><strong>${s.ess}</strong></div>
+      <div class="mob-stat-cell"><span>${curName}</span><strong>${s.stones}</strong></div>
+      <div class="mob-stat-cell"><span>道源</span><strong>${s.ess}</strong></div>
       <div class="mob-stat-cell"><span>财露</span><strong>${s.exposure || 0}</strong></div>
       <div class="mob-stat-cell"><span>老君魂</span><strong>${ljLabel}</strong></div>
       <div class="mob-stat-cell"><span>入道</span><strong>${BMYL.Constants.fmtTime(s.time.totalDays)}</strong></div>
       <div class="mob-stat-cell"><span>寿元</span><strong>${s.age}/${s.lifespan.max}</strong></div>`;
+
+    // 实时生命线进度条（青玉→琥珀→猩红大限脉冲）
+    const ageVal = typeof s.ageExact === "number" ? s.ageExact : s.age;
+    const lifePct = Math.min(100, Math.max(1, Math.round((ageVal / Math.max(1, s.lifespan.max)) * 100)));
+    const lfEl = document.getElementById("hud-life-fill");
+    if (lfEl) {
+      lfEl.style.width = `${lifePct}%`;
+      lfEl.className = "ll-fill" + (lifePct >= 85 ? " danger" : lifePct >= 65 ? " warn" : "");
+    }
+    const lvEl = document.getElementById("hud-life-val");
+    if (lvEl) lvEl.textContent = `${ageVal.toFixed(1)}/${s.lifespan.max}岁`;
+    const spEl = document.getElementById("btn-life-speed");
+    if (spEl) {
+      const spd = s.lifeSpeed ?? 1;
+      spEl.textContent = spd === 0 ? "暂停 ⏸" : `${spd}× ▶`;
+    }
+
+    // 同步左侧导航【洞府 / 道场 / 仙府 / 神国】称呼
+    const estateBtnText = document.querySelector('.scene-tab[data-scene="estate"] .tab-text');
+    if (estateBtnText) estateBtnText.textContent = BMYL.Constants.getAbodeName(s.level);
 
     const seaEl = document.getElementById("hud-season");
     seaEl.textContent = season.name; seaEl.className = `season-seal ${season.cls}`;
@@ -293,8 +340,8 @@ BMYL.App = {
     document.getElementById("hud-ap").textContent = `${s.ap}/${s.apMax}`;
 
     document.getElementById("hud-resources").innerHTML = `
-      <span class="res-chip" title="灵石">${BMYL.Icons.small("stone")}<span class="rv">${s.stones}</span></span>
-      <span class="res-chip" title="源质">${BMYL.Icons.small("ess")}<span class="rv">${s.ess}</span></span>
+      <span class="res-chip" title="${curName}">${BMYL.Icons.small("stone")}<span class="rv">${s.stones}</span></span>
+      <span class="res-chip" title="道源（本源精粹）">${BMYL.Icons.small("ess")}<span class="rv">${s.ess}</span></span>
       <span class="res-chip" title="财露值/盯梢度（高了招截杀）">${BMYL.Icons.small("wish")}<span class="rv" style="color:${(s.exposure || 0) >= 60 ? "var(--cinnabar-bright)" : "inherit"};">${s.exposure || 0}</span></span>
       <span class="res-chip" title="太清炉灰">${BMYL.Icons.small("ash")}<span class="rv">${s.items["HUI-01"] || 0}</span></span>`;
   },

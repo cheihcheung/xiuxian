@@ -127,7 +127,25 @@ BMYL.RenderModals = {
     const tab = this.marketTab || "buy";
     const tFilt = this.marketTier || 1;
     let body = "";
-    if (tab === "buy") {
+    if (tab === "scrolls") {
+      const allSc = Object.values(BMYL.Catalog.SCROLLS || {}).filter(sc => (sc.tier || 1) <= maxTier + 1);
+      const curName = BMYL.Constants.getCurrencyName(s.level);
+      body = `
+        <p style="font-size:11.5px;color:var(--text-sub);">参悟玉简永久掌握对应丹方 / 符方 / 阵图，并提升神魂+1！当前已悟 <strong>${(s.unlockedRecipes || []).length}</strong> 部。</p>
+        <div class="card-grid-2" style="max-height:300px;overflow-y:auto;">
+          ${allSc.slice(0, 36).map(sc => {
+            const done = (s.unlockedRecipes || []).includes(sc.targetId);
+            return `<div class="craft-card" style="opacity:${done ? 0.58 : 1};">
+              <strong>${sc.name} <span class="tag-pill cyan">${sc.tier}阶</span></strong>
+              <small>${sc.kind} · ${sc.desc.slice(0, 32)}</small>
+              <div class="craft-foot">
+                <small>${sc.price} ${curName}</small>
+                <button class="jade-btn sm primary" data-learn-sc="${sc.id}" ${(done || s.stones < sc.price) ? "disabled" : ""}>${done ? "已悟" : "参悟"}</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    } else if (tab === "buy") {
       const list = Object.values(BMYL.Catalog.items).filter(it => (it.price || 0) > 0 && it.cat !== "ash" && (it.tier || 1) === tFilt);
       body = `
         <div class="filter-pills">
@@ -167,12 +185,17 @@ BMYL.RenderModals = {
       <div class="modal-body">
         <div class="filter-pills">
           <button class="filter-pill ${tab === "buy" ? "active" : ""}" data-mtab="buy">采购物资</button>
+          <button class="filter-pill ${tab === "scrolls" ? "active" : ""}" data-mtab="scrolls">玉简坊</button>
           <button class="filter-pill ${tab === "sell" ? "active" : ""}" data-mtab="sell">变现出售</button>
         </div>
         ${body}
       </div>`, true);
     document.querySelectorAll("[data-mtab]").forEach(b => b.addEventListener("click", () => { this.marketTab = b.dataset.mtab; this.openMarket(app); }));
     document.querySelectorAll("[data-mtier]").forEach(b => b.addEventListener("click", () => { this.marketTier = +b.dataset.mtier; this.openMarket(app); }));
+    document.querySelectorAll("[data-learn-sc]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.buyAndLearnScroll(s, b.dataset.learnSc);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
+    }));
     document.querySelectorAll("[data-buy-id]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.buyItem(s, b.dataset.buyId, 1);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
@@ -183,13 +206,13 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 丹师公会认证（精神力定品！）
+  // 丹师公会认证（神念定品！）
   openAlchemistGuild(app) {
     const s = app.state;
     this.open(`
       <div class="modal-head"><h3>🏛️ 丹师公会 · 当前 ${s.alchemistRank ? `${s.alchemistRank}品` : "未认证"}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <p style="font-size:12px;color:var(--text-sub);">炼丹师品阶由<strong>精神力（神魂）</strong>硬性定品！当前神魂：<strong>${s.body.神魂}</strong>。</p>
+        <p style="font-size:12px;color:var(--text-sub);">炼丹师品阶由<strong>神念（神魂）</strong>硬性定品！当前神魂：<strong>${s.body.神魂}</strong>。</p>
         <div class="card-grid-2">
           ${BMYL.Constants.ALCHEMIST_RANKS.map(r => {
             const done = (s.alchemistRank || 0) >= r.rank;
@@ -265,7 +288,7 @@ BMYL.RenderModals = {
         <div class="modal-story-text">炼成无瑕【${info.pillName}】引动苍穹 <strong>${info.colors} 色丹雷</strong>！整座山门震动，你打算如何应对？</div>
         <div class="modal-choices">
           <button class="event-choice-btn" data-th="tank"><strong>肉身硬扛丹雷！</strong><small>损气血 · 额外多得1枚无瑕丹 + 悟性+2 + 声望暴涨</small></button>
-          <button class="event-choice-btn" data-th="absorb"><strong>祭太清八卦炉吞雷淬壁</strong><small>无伤 · 炉壁耐久+${10 + info.colors * 4} · 源质+${15 + info.colors * 8}</small></button>
+          <button class="event-choice-btn" data-th="absorb"><strong>祭太清八卦炉吞雷淬壁</strong><small>无伤 · 炉壁耐久+${10 + info.colors * 4} · 道源+${15 + info.colors * 8}</small></button>
           <button class="event-choice-btn" data-th="abandon"><strong>弃丹避雷保安全</strong><small>失1枚成丹 · 平安无伤</small></button>
         </div>
       </div>`);
@@ -293,7 +316,7 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 地火炼气塔（9层，硬验炼体与精神力！）
+  // 地火炼气塔（9层，硬验炼体与神念！）
   openPagoda(app) {
     const s = app.state;
     this.open(`
@@ -306,7 +329,7 @@ BMYL.RenderModals = {
             const lock = f.floor > (s.pagodaBest || 0) + 1;
             return `<div class="craft-card" style="opacity:${lock ? 0.5 : 1};">
               <strong>${f.name} <span class="tag-pill ${done ? "jade" : "gold"}">${done ? "已通" : "待闯"}</span></strong>
-              <small>需筋骨 ${f.bodyReq} / 神魂 ${f.spiritReq}｜修为+${f.expBonus} · 源质+${f.essGain}</small>
+              <small>需筋骨 ${f.bodyReq} / 神魂 ${f.spiritReq}｜修为+${f.expBonus} · 道源+${f.essGain}</small>
               <div class="craft-foot">
                 <small>炼体神魂双+2</small>
                 <button class="jade-btn sm primary" data-pagoda="${f.floor}" ${(done || lock) ? "disabled" : ""}>${done ? "已破" : "闯塔"}</button>
@@ -361,7 +384,7 @@ BMYL.RenderModals = {
       <div class="modal-head"><h3>☰ 菜单</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="card-grid-2">
-          <button class="event-choice-btn" id="m-bag"><strong>🎒 储物囊</strong><small>4列格子</small></button>
+          <button class="event-choice-btn" id="m-bag"><strong>🎒 储物袋</strong><small>4列格子</small></button>
           <button class="event-choice-btn" id="m-char"><strong>🧬 修士面板</strong><small>九境90级</small></button>
           <button class="event-choice-btn" id="m-replay"><strong>🎬 剧情回放</strong><small>已看${app.state.seenScenes.length}段</small></button>
           <button class="event-choice-btn" id="m-chr"><strong>📖 传记导出</strong><small>小说卷纲</small></button>
@@ -477,7 +500,7 @@ BMYL.RenderModals = {
     const blanks = Math.max(0, minCells - entries.length);
 
     this.open(`
-      <div class="modal-head"><h3>🎒 储物囊</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>🎒 储物袋</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="filter-pills">
           ${cats.map(([k, n]) => `<button class="filter-pill ${f === k ? "active" : ""}" data-bfilt="${k}">${n}</button>`).join("")}
@@ -699,9 +722,9 @@ BMYL.RenderModals = {
   openDeath(app) {
     const s = app.state;
     this.open(`
-      <div class="modal-head"><h3>◈ 大限已至</h3></div>
-      <div class="modal-body"><div class="modal-story-text">${s.name}寿至 ${s.age} 岁，炉火渐熄。遗泽已留给来世。</div></div>
-      <div class="modal-foot"><button class="jade-btn primary" id="btn-d-ok">返回封面</button></div>`);
+      <div class="modal-head"><h3>◈ 寿元耗尽 · 力竭坐化</h3></div>
+      <div class="modal-body"><div class="modal-story-text">${s.name}未能赶在大限之前突破境界，寿至 <strong>${s.age}/${s.lifespan.max} 岁</strong>，气血枯竭、炉火渐熄，坐化于此世。\n\n前世遗泽已留给来世——重开新档可继承两成道源与资财！</div></div>
+      <div class="modal-foot"><button class="jade-btn primary" id="btn-d-ok">转世重修（返回封面）</button></div>`);
     document.getElementById("btn-d-ok").addEventListener("click", () => {
       BMYL.State.saveLegacy({ name: s.name, stones: s.stones, ess: s.ess, ending: "坐化" });
       this.close(); app.showScreen("title");

@@ -49,7 +49,9 @@ BMYL.State = (function () {
       name: playerName,
       title: "青芜宗 108 号杂役 · 守炉匠之后",
       age: 18,
-      lifespan: { base: 110, bonus: 0, max: 110, lifePillUses: 0 },
+      ageExact: 18,
+      lifespan: { base: 100, bonus: 0, max: 100, lifePillUses: 0 },
+      lifeSpeed: 1, // 0=暂停 1=正常实时流逝 5=五倍速
       level: 1,
       exp: 0,
       root: {
@@ -97,6 +99,10 @@ BMYL.State = (function () {
         "SHI-01": 1
       },
       forgedItems: [],
+
+      // 玉简解锁的配方（开局仅掌握 3 张基础方 + 聚灵小阵，其余靠玉简参悟！）
+      unlockedRecipes: ["DAN-001", "DAN-002", "FU-001", "ZH-01"],
+      activeFormations: [],
 
       // 历法：统一按天/年（1年 = 120天）
       time: { totalDays: 0, seasonIdx: 0 },
@@ -308,6 +314,10 @@ BMYL.State = (function () {
     if (!s.recastMarks) s.recastMarks = {};
     if (typeof s.furnace.insideWorld !== "boolean") s.furnace.insideWorld = false;
     if (!s.furnace.recast) s.furnace.recast = { itemId: null, daysLeft: 0, totalDays: 0, qtyOut: 0 };
+    if (typeof s.ageExact !== "number") s.ageExact = s.age || 18;
+    if (typeof s.lifeSpeed !== "number") s.lifeSpeed = 1;
+    if (!Array.isArray(s.unlockedRecipes)) s.unlockedRecipes = ["DAN-001", "DAN-002", "FU-001", "ZH-01"];
+    if (!Array.isArray(s.activeFormations)) s.activeFormations = [];
     if (typeof s.sect.incense !== "number") s.sect.incense = 0;
     if (typeof s.sect.spiritLv !== "number") s.sect.spiritLv = 1;
     if (!s.sect.role) s.sect.role = "杂役";

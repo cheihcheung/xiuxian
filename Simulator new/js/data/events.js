@@ -1,4 +1,4 @@
-﻿/* 补全版：36 条分界域周期事件 + 16 条奇遇事件（填补 v0.9 §8.2 待细化项） */
+/* 补全版：36 条分界域周期事件 + 16 条奇遇事件（填补 v0.9 §8.2 待细化项） */
 window.BMYL = window.BMYL || {};
 
 BMYL.Events = {
@@ -8,7 +8,7 @@ BMYL.Events = {
     { id: "EVT-01", tier: "small", realm: "any", title: "阿团偷吃灵谷",
       text: "清晨打开粮缸，吞金貂阿团鼓着两腮坐在米堆里，爪边还粘着半块灵谷糕。",
       options: [
-        { text: "罚它去器坊闻一天废铁", tag: "容+0.1｜源质+4", eff: { ess: 4, dao: { 容: 0.1 } } },
+        { text: "罚它去器坊闻一天废铁", tag: "容+0.1｜道源+4", eff: { ess: 4, dao: { 容: 0.1 } } },
         { text: "顺手再塞它半块糕", tag: "护+0.2｜灵谷-1｜心情+", eff: { items: { "CAO-003": -1 }, mood: 10, dao: { 护: 0.2 } } }
       ] },
     { id: "EVT-02", tier: "small", realm: "any", title: "雨后灵田生异草",
@@ -20,7 +20,7 @@ BMYL.Events = {
     { id: "EVT-03", tier: "small", realm: "any", title: "废器堆里翻出旧纹残片",
       text: "清理炉边杂物时，摸出一块刻着古老回旋纹路的碎铜片，微微发烫。",
       options: [
-        { text: "直接炉解回收", tag: "源质+6｜炉材+1", eff: { ess: 6, items: { "CAI-001": 1 } } },
+        { text: "直接炉解回收", tag: "道源+6｜炉材+1", eff: { ess: 6, items: { "CAI-001": 1 } } },
         { text: "留作图鉴摹画", tag: "问+0.2｜悟性+1", eff: { insight: 1, dao: { 问: 0.2 } } }
       ] },
     { id: "EVT-04", tier: "small", realm: "any", title: "邻院来借灵墨",
@@ -56,7 +56,7 @@ BMYL.Events = {
     { id: "EVT-09", tier: "small", realm: "any", title: "白阿离擦拭百机匣",
       text: "院中传来咔哒咔哒的机括声，白阿离正在给一只新做的机关小雀调校弹簧。",
       options: [
-        { text: "帮她配一点粗灵铁", tag: "炉材-1｜源质+6｜修为+20", eff: { items: { "CAI-001": -1 }, ess: 6, exp: 20 } },
+        { text: "帮她配一点粗灵铁", tag: "炉材-1｜道源+6｜修为+20", eff: { items: { "CAI-001": -1 }, ess: 6, exp: 20 } },
         { text: "请她演示拉桥机括", tag: "问+0.2｜悟性+1", eff: { insight: 1, dao: { 问: 0.2 } } }
       ] },
     { id: "EVT-10", tier: "small", realm: "any", title: "桑禾与红绳",
@@ -74,14 +74,14 @@ BMYL.Events = {
     { id: "EVT-12", tier: "small", realm: "灵界", title: "潮汐捎来漂流木",
       text: "玄溟潮退，码头礁石上搁浅了一截浸满水灵机的浮木，还缠着海藻。",
       options: [
-        { text: "捞回器坊备用", tag: "炉材+2｜源质+8", eff: { items: { "CAI-001": 2 }, ess: 8 } },
+        { text: "捞回器坊备用", tag: "炉材+2｜道源+8", eff: { items: { "CAI-001": 2 }, ess: 8 } },
         { text: "把小蟹海贝放回潮滩", tag: "容+0.2｜灵愿+2", eff: { wish: 2, dao: { 容: 0.2 } } }
       ] },
     { id: "EVT-13", tier: "small", realm: "神界", title: "古战场残甲呜咽",
       text: "夜风掠过断矛与残甲，发出类似叹息的低响，似有旧魂不愿散去。",
       options: [
         { text: "点一炷安魂香默哀", tag: "功德+1｜灵愿+4", eff: { merit: 1, wish: 4 } },
-        { text: "炉解其中蚀锈", tag: "源质+18｜业力+0.2", eff: { ess: 18, debt: 0.2 } }
+        { text: "炉解其中蚀锈", tag: "道源+18｜业力+0.2", eff: { ess: 18, debt: 0.2 } }
       ] },
     { id: "EVT-14", tier: "small", realm: "仙界", title: "清尘巷的灯笼",
       text: "阿素在巷口挂起几盏纸糊灯笼，说太初的仙光太冷，还是人间油灯暖眼。",
@@ -100,7 +100,7 @@ BMYL.Events = {
     { id: "EVT-16", tier: "opportunity", realm: "any", title: "坊市贱卖“废炉”",
       text: "旧货摊主甩卖一口熏得漆黑的坏丹炉，叫价六枚灵石，说是无人要的破铜。",
       options: [
-        { text: "买下炉解回收", tag: "灵石-6｜源质+15｜炉材+2", eff: { stones: -6, ess: 15, items: { "CAI-001": 2 } } },
+        { text: "买下炉解回收", tag: "灵石-6｜道源+15｜炉材+2", eff: { stones: -6, ess: 15, items: { "CAI-001": 2 } } },
         { text: "细问来历不买", tag: "问+0.1｜修为+20", eff: { exp: 20, dao: { 问: 0.1 } } }
       ] },
     { id: "EVT-17", tier: "opportunity", realm: "any", title: "百草行商收药",
@@ -137,7 +137,7 @@ BMYL.Events = {
     { id: "EVT-22", tier: "opportunity", realm: "灵界", title: "浮光商船下单",
       text: "钱潮生手下的账房来询价，愿收一批低丹毒的丹药与修炉辅材。",
       options: [
-        { text: "接下修炉零活", tag: "灵石+45｜源质+15", eff: { stones: 45, ess: 15 } },
+        { text: "接下修炉零活", tag: "灵石+45｜道源+15", eff: { stones: 45, ess: 15 } },
         { text: "换取寒髓草一株", tag: "寒髓草+1", eff: { items: { "CAO-025": 1 } } }
       ] },
     { id: "EVT-23", tier: "opportunity", realm: "神界", title: "归灵派暗哨送粮",
@@ -187,14 +187,14 @@ BMYL.Events = {
     { id: "EVT-30", tier: "friction", realm: "any", title: "蚀鼠潜入药圃",
       text: "几只灰毛蚀鼠半夜啃坏了两株药苗。",
       options: [
-        { text: "放阿团驱赶", tag: "源质+8｜浊气+1", eff: { ess: 8, turbidity: 1 } },
+        { text: "放阿团驱赶", tag: "道源+8｜浊气+1", eff: { ess: 8, turbidity: 1 } },
         { text: "施引火符惊走", tag: "引火符-1｜保护灵田", eff: { items: { "FU-001": -1 }, fieldFert: 1 } }
       ] },
     // --- 风险/灾劫前兆事件（risk） ---
     { id: "EVT-31", tier: "risk", realm: "any", title: "蚀雾漫过田埂",
       text: "灰紫色蚀雾贴地滚来，空气里弥漫着铁锈与腐草味。",
       options: [
-        { text: "立炉解清雾", tag: "源质+14｜炉壁-6｜气血-10%", eff: { ess: 14, wallAdd: -6, hpPct: -0.1 } },
+        { text: "立炉解清雾", tag: "道源+14｜炉壁-6｜气血-10%", eff: { ess: 14, wallAdd: -6, hpPct: -0.1 } },
         { text: "耗封蚀符封镇", tag: "封蚀符-1｜浊气-4", eff: { items: { "FU-023": -1 }, turbidity: -4 } },
         { text: "暂避屋内保人", tag: "灵谷-2｜浊气+3", eff: { items: { "CAO-003": -2 }, turbidity: 3 } }
       ] },
@@ -214,7 +214,7 @@ BMYL.Events = {
       text: "归途觉得背后有目光如芒，似乎有人盯上了你手里的破炉。",
       options: [
         { text: "绕路回炉中庐避风头", tag: "气血回复｜灵石-4", eff: { stones: -4, hpPct: 0.15 } },
-        { text: "设伏喝退", tag: "源质+16｜负荷+12%", eff: { ess: 16, loadPct: 0.12 } }
+        { text: "设伏喝退", tag: "道源+16｜负荷+12%", eff: { ess: 16, loadPct: 0.12 } }
       ] },
     { id: "EVT-35", tier: "risk", realm: "any", title: "丹毒暗涌",
       text: "经脉里积累的微弱丹毒在深夜隐隐燥热。",
@@ -225,7 +225,7 @@ BMYL.Events = {
     { id: "EVT-36", tier: "risk", realm: "归墟", title: "无名低语 · 废料潮",
       text: "归墟雾海中飘来无数碎裂法宝与被遗忘的名字，试图拽动你的神魂。",
       options: [
-        { text: "以炉解拆解其中残韵", tag: "源质+45｜心魔+8", eff: { ess: 45, demon: 8 } },
+        { text: "以炉解拆解其中残韵", tag: "道源+45｜心魔+8", eff: { ess: 45, demon: 8 } },
         { text: "轻声念出一个名字稳心", tag: "功德+2｜心魔-12", eff: { merit: 2, demon: -12 } }
       ] }
   ],
@@ -236,7 +236,7 @@ BMYL.Events = {
     { id: "ENC-02", name: "老符师遗墨", minLv: 3, cost: "立誓替他送家书", text: "断亭下遇见临终老符师，他把一盒上品朱砂与三张封蚀符塞给你。", eff: { items: { "FU-023": 3, "FU-010": 2 }, merit: 2, dao: { 护: 0.4 } } },
     { id: "ENC-03", name: "月下顿悟", minLv: 4, cost: "心魔+5", text: "望着炉中余烬明灭，你忽然明白“相克亦可成逆序”，灵机流转一瞬豁然开朗！", eff: { exp: 180, insight: 2, demon: 5, dao: { 问: 0.5 } } },
     { id: "ENC-04", name: "青玉兽卵", minLv: 6, cost: "消耗灵谷5份", text: "采药时在岩缝救下一枚濒凉兽卵，以灵谷温养竟孵出一缕温润生机。", eff: { items: { "CAO-003": -5 }, wish: 6, ess: 30, body: { 丹田: 4 } } },
-    { id: "ENC-05", name: "丹霞废丹堆", minLv: 6, cost: "浊气+4", text: "丹霞谷后墙倾倒的废丹渣无人问津，对你却是最好的回元灰与源质矿！", eff: { ess: 35, items: { "HUI-01": 4 }, turbidity: 4 } },
+    { id: "ENC-05", name: "丹霞废丹堆", minLv: 6, cost: "浊气+4", text: "丹霞谷后墙倾倒的废丹渣无人问津，对你却是最好的回元灰与道源矿！", eff: { ess: 35, items: { "HUI-01": 4 }, turbidity: 4 } },
     { id: "ENC-06", name: "残破铜钟共鸣", minLv: 9, cost: "负荷+20%", text: "一口锈钟随百炼炉共振，震出一缕锻骨金气。", eff: { loadPct: 0.2, body: { 筋骨: 5 }, exp: 200 } },
     { id: "ENC-07", name: "雷击古椿", minLv: 14, cost: "气血-20%", text: "雷暴过后，山崖古椿焦芯里凝着一段百年雷击木。", eff: { hpPct: -0.2, items: { "CAO-018": 2 }, exp: 260 } },
     { id: "ENC-08", name: "茶楼旧闻·神火考残页", minLv: 11, cost: "灵石-12", text: "说书人悄悄塞给你一页发黄残书，记载着“九天离火实为南明离火误传”。", eff: { stones: -12, insight: 2, exp: 240, dao: { 问: 0.4 } } },
@@ -246,7 +246,7 @@ BMYL.Events = {
     { id: "ENC-12", name: "万契古碑", minLv: 32, cost: "容+0.5", text: "抚过被苔藓覆盖的兽盟古誓，理解“契不是占有，是同行”。", eff: { dao: { 容: 0.5 }, wish: 14, exp: 2200 } },
     { id: "ENC-13", name: "神荒星铁", minLv: 39, cost: "气血-18%", text: "陨坑底部埋着一块炽热的古星铁，足以强化炉壁与神识。", eff: { hpPct: -0.18, ess: 260, wallAdd: 25, body: { 筋骨: 12 } } },
     { id: "ENC-14", name: "守灵香火愿", minLv: 44, cost: "功德+3", text: "荒原残祠里仍有一盏未灭的油灯，守祠老人向你道了声谢谢。", eff: { merit: 3, demon: -25, wish: 20, exp: 5000 } },
-    { id: "ENC-15", name: "清尘废丹库", minLv: 51, cost: "浊气+6", text: "太初仙域丢弃的废丹堆如小山一般，别人嫌脏，你却炼出磅礴源质。", eff: { ess: 800, turbidity: 6, exp: 8000 } },
+    { id: "ENC-15", name: "清尘废丹库", minLv: 51, cost: "浊气+6", text: "太初仙域丢弃的废丹堆如小山一般，别人嫌脏，你却炼出磅礴道源。", eff: { ess: 800, turbidity: 6, exp: 8000 } },
     { id: "ENC-16", name: "归墟回响·一粒火种", minLv: 55, cost: "承载考验", text: "虚无之中，你握住了一粒微弱却不肯熄灭的旧火种，悟性大进！", eff: { insight: 4, demon: -30, exp: 12000, body: { 神魂: 18, 丹田: 18 } } }
   ]
 };

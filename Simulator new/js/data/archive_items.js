@@ -3622,3 +3622,98 @@ window.BMYL = window.BMYL || {};
   }
 ];
 })();
+
+// === 阶段2补完：全量补齐 82 丹药配方 / 60 灵符符方 / 34 阵法布阵消耗 / 玉简参悟链 ===
+(function () {
+  const items = BMYL.Catalog.items;
+  const herbsByTier = {};
+  const matsByTier = {};
+  Object.values(items).forEach(it => {
+    const t = Math.min(9, Math.max(1, it.tier || 1));
+    if (it.cat === "herb") (herbsByTier[t] = herbsByTier[t] || []).push(it.id);
+    if (it.cat === "mat")  (matsByTier[t]  = matsByTier[t]  || []).push(it.id);
+  });
+  function pickHerb(tier, idx) {
+    for (let t = tier; t >= 1; t--) {
+      if (herbsByTier[t] && herbsByTier[t].length) return herbsByTier[t][idx % herbsByTier[t].length];
+    }
+    return "CAO-001";
+  }
+  function pickMat(tier, idx) {
+    for (let t = tier; t >= 1; t--) {
+      if (matsByTier[t] && matsByTier[t].length) return matsByTier[t][idx % matsByTier[t].length];
+    }
+    return "CAI-001";
+  }
+
+  // 1) 为所有缺失配方的丹药补齐可炼制 recipe
+  let pIdx = 0;
+  Object.values(items).forEach(it => {
+    if (it.cat === "pill" && !it.recipe) {
+      const t = Math.min(9, Math.max(1, it.tier || 1));
+      const h1 = pickHerb(t, pIdx);
+      const h2 = pickHerb(Math.max(1, t - 1), pIdx + 1);
+      const rec = {};
+      rec[h1] = (rec[h1] || 0) + 1;
+      rec[h2] = (rec[h2] || 0) + 1;
+      rec["CAO-075"] = (rec["CAO-075"] || 0) + 1;
+      it.recipe = rec;
+      pIdx++;
+    }
+  });
+
+  // 2) 为所有灵符补齐制符 recipe
+  let fIdx = 0;
+  Object.values(items).forEach(it => {
+    if (it.cat === "talisman" && !it.recipe) {
+      const t = Math.min(9, Math.max(1, it.tier || 1));
+      const m1 = pickMat(t, fIdx);
+      const h1 = pickHerb(t, fIdx + 2);
+      const rec = {};
+      rec[m1] = (rec[m1] || 0) + 1;
+      rec[h1] = (rec[h1] || 0) + 1;
+      it.recipe = rec;
+      fIdx++;
+    }
+  });
+
+  // 3) 为所有阵法补齐布阵消耗与真实收益
+  (BMYL.Catalog.FORMATIONS || []).forEach((zh, i) => {
+    const t = Math.min(9, Math.max(1, zh.tier || 1));
+    zh.costStones = Math.round(12 * Math.pow(2.1, t - 1));
+    zh.costMat = pickMat(t, i);
+    zh.costMatQty = 1 + (t >= 4 ? 1 : 0);
+    zh.cultBonus = +(0.04 + t * 0.03).toFixed(2);
+    zh.wallBonus = t * 18;
+  });
+
+  // 4) 生成对应的【丹方玉简 / 符方玉简 / 阵图玉简】映射（不污染背包总数，仅在参悟时使用）
+  BMYL.Catalog.SCROLLS = {};
+  Object.values(items).forEach(it => {
+    if ((it.cat === "pill" || it.cat === "talisman") && it.recipe) {
+      const t = Math.min(9, Math.max(1, it.tier || 1));
+      const price = Math.max(6, Math.round(t * t * 6 + (it.cat === "pill" ? 4 : 2)));
+      BMYL.Catalog.SCROLLS["YJ-" + it.id] = {
+        id: "YJ-" + it.id,
+        targetId: it.id,
+        kind: it.cat === "pill" ? "丹方玉简" : "符方玉简",
+        name: (it.cat === "pill" ? "丹方玉简·" : "符方玉简·") + it.name,
+        tier: t,
+        price,
+        desc: "参悟后永久掌握【" + it.name + "】炼制/绘制之法！"
+      };
+    }
+  });
+  (BMYL.Catalog.FORMATIONS || []).forEach(zh => {
+    const t = Math.min(9, Math.max(1, zh.tier || 1));
+    BMYL.Catalog.SCROLLS["YJ-" + zh.id] = {
+      id: "YJ-" + zh.id,
+      targetId: zh.id,
+      kind: "阵图玉简",
+      name: "阵图玉简·" + zh.name,
+      tier: t,
+      price: Math.max(10, t * t * 9),
+      desc: "参悟后永久掌握【" + zh.name + "】布阵之法！"
+    };
+  });
+})();

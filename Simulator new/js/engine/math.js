@@ -109,13 +109,17 @@ BMYL.Math = {
     if (loc.realm === "仙界" && s.level < 81 && !s.root.harmonized) envPenalty = 0.7;
     if (loc.realm === "归墟" && !s.spirits.includes("xulian")) envPenalty = 0.5;
 
-    // 炉中界静修微加成 + 香火愿力反哺修炼（03/04 号圣经）
+    // 炉中界静修微加成 + 香火愿力反哺修炼 + 已布阵法永久增幅
     const insideBonus = (s.furnace && s.furnace.insideWorld) ? 1.25 : 1.0;
     const incenseMul = this.getIncenseMul(s);
+    const formBonus = (s.activeFormations || []).reduce((acc, zid) => {
+      const f = (BMYL.Catalog.FORMATIONS || []).find(x => x.id === zid);
+      return acc + (f ? (f.cultBonus || 0.05) : 0);
+    }, 1.0);
 
     // 高境基数自然上浮避免后期只能点几千次
     const scaleBase = s.level >= 21 ? 60 * (1 + (s.level - 20) * 0.45) : 60;
-    const raw = scaleBase * conc * rootEff * techMul * control * moodMul * resMul * band.cultMul * bottle * envPenalty * insideBonus * incenseMul;
+    const raw = scaleBase * conc * rootEff * techMul * control * moodMul * resMul * band.cultMul * bottle * envPenalty * insideBonus * incenseMul * formBonus;
     const capObj = BMYL.Constants.CAPACITIES.find(c => c.key === s.root.capKey) || BMYL.Constants.CAPACITIES[1];
     const cap = Math.round(scaleBase * capObj.mul);
     const value = Math.max(10, Math.round(Math.min(raw, cap)));

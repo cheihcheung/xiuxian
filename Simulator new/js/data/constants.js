@@ -18,34 +18,38 @@ BMYL.Constants = {
     220: "shenzun", 230: "shendi"
   },
 
-  // 正统四界 24 境 × 每境 10 层 = 240 级（+ 至高天道主宰位格）
+  // 正统四界 24 境 × 每境 10 层 = 240 级（寿元严格递增：凡人80→炼气100→筑基200→金丹500→元婴1000→...）
   REALMS: [
-    { key: "mortal",   world: "人界", name: "凡人",     minLv: 0,   maxLv: 0,   lifespan: 70,     energy: "凡俗气血", color: "#c2b699" },
-    { key: "lianqi",   world: "人界", name: "炼气",     minLv: 1,   maxLv: 10,  lifespan: 110,    energy: "气态灵气", color: "#7be3be" },
+    { key: "mortal",   world: "人界", name: "凡人",     minLv: 0,   maxLv: 0,   lifespan: 80,     energy: "凡俗气血", color: "#c2b699" },
+    { key: "lianqi",   world: "人界", name: "炼气",     minLv: 1,   maxLv: 10,  lifespan: 100,    energy: "气态灵气", color: "#7be3be" },
     { key: "zhuji",    world: "人界", name: "筑基",     minLv: 11,  maxLv: 20,  lifespan: 200,    energy: "液态真元", color: "#54aee0" },
-    { key: "jindan",   world: "人界", name: "金丹",     minLv: 21,  maxLv: 30,  lifespan: 420,    energy: "固态金丹", color: "#e6b355" },
-    { key: "yuanying", world: "人界", name: "元婴",     minLv: 31,  maxLv: 40,  lifespan: 900,    energy: "元婴神魂", color: "#ffd982" },
-    { key: "huashen",  world: "人界", name: "化神",     minLv: 41,  maxLv: 50,  lifespan: 1800,   energy: "化凡意境", color: "#f08d4d" },
-    { key: "lianxu",   world: "灵界", name: "炼虚",     minLv: 51,  maxLv: 60,  lifespan: 3500,   energy: "法则初凝", color: "#c484ff" },
-    { key: "heti",     world: "灵界", name: "合体",     minLv: 61,  maxLv: 70,  lifespan: 6000,   energy: "天人同调", color: "#ff7e70" },
-    { key: "dacheng",  world: "灵界", name: "大乘",     minLv: 71,  maxLv: 80,  lifespan: 12000,  energy: "灵界巅峰", color: "#ffe7a3" },
-    { key: "dujie",    world: "灵界", name: "渡劫",     minLv: 81,  maxLv: 90,  lifespan: 18000,  energy: "九九劫元", color: "#fff5d6" },
-    { key: "renxian",  world: "仙界", name: "人仙",     minLv: 91,  maxLv: 100, lifespan: 30000,  energy: "初阶仙元", color: "#9ee6d4" },
-    { key: "zhenxian", world: "仙界", name: "真仙",     minLv: 101, maxLv: 110, lifespan: 50000,  energy: "凝实仙元", color: "#78d5f5" },
-    { key: "xuanxian", world: "仙界", name: "玄仙",     minLv: 111, maxLv: 120, lifespan: 80000,  energy: "玄妙仙律", color: "#68b5ff" },
-    { key: "jinxian",  world: "仙界", name: "金仙",     minLv: 121, maxLv: 130, lifespan: 150000, energy: "不朽金性", color: "#f5c76b" },
-    { key: "taiyi",    world: "仙界", name: "太乙金仙", minLv: 131, maxLv: 140, lifespan: 300000, energy: "三花聚顶", color: "#ffd884" },
-    { key: "daluo",    world: "仙界", name: "大罗金仙", minLv: 141, maxLv: 150, lifespan: 600000, energy: "跳出三界", color: "#ffb25c" },
-    { key: "xianwang", world: "仙界", name: "仙王",     minLv: 151, maxLv: 160, lifespan: 1000000, energy: "一方仙域", color: "#ff9a52" },
-    { key: "xianzun",  world: "仙界", name: "仙尊",     minLv: 161, maxLv: 170, lifespan: 2000000, energy: "兜率尊位", color: "#ff8668" },
-    { key: "xiandi",   world: "仙界", name: "仙帝",     minLv: 171, maxLv: 180, lifespan: 5000000, energy: "凌霄帝权", color: "#ff6f80" },
-    { key: "shenren",  world: "神界", name: "神人",     minLv: 181, maxLv: 190, lifespan: 8000000, energy: "初凝神力", color: "#d9b0ff" },
-    { key: "tianshen", world: "神界", name: "天神",     minLv: 191, maxLv: 200, lifespan: 15000000, energy: "神将威权", color: "#c293ff" },
-    { key: "shenwang", world: "神界", name: "神王",     minLv: 201, maxLv: 210, lifespan: 30000000, energy: "香火神国", color: "#ae7eff" },
-    { key: "shenhuang",world: "神界", name: "神皇",     minLv: 211, maxLv: 220, lifespan: 60000000, energy: "诸神共尊", color: "#ffa3da" },
-    { key: "shenzun",  world: "神界", name: "神尊",     minLv: 221, maxLv: 230, lifespan: 120000000, energy: "混沌本源", color: "#ffd278" },
-    { key: "shendi",   world: "神界", name: "神帝",     minLv: 231, maxLv: 240, lifespan: 999999999, energy: "天道主宰", color: "#fff8db" }
+    { key: "jindan",   world: "人界", name: "金丹",     minLv: 21,  maxLv: 30,  lifespan: 500,    energy: "固态金丹", color: "#e6b355" },
+    { key: "yuanying", world: "人界", name: "元婴",     minLv: 31,  maxLv: 40,  lifespan: 1000,   energy: "元婴神魂", color: "#ffd982" },
+    { key: "huashen",  world: "人界", name: "化神",     minLv: 41,  maxLv: 50,  lifespan: 2000,   energy: "化凡意境", color: "#f08d4d" },
+    { key: "lianxu",   world: "灵界", name: "炼虚",     minLv: 51,  maxLv: 60,  lifespan: 4000,   energy: "法则初凝", color: "#c484ff" },
+    { key: "heti",     world: "灵界", name: "合体",     minLv: 61,  maxLv: 70,  lifespan: 8000,   energy: "天人同调", color: "#ff7e70" },
+    { key: "dacheng",  world: "灵界", name: "大乘",     minLv: 71,  maxLv: 80,  lifespan: 15000,  energy: "灵界巅峰", color: "#ffe7a3" },
+    { key: "dujie",    world: "灵界", name: "渡劫",     minLv: 81,  maxLv: 90,  lifespan: 30000,  energy: "九九劫元", color: "#fff5d6" },
+    { key: "renxian",  world: "仙界", name: "人仙",     minLv: 91,  maxLv: 100, lifespan: 50000,  energy: "初阶仙元", color: "#9ee6d4" },
+    { key: "zhenxian", world: "仙界", name: "真仙",     minLv: 101, maxLv: 110, lifespan: 80000,  energy: "凝实仙元", color: "#78d5f5" },
+    { key: "xuanxian", world: "仙界", name: "玄仙",     minLv: 111, maxLv: 120, lifespan: 120000, energy: "玄妙仙律", color: "#68b5ff" },
+    { key: "jinxian",  world: "仙界", name: "金仙",     minLv: 121, maxLv: 130, lifespan: 250000, energy: "不朽金性", color: "#f5c76b" },
+    { key: "taiyi",    world: "仙界", name: "太乙金仙", minLv: 131, maxLv: 140, lifespan: 500000, energy: "三花聚顶", color: "#ffd884" },
+    { key: "daluo",    world: "仙界", name: "大罗金仙", minLv: 141, maxLv: 150, lifespan: 1000000,energy: "跳出三界", color: "#ffb25c" },
+    { key: "xianwang", world: "仙界", name: "仙王",     minLv: 151, maxLv: 160, lifespan: 2000000,energy: "一方仙域", color: "#ff9a52" },
+    { key: "xianzun",  world: "仙界", name: "仙尊",     minLv: 161, maxLv: 170, lifespan: 5000000,energy: "兜率尊位", color: "#ff8668" },
+    { key: "xiandi",   world: "仙界", name: "仙帝",     minLv: 171, maxLv: 180, lifespan: 10000000,energy: "凌霄帝权", color: "#ff6f80" },
+    { key: "shenren",  world: "神界", name: "神人",     minLv: 181, maxLv: 190, lifespan: 20000000,energy: "初凝神力", color: "#d9b0ff" },
+    { key: "tianshen", world: "神界", name: "天神",     minLv: 191, maxLv: 200, lifespan: 40000000,energy: "神将威权", color: "#c293ff" },
+    { key: "shenwang", world: "神界", name: "神王",     minLv: 201, maxLv: 210, lifespan: 80000000,energy: "香火神国", color: "#ae7eff" },
+    { key: "shenhuang",world: "神界", name: "神皇",     minLv: 211, maxLv: 220, lifespan: 160000000,energy: "诸神共尊", color: "#ffa3da" },
+    { key: "shenzun",  world: "神界", name: "神尊",     minLv: 221, maxLv: 230, lifespan: 320000000,energy: "混沌本源", color: "#ffd278" },
+    { key: "shendi",   world: "神界", name: "神帝",     minLv: 231, maxLv: 240, lifespan: 999999999,energy: "天道主宰", color: "#fff8db" }
   ],
+
+  // 三界正统货币与洞府称呼
+  getCurrencyName(lv) { return lv >= 181 ? "神晶" : lv >= 91 ? "仙晶" : "灵石"; },
+  getAbodeName(lv)    { return lv >= 181 ? "神国" : lv >= 91 ? "仙府" : lv >= 51 ? "道场" : "洞府"; },
 
   // 品级 × 品阶双轴（正统修仙口径：下品 → 中品 → 上品 → 极品，品阶越高副作用/丹毒越低！）
   QUALITY_GRADES: [
@@ -65,9 +69,9 @@ BMYL.Constants = {
 
   // 拍卖会拍品池（03 号圣经：寄售高价/老君暗指捡漏/黑吃黑伏笔）
   AUCTION_LOTS: [
-    { id: "lot_iron_box", name: "锈蚀青铜残片", price: 18, exposure: 12, hint: "【老君低语】别嫌丑！这是兜率宫炉纹边角，拍下源质大赚！", reward: { ess: 26, wallAdd: 12, items: { "CAO-017": 1 } }, isTrap: false },
+    { id: "lot_iron_box", name: "锈蚀青铜残片", price: 18, exposure: 12, hint: "【老君低语】别嫌丑！这是兜率宫炉纹边角，拍下道源大赚！", reward: { ess: 26, wallAdd: 12, items: { "CAO-017": 1 } }, isTrap: false },
     { id: "lot_jade_pill", name: "极品·青芜回春丹（拍）", price: 16, exposure: 10, hint: "药铺罕见无瑕丹纹，丹毒极低，适合备战交丹或自保。", reward: { items: { "DAN-001": 2 } }, isTrap: false },
-    { id: "lot_old_manual", name: "残缺《控火札记》", price: 24, exposure: 15, hint: "【老君暗喜】虽残缺，但精神力控火之法颇有门道！", reward: { body: { 神魂: 6 }, insight: 2 }, isTrap: false },
+    { id: "lot_old_manual", name: "残缺《控火札记》", price: 24, exposure: 15, hint: "【老君暗喜】虽残缺，但神念控火之法颇有门道！", reward: { body: { 神魂: 6 }, insight: 2 }, isTrap: false },
     { id: "lot_stealth_fu", name: "隐息遁影符×2", price: 12, exposure: -15, hint: "散场防黑吃黑必备，可压低财露盯梢。", reward: { items: { "FU-023": 2 }, exposureAdd: -18 }, isTrap: false },
     { id: "lot_core_1000", name: "千年灵兽内丹", price: 58, exposure: 22, hint: "【老君双眼放光】金丹/元婴破境极佳辅材，入炉可引丹雷！", reward: { items: { "CORE-1000": 1 } }, isTrap: false }
   ],
@@ -82,7 +86,7 @@ BMYL.Constants = {
     { minFlames: 7, name: "《太清炉天混沌经》", grade: "仙/神品", conv: 1.72, desc: "万火臣服，重塑天道根基！" }
   ],
 
-  // 丹师公会品阶认证（精神力定品！06 号圣经）
+  // 丹师公会品阶认证（神念定品！06 号圣经）
   ALCHEMIST_RANKS: [
     { rank: 1, name: "一品丹徒", spiritReq: 18, stonesFee: 8,  rep: 10, desc: "解锁炼丹声望与药铺95折。" },
     { rank: 2, name: "二品丹师", spiritReq: 30, stonesFee: 16, rep: 20, desc: "可参加丹霞百草评鉴会初赛。" },
@@ -101,7 +105,7 @@ BMYL.Constants = {
     { id: "v_shenmu",   name: "荒古神墓", minLv: 151, maxLv: 240, costStones: 1200, coreDrop: "CORE-10000", herbDrop: "MYTH-HZL",  desc: "仅限仙王~神帝进入。隐藏黄中李与打神鞭线索！" }
   ],
 
-  // 地火炼气塔（9 层，越深灵气越浓但硬验炼体与精神力！06 号圣经）
+  // 地火炼气塔（9 层，越深灵气越浓但硬验炼体与神念！06 号圣经）
   PAGODA_FLOORS: [
     { floor: 1, name: "一层·微温地脉", bodyReq: 18,  spiritReq: 15,  expBonus: 120,   essGain: 8 },
     { floor: 2, name: "二层·青焰室",   bodyReq: 30,  spiritReq: 25,  expBonus: 260,   essGain: 14 },
@@ -248,7 +252,7 @@ BMYL.Constants = {
     { key: "alchemy",   name: "丹印炼丹", hint: "第3章《清序使上山》前后开启" },
     { key: "forge",     name: "炉铸炼器", hint: "第3章开器坊后解锁" },
     { key: "body",      name: "淬体炼体", hint: "第4章《废弃灵祠》悟《百炼锻骨篇》解锁" },
-    { key: "estate",    name: "归庐洞府", hint: "第6章《丹霞百草》获歇云小院解锁" },
+    { key: "estate",    name: "洞府道场", hint: "第6章《丹霞百草》获歇云小院解锁" },
     { key: "sect",      name: "百炉宗",   hint: "第15章《逆升神界》旧鲸坞开山解锁" }
   ],
 
@@ -264,7 +268,7 @@ BMYL.Constants = {
     { key: "tian", char: "田", name: "田印·回元", short: "炉灰肥田", unlockCh: 1,  desc: "丹渣/炉灰/矿渣腐熟为回元灰，撒入药圃早熟20天且产量+1。" },
     { key: "hu",   char: "护", name: "护印·三足", short: "三足炉天", unlockCh: 5,  desc: "三足为阵，炉盖为盾，炉灰为障。消耗炉火与炉壁耐久提供团队护罩。" },
     { key: "lu",   char: "录", name: "录印·照影", short: "炉录招式", unlockCh: 2,  desc: "以残韵为墨记录敌人招式并重铸反击，每场每个记录招式限用1次。" },
-    { key: "jie",  char: "解", name: "解印·归墟", short: "炉解万物", unlockCh: 1,  desc: "拆解废器/残符/蚀雾/残韵，回收<100%投入为源质与回元灰。" },
+    { key: "jie",  char: "解", name: "解印·归墟", short: "炉解万物", unlockCh: 1,  desc: "拆解废器/残符/蚀雾/残韵，回收<100%投入为道源与回元灰。" },
     { key: "luo",  char: "庐", name: "庐印·炉中", short: "炉中成庐", unlockCh: 3,  desc: "炉内自成暖屋与洞府空间，随炉阶扩容，危急时收容活人避难。" },
     { key: "zhen", char: "镇", name: "镇印·界钉", short: "镇界封蚀", unlockCh: 14, desc: "与界钉、旧炉锤及四灵共鸣，镇住界缝与蚀潮，拆分升仙台总阀。" },
     { key: "gui",  char: "归", name: "归印·共炉", short: "万炉同燃", unlockCh: 23, desc: "真结局分火万家，把母炉火种投向四界地脉，点燃千万座小炉。" }
@@ -325,7 +329,7 @@ BMYL.Constants = {
     { id: "CAO-017", name: "地火芝", growDays: 80, baseYield: 2, desc: "三阶火性芝，金丹破境用。" }
   ],
 
-  // 炉铸炼器配方（需求 07：源质+灵草+灵石→灵宝，直接加成六维！）
+  // 炉铸炼器配方（需求 07：道源+灵草+灵石→灵宝，直接加成六维！）
   FORGE_RECIPES: [
     { id: "FG-01", name: "赤目护腕",   tier: "法器", ess: 6,  stones: 8,  mat: "CAI-001", matQty: 2, bonus: { 筋骨: 4 }, desc: "外防护腕，筋骨+4。" },
     { id: "FG-02", name: "青芜玉佩",   tier: "法器", ess: 8,  stones: 10, mat: "CAO-001", matQty: 2, bonus: { 经脉: 4 }, desc: "温养经脉，经脉+4。" },

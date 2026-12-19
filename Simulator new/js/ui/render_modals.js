@@ -15,6 +15,107 @@ BMYL.RenderModals = {
 
   close() { document.getElementById("modal-backdrop").classList.add("hidden"); },
 
+  // 正典创角（支持玩家自定义输入主角姓名 + 快捷模板！）
+  openCanonCreator(app) {
+    const presets = ["沈渡", "陈凡", "陆尘", "苏牧", "江离", "林渊"];
+    this.open(`
+      <div class="modal-head"><h3>✦ 凝魂入世 · 自定义主角名</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-sub);">所有剧情对白、头像首字、战斗战报与小说传记都将自动替换为你的姓名（最多 8 字）。</p>
+        <input class="creator-input" id="canon-name-input" value="沈渡" maxlength="8" placeholder="请输入你的道号/姓名…" />
+        <div class="filter-pills" style="margin-top:8px;">
+          ${presets.map(n => `<button class="filter-pill" data-pick-cname="${n}">${n}</button>`).join("")}
+        </div>
+        <div class="modal-story-text" style="font-size:12px;margin-top:6px;">身份：青芜宗 108 号杂役 · 五行杂灵根（废籍无监控）\n开局：验脉退婚 → 踢炉滴血认主 → 太上老君残魂苏醒 → 30天交丹之约</div>
+      </div>
+      <div class="modal-foot">
+        <button class="jade-btn" data-close-modal>取消</button>
+        <button class="jade-btn primary" id="btn-canon-go">踏入《炉天问道》</button>
+      </div>`);
+    const inp = document.getElementById("canon-name-input");
+    setTimeout(() => inp?.focus(), 60);
+    document.querySelectorAll("[data-pick-cname]").forEach(b => b.addEventListener("click", () => {
+      if (inp) inp.value = b.dataset.pickCname;
+    }));
+    const go = () => {
+      const name = (inp?.value || "沈渡").trim().slice(0, 8) || "沈渡";
+      app.state = BMYL.State.createCanonState(name);
+      BMYL.State.save(app.state, true);
+      this.close();
+      app.enterGame();
+    };
+    document.getElementById("btn-canon-go").addEventListener("click", go);
+    inp?.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  },
+
+  // 卷一核心：三十日交丹之约双抉择弹窗
+  openPactChoice(app) {
+    const s = app.state;
+    const need = s.pact.targetQty || 10;
+    const have = s.items[s.pact.targetItem] || 0;
+    this.open(`
+      <div class="modal-head"><h3>◈ 三十日交丹之约 · 抉择时刻</h3></div>
+      <div class="modal-body">
+        <div class="modal-story-text">周衍带执事上门逼债，索要 <strong>${need} 枚回春丹</strong>（你当前持有 <strong>${have}</strong> 枚）。\n\n此刻决定青芜宗命运，也决定你的财露风险：</div>
+        <div class="modal-choices">
+          <button class="event-choice-btn" data-pact="face" ${have < need ? "disabled" : ""}><strong>当众拍出丹纹极品狠打脸！</strong><small>耗丹×${need} · 声望+30 · 灵石+30 · 财露+35（小心截杀！）</small></button>
+          <button class="event-choice-btn" data-pact="hide" ${have < need ? "disabled" : ""}><strong>只交上品丹藏拙过关</strong><small>耗丹×${need} · 灵石+12 · 财露仅+6（稳妥潜伏）</small></button>
+          <button class="event-choice-btn" data-pact="pay"><strong>暂缺丹药 · 忍痛赔灵石保山门</strong><small>赔最多18灵石 · 卧薪尝胆</small></button>
+        </div>
+      </div>`);
+    document.querySelectorAll("[data-pact]").forEach(btn => btn.addEventListener("click", () => {
+      const res = BMYL.Turn.resolvePact(s, btn.dataset.pact);
+      this.close();
+      app.toast(res.msg, res.ok ? "good" : "bad");
+      app.renderAll();
+      if (res.sceneKey) BMYL.RenderStory.play(app, res.sceneKey);
+    }));
+  },
+
+  // 四界拍卖行（寄售高价/老君暗指捡漏/黑吃黑伏笔）
+  openAuction(app) {
+    const s = app.state;
+    const canSellDan = (s.items["DAN-001"] || 0) >= 1;
+    this.open(`
+      <div class="modal-head"><h3>🏛️ 坊市拍卖行 · 财露 ${s.exposure || 0}%</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="item-card-row" style="border-color:var(--gold-bright);">
+          <div><strong>寄售极品·青芜回春丹</strong><small>比药铺贵数倍（约+16灵石），但财露+16（过高散场触发黑吃黑！）</small></div>
+          <button class="jade-btn sm primary" id="btn-auc-sell" ${canSellDan ? "" : "disabled"}>寄售×1</button>
+        </div>
+        <strong style="color:var(--gold-bright);font-size:13px;">◈ 本期压轴拍品（老君暗中留意）</strong>
+        <div class="card-grid-2">
+          ${BMYL.Constants.AUCTION_LOTS.map(l => `
+            <div class="craft-card">
+              <strong>${l.name} <span class="tag-pill gold">${l.price}灵石</span></strong>
+              <small>${l.hint}</small>
+              <div class="craft-foot">
+                <small style="color:${l.exposure > 0 ? "var(--ember)" : "var(--jade-bright)"};">财露${l.exposure >= 0 ? "+" : ""}${l.exposure}</small>
+                <button class="jade-btn sm primary" data-buy-lot="${l.id}" ${s.stones < l.price ? "disabled" : ""}>竞拍</button>
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>`, true);
+    const checkAmbush = (ambush) => {
+      if (ambush) {
+        this.close();
+        const loc = BMYL.Constants.LOCATIONS.find(l => l.id === s.location) || BMYL.Constants.LOCATIONS[0];
+        app.toast("散场遭劫修黑吃黑截杀！", "bad");
+        app.startCombat(BMYL.Enemies.makeExploreEncounter(loc, Math.max(2, s.level)), { isAmbush: true });
+      }
+    };
+    document.getElementById("btn-auc-sell")?.addEventListener("click", () => {
+      const res = BMYL.Turn.consignPillAuction(s, "DAN-001");
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+      if (res.ambush) checkAmbush(true); else this.openAuction(app);
+    });
+    document.querySelectorAll("[data-buy-lot]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.buyAuctionLot(s, b.dataset.buyLot);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+      if (res.ambush) checkAmbush(true); else this.openAuction(app);
+    }));
+  },
+
   openSimpleScroll(app, title, text) {
     this.open(`
       <div class="modal-head"><h3>${title}</h3><button class="modal-close" data-close-modal>×</button></div>
@@ -103,7 +204,9 @@ BMYL.RenderModals = {
       const res = BMYL.Turn.advanceDays(app.state, +b.dataset.skip, true);
       this.close();
       app.renderAll();
-      if (res.followup && res.followup.kind === "event") this.openEvent(app, res.followup.data);
+      if (res.followup && res.followup.kind === "pact") this.openPactChoice(app);
+      else if (res.followup && res.followup.kind === "combat") app.startCombat(res.followup.mobs, res.followup.meta || {});
+      else if (res.followup && res.followup.kind === "event") this.openEvent(app, res.followup.data);
       else if (res.followup && res.followup.kind === "death") this.openDeath(app);
       else app.toast(`已快进至入道 ${BMYL.Constants.fmtTime(app.state.time.totalDays)}`, "good");
     }));
@@ -191,37 +294,40 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 修士面板 + 完整九境 90 级阶梯（需求 06 & 08）
+  // 修士面板 + 完整四界 24 境 240 级阶梯（07 号圣经唯一口径！）
   openCharSheet(app) {
     const s = app.state;
     const st = BMYL.Math.calcStats(s);
     const band = BMYL.Math.getAgeBand(s.age, s.lifespan.max);
     this.open(`
-      <div class="modal-head"><h3>🧬 ${s.name} · 修士面板（${s.level}/90 级）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>🧬 ${s.name} · 修士面板（${s.level}/${BMYL.Constants.MAX_LEVEL} 级）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <span class="tag-pill gold">${BMYL.Math.getRealmLabel(s.level)}</span>
           <span class="tag-pill cyan">${s.root.name}</span>
           <span class="tag-pill jade">${s.constitution}</span>
           <span class="tag-pill">${s.age}/${s.lifespan.max}岁（${band.name}）</span>
-          <span class="tag-pill ember">丹毒 ${s.status.pillToxin.toFixed(1)}/3</span>
+          <span class="tag-pill ember">财露 ${s.exposure || 0}%</span>
+          <span class="tag-pill purple">丹毒 ${s.status.pillToxin.toFixed(1)}/3</span>
+          <span class="tag-pill gold">香火反哺 ${BMYL.Math.getIncenseMul(s)}×</span>
         </div>
         <div class="stat-kv-grid" style="grid-template-columns:repeat(6,1fr);">
           <div class="stat-kv"><small>力</small><strong>${st.li}</strong></div>
           <div class="stat-kv"><small>御</small><strong>${st.yu}</strong></div>
           <div class="stat-kv"><small>载</small><strong>${st.zai}</strong></div>
           <div class="stat-kv"><small>速</small><strong>${st.su}</strong></div>
-          <div class="stat-kv"><small>识</small><strong>${st.shi}</strong></div>
-          <div class="stat-kv"><small>悟</small><strong>${st.wu}</strong></div>
+          <div class="stat-kv"><small>神识</small><strong>${st.shi}</strong></div>
+          <div class="stat-kv"><small>悟性</small><strong>${st.wu}</strong></div>
         </div>
-        <strong style="font-family:var(--font-title);color:var(--gold-bright);">◈ 标准九境阶梯（每境 10 级，共 90 级）</strong>
-        <div class="party-grid" style="grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;">
+        <strong style="font-family:var(--font-title);color:var(--gold-bright);">◈ 四界二十四境总阶梯（每境 10 层，共 240 级 → 天道主宰）</strong>
+        <div class="party-grid" style="grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;max-height:260px;overflow-y:auto;">
           ${BMYL.Constants.REALMS.filter(r => r.minLv > 0).map(r => {
             const cur = s.level >= r.minLv && s.level <= r.maxLv;
             const past = s.level > r.maxLv;
-            return `<div class="stat-kv" style="border-color:${cur ? "var(--gold-bright)" : past ? "var(--jade)" : "rgba(198,158,88,0.2)"};opacity:${cur || past ? 1 : 0.55};">
+            return `<div class="stat-kv" style="border-color:${cur ? "var(--gold-bright)" : past ? "var(--jade)" : "rgba(198,158,88,0.2)"};opacity:${cur || past ? 1 : 0.58};">
+              <small style="color:var(--cyan-bright,#7be3be);">${r.world || ""}</small>
               <strong style="color:${cur ? "var(--gold-bright)" : past ? "var(--jade-bright)" : "var(--text-sub)"};">${r.name}</strong>
-              <small>Lv${r.minLv}–${r.maxLv} · ${r.lifespan}岁</small>
+              <small>Lv${r.minLv}–${r.maxLv}</small>
             </div>`;
           }).join("")}
         </div>
@@ -338,8 +444,8 @@ BMYL.RenderModals = {
   },
 
   openLoreOverview() {
-    this.openSimpleScroll(null, "关于《炉天问道》v2.0",
-      "· 标准九境 × 每境 10 级 = **共 90 级**（炼气→筑基→金丹→元婴→化神→炼虚→合体→大乘→渡劫）。\n· 统一按 **天 / 年** 计（1年 = 120天），每 10 天 **2 点精力**。\n· **像看小说一样玩游戏**：一句一屏打字机剧情、爽文退婚踢炉开局、包袱反转、强敌同步升级、同伴羁绊夜话、剧情随时回放！\n· **电脑宽屏 + 手机竖屏双端自适应**：4列格子背包、2列炼丹/炉铸卡片格、墙角药圃回元灰催熟。\n· **灵机守恒**：一切产出 ≤ 投入 + 地脉补给，丹渣/炉灰入账循环。"
+    this.openSimpleScroll(null, "关于《炉天问道》v3.0",
+      "· **正统四界 24 境 × 10 层 = 240 级**：人界（炼气→化神）→ 灵界（炼虚→渡劫/散仙）→ 仙界（人仙→仙帝）→ 神界（神人→神帝）→ **天道主宰**！\n· **自定义主角姓名**：开局自由输入道号/姓名，全部对白、头像首字、战报、传记实时替换！\n· **核心融合玩法**：太上老君残魂魂力条、灰团器灵搭档、财露值与黑吃黑截杀、随身炉中界避祸、炉影重铸（倍化提纯禁套娃）、30天交丹倒计时双抉择、5人小队（4位道侣+谢观澜）、极境神识、坊市拍卖行、宗门香火反哺与祭灵养成！\n· **三端全适配**：电脑宽屏、手机竖屏、手机横屏皆清晰流畅！"
     );
   }
 };

@@ -343,3 +343,49 @@ body.in-fullscreen-stage .hud-bottom { display: none !important; }
   .scene-tab .tab-icon svg { width: 22px; height: 22px; }
   .scene-tab .tab-text { font-size: 10.5px; }
 }
+
+/* ======= 手机横屏自适应（矮屏宽屏：如 844×390、740×360） ======= */
+@media (max-height: 540px) and (orientation: landscape) {
+  .hud-top { padding: 4px 10px 4px env(safe-area-inset-left); gap: 3px; }
+  .hud-mobile-bars, .hud-mobile-stats { display: none !important; }
+  .desktop-only-bars { display: grid !important; grid-template-columns: repeat(3, minmax(66px, 1fr)) !important; gap: 2px 6px !important; }
+  .desktop-only-res { display: flex !important; gap: 6px !important; }
+  .hud-compass { display: none !important; }
+  .portrait-medallion { width: 34px; height: 34px; }
+  .hud-player-card { padding: 2px 8px 2px 3px; gap: 6px; min-width: 0; }
+  .player-name-row strong { font-size: 12px; }
+  .ap-pill { padding: 3px 7px; font-size: 11px; }
+  .sys-orb-btn { width: 30px; height: 30px; }
+
+  .hud-scene-tabs {
+    position: fixed !important; left: max(6px, env(safe-area-inset-left)) !important; top: 56px !important;
+    order: unset !important; flex-direction: column !important;
+    width: 52px !important; padding: 0 !important; gap: 4px !important;
+    background: transparent !important; border-top: none !important;
+    z-index: 25;
+  }
+  .scene-tab {
+    flex: none !important; width: 52px !important; height: 42px !important; padding: 2px !important;
+    border-radius: 8px !important; border: var(--border-bronze) !important;
+    background: rgba(10,20,24,0.92) !important;
+  }
+  .scene-tab .tab-icon svg { width: 17px !important; height: 17px !important; }
+  .scene-tab .tab-text { font-size: 9.5px !important; }
+
+  .stage-view {
+    inset: 4px max(8px, env(safe-area-inset-right)) 4px calc(66px + env(safe-area-inset-left)) !important;
+    overflow-y: auto;
+  }
+  #view-combat.active, #view-story.active { inset: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)) !important; }
+
+  .hud-bottom {
+    min-height: 52px !important; padding: 4px max(10px, env(safe-area-inset-right)) 4px calc(66px + env(safe-area-inset-left)) !important;
+    flex-direction: row !important; align-items: center !important; gap: 6px !important;
+  }
+  .action-dock { gap: 5px; padding: 2px 2px; }
+  .action-card { min-width: 72px; height: 44px; padding: 2px 6px; }
+  .action-card svg { width: 16px; height: 16px; }
+  .action-card strong { font-size: 10.5px; }
+  .action-card small { font-size: 8.5px; }
+  .end-turn-wrap { width: auto !important; flex-direction: row !important; }
+}

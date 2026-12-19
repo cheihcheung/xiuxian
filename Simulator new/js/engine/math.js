@@ -10,13 +10,20 @@ BMYL.Math = {
   },
 
   getRealmLabel(lv) {
+    if (lv >= 240) return "神帝圆满·主宰";
     const r = this.getRealm(lv);
     if (lv <= 0) return "凡人";
     const sub = ((lv - r.minLv) % 10) + 1;
     const cn = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"][sub] || `${sub}`;
-    if (lv === 90) return "渡劫圆满";
-    if (r.key === "lianqi") return `炼气${cn}层`;
     return `${r.name}${cn}层`;
+  },
+
+  // 香火反哺修炼倍率（03/04 号圣经：1.0 + ln(1 + 有效香火 / 100) × 祭灵等级系数）
+  getIncenseMul(s) {
+    const inc = (s.sect && s.sect.incense) || 0;
+    const spiritLv = (s.sect && s.sect.spiritLv) || 1;
+    if (inc <= 0) return 1.0;
+    return +(1.0 + Math.log(1 + inc / 100) * (0.12 + spiritLv * 0.08)).toFixed(2);
   },
 
   getStdBody(lv) { return lv <= 0 ? 10 : this.getA(lv) * 2; },
@@ -102,9 +109,13 @@ BMYL.Math = {
     if (loc.realm === "仙界" && s.level < 81 && !s.root.harmonized) envPenalty = 0.7;
     if (loc.realm === "归墟" && !s.spirits.includes("xulian")) envPenalty = 0.5;
 
+    // 炉中界静修微加成 + 香火愿力反哺修炼（03/04 号圣经）
+    const insideBonus = (s.furnace && s.furnace.insideWorld) ? 1.25 : 1.0;
+    const incenseMul = this.getIncenseMul(s);
+
     // 高境基数自然上浮避免后期只能点几千次
     const scaleBase = s.level >= 21 ? 60 * (1 + (s.level - 20) * 0.45) : 60;
-    const raw = scaleBase * conc * rootEff * techMul * control * moodMul * resMul * band.cultMul * bottle * envPenalty;
+    const raw = scaleBase * conc * rootEff * techMul * control * moodMul * resMul * band.cultMul * bottle * envPenalty * insideBonus * incenseMul;
     const capObj = BMYL.Constants.CAPACITIES.find(c => c.key === s.root.capKey) || BMYL.Constants.CAPACITIES[1];
     const cap = Math.round(scaleBase * capObj.mul);
     const value = Math.max(10, Math.round(Math.min(raw, cap)));
@@ -150,6 +161,8 @@ BMYL.Math = {
     s.estate.wallMax = s.furnace.wallMax;
     if (s.estate.veinHealth < 20) s.estate.veinHealth = 20;
     if (s.estate.veinHealth > 100) s.estate.veinHealth = 100;
+    if (typeof s.exposure === "number") s.exposure = Math.max(0, Math.min(100, Math.round(s.exposure)));
+    if (s.laojun) s.laojun.soul = Math.max(0, Math.min(s.laojun.soulMax || 100, Math.round(s.laojun.soul)));
     return warns;
   }
 };

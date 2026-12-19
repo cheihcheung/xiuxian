@@ -367,3 +367,24 @@
   .map-node strong { font-size: 10px; }
   .map-node small { font-size: 8px; }
 }
+
+/* ======= 手机横屏精细适配（矮屏宽屏：如 844×390、740×360） ======= */
+@media (max-height: 540px) and (orientation: landscape) {
+  .story-box { flex-direction: row; align-items: center; gap: 12px; padding: 10px 14px; margin: 0 10px 6px; }
+  .story-inline-portrait { width: 64px; height: 64px; flex-shrink: 0; }
+  .story-text { font-size: 13px; min-height: 36px; line-height: 1.5; }
+  .furnace-layout { grid-template-columns: 0.85fr 1.25fr; gap: 8px; }
+  .furnace-chamber { padding: 8px; }
+  .seal-ring-wrap { transform: scale(0.74); margin: -30px auto; }
+  .panel-tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .panel-tab { white-space: nowrap; flex-shrink: 0; padding: 6px 10px; font-size: 11px; }
+  .entry-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .entry-tile { min-height: 58px; padding: 6px 4px; }
+  .combat-arena { grid-template-columns: 1fr 1fr; padding: 6px 10px; gap: 8px; }
+  .unit-card { padding: 5px 8px; }
+  .unit-portrait { width: 34px; height: 34px; }
+  .combat-dock { padding: 6px 10px; }
+  .combat-mini-log { max-height: 44px; font-size: 10px; }
+  .modal-scroll { max-height: 92dvh; }
+  .modal-body { padding: 10px 14px; }
+}

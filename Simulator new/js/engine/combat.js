@@ -16,8 +16,8 @@ BMYL.Combat = (function () {
       ]
     }];
 
-    // 同伴（按章节入队，上限出战 3 位同伴 = 4 人满编）
-    const activeIds = s.companions.slice(0, 3);
+    // 同伴（最多 4 位同行者 = 5 人满编上阵！）
+    const activeIds = s.companions.slice(0, 4);
     const compScale = Math.max(10, st.A);
     activeIds.forEach(cid => {
       const def = BMYL.Story.COMPANIONS.find(c => c.id === cid);
@@ -52,6 +52,11 @@ BMYL.Combat = (function () {
       { key: "sang_heal", name: "赤檀·鹿鸣", desc: "全队回复30%血", qiCost: 24, type: "heal" },
       { key: "sang_clean", name: "灵雨净蚀", desc: "全队护盾+净化", qiCost: 22, type: "shield" }
     ];
+    if (cid === "yunshu") return [
+      { key: "ys_atk", name: "太阴琴弦", desc: "冰月精神穿刺", mul: 1.24, qiCost: 0, elem: "冰", type: "magic" },
+      { key: "ys_aoe", name: "清辉镇魂", desc: "群伤·破心魔", mul: 1.08, qiCost: 24, elem: "冰", type: "magic", aoe: true },
+      { key: "ys_guard", name: "广寒月幕", desc: "全队护盾+宁神", qiCost: 22, type: "shield" }
+    ];
     return [
       { key: "xie_atk", name: "照胆斩", desc: "雷系破妄", mul: 1.18, qiCost: 0, elem: "雷", type: "magic" },
       { key: "xie_break", name: "观照·截招", desc: "破绽+2", mul: 1.3, qiCost: 24, elem: "雷", type: "magic", extraBreak: 1 },
@@ -68,6 +73,7 @@ BMYL.Combat = (function () {
       furnaceFire: 2, // 0–5
       heartSync: 35,  // 同心 0–100
       shieldUsesLeft: s.furnace.seals.includes("hu") ? 2 : 1,
+      extremeUsed: false,
       allies,
       enemies: list.map(e => Object.assign({}, e)),
       selectedEnemyIdx: 0,
@@ -79,6 +85,7 @@ BMYL.Combat = (function () {
           a.id === "su" ? "苏青梧扬袖引火：“小心破绽，丹火交给我！”"
           : a.id === "bai" ? "白阿离扣动百机匣：“看我的连弩破甲！”"
           : a.id === "sang" ? "桑禾举起赤檀枝：“我替大家守住生机。”"
+          : a.id === "yunshu" ? "云舒轻抚琴弦：“太阴清辉，护诸位神魂不扰。”"
           : "谢观澜横出照胆：“观照已开，招式破绽尽在眼中。”"
         )
       ],
@@ -87,6 +94,26 @@ BMYL.Combat = (function () {
     };
     rebuildQueue(combat);
     pickEnemyIntents(combat);
+    // 若敌方速度更快先手，立刻自动结算敌方首动，确保玩家进战绝不卡死在空操作栏！
+    if (combat.turnQueue.length && combat.turnQueue[0].side === "enemy") {
+      combat.log.unshift("敌势先发制人！");
+      let safety = 12;
+      while (safety-- > 0 && !combat.ended && combat.turnQueue.length && combat.turnQueue[0].side === "enemy") {
+        const ei = combat.turnQueue.shift();
+        const e = combat.enemies.find(x => x.id === ei.id);
+        if (e && e.hp > 0 && e.brokenTurns <= 0) {
+          const aliveAllies = combat.allies.filter(a => !a.dead);
+          if (!aliveAllies.length) break;
+          const t = aliveAllies[Math.floor(Math.random() * aliveAllies.length)];
+          const res = BMYL.Math.calcDamage(e.atk, e.intent.mul || 1.0, t.def, { isGuarding: t.guarding });
+          t.hp = Math.max(0, t.hp - res.dmg);
+          if (t.hp <= 0) t.dead = true;
+          combat.log.unshift(`${e.name} 抢先施放【${e.intent.label}】→ ${t.name} -${res.dmg}！`);
+        }
+        if (checkVictory(combat, s)) { finishSync(s, combat); break; }
+        if (!combat.turnQueue.length) { combat.round += 1; rebuildQueue(combat); pickEnemyIntents(combat); }
+      }
+    }
     return combat;
   }
 
@@ -195,6 +222,31 @@ BMYL.Combat = (function () {
       c.log.unshift(`护印·三足炉天展开！全队获护盾 ${val}（负荷+20）。`);
       fxEvents.push({ text: `炉天罩 +${val}`, cls: "shield", side: "ally" });
       BMYL.Audio.shield();
+    } else if (actionType === "extreme_spirit") {
+      if (c.extremeUsed) return fxEvents;
+      c.extremeUsed = true;
+      // 05 号圣经：丹修前期保命底牌（Lv<=40 直刺识海无视护甲）；Lv41+ 被完整道域震裂反噬！
+      const isLate = s.level >= 41 || (target.lv && target.lv >= 41);
+      const baseSpirit = Math.max(25, (s.body.神魂 || 20) * 3.8);
+      if (isLate) {
+        const dmg = Math.round(baseSpirit * 0.45);
+        const selfDmg = Math.max(8, Math.round(actor.hpMax * 0.14));
+        if (!target.isSuppressor) target.hp = Math.max(0, target.hp - dmg);
+        actor.hp = Math.max(1, actor.hp - selfDmg);
+        s.status.heartDemon = Math.min(100, s.status.heartDemon + 12);
+        c.log.unshift(`极境神识撞上高阶完整道域被震裂！仅造成 ${dmg}，反噬自身 ${selfDmg}（心魔+12），须尽快化凡悟道！`);
+        fxEvents.push({ text: `道域震裂 -${dmg}`, cls: "bad", side: "enemy" });
+        fxEvents.push({ text: `反噬 -${selfDmg}`, cls: "bad", side: "ally" });
+      } else {
+        const dmg = Math.round(baseSpirit * (target.isBoss ? 1.5 : 2.1));
+        if (!target.isSuppressor) target.hp = Math.max(0, target.hp - dmg);
+        target.breakCur = Math.min(target.breakMax, target.breakCur + 2);
+        if (target.breakCur >= target.breakMax) { target.brokenTurns = 1; target.breakCur = 0; }
+        s.status.heartDemon = Math.min(100, s.status.heartDemon + 8);
+        c.log.unshift(`丹师一怒！极境神识无视护甲直刺 ${target.name} 识海，暴击 ${dmg}！（心魔+8，偏门戾气不可滥用）`);
+        fxEvents.push({ text: `极境 -${dmg}!`, cls: "crit", side: "enemy" });
+      }
+      BMYL.Audio.breakthrough();
     } else if (actionType === "coop") {
       if (c.heartSync < 100) return fxEvents;
       c.heartSync = 0;

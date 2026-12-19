@@ -89,21 +89,22 @@ BMYL.Icons = {
     </svg>`;
   },
 
-  // 人物头像徽章（SVG 原创剪影+主色）
-  avatar(id = "player", color = "#e6b355") {
+  // 人物头像徽章（SVG 原创剪影+主色；主角支持自定义姓氏/首字！）
+  avatar(id = "player", color = "#e6b355", customChar = "") {
     const labelMap = {
-      player: "沈", su: "苏", bai: "白", sang: "桑", xie: "谢",
-      zhou: "周", liu: "柳", apo: "婆", huituan: "灰", wenren: "闻", hengjun: "衡"
+      player: "渡", su: "苏", bai: "白", sang: "桑", xie: "谢", yunshu: "云",
+      zhou: "周", liu: "柳", apo: "婆", huituan: "灰", laojun: "老", wenren: "闻", hengjun: "衡"
     };
-    const ch = labelMap[id] || "修";
+    const ch = customChar ? String(customChar).trim().slice(0, 1) : (labelMap[id] || "修");
+    const safeId = `${id}_${ch.charCodeAt(0)}`;
     return `<svg viewBox="0 0 60 60" width="100%" height="100%">
       <defs>
-        <radialGradient id="av_${id}" cx="50%" cy="32%" r="65%">
+        <radialGradient id="av_${safeId}" cx="50%" cy="32%" r="65%">
           <stop offset="0%" stop-color="${color}" stop-opacity="0.42"/>
           <stop offset="100%" stop-color="#0b171b"/>
         </radialGradient>
       </defs>
-      <rect width="60" height="60" fill="url(#av_${id})"/>
+      <rect width="60" height="60" fill="url(#av_${safeId})"/>
       <circle cx="30" cy="24" r="10" fill="${color}" opacity="0.28"/>
       <path d="M13 54 C14 38, 46 38, 47 54 Z" fill="${color}" opacity="0.34"/>
       <text x="30" y="39" text-anchor="middle" font-family="STZhongsong,KaiTi,serif" font-size="24" font-weight="700" fill="#fff2d6">${ch}</text>

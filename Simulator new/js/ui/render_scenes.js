@@ -12,6 +12,10 @@ BMYL.RenderScenes = {
     const fTier = BMYL.Constants.FURNACE_TIERS.find(t => t.key === s.furnace.tierKey) || BMYL.Constants.FURNACE_TIERS[0];
 
     const alerts = [];
+    if (s.furnace.insideWorld) alerts.push(`<span class="tag-pill cyan">炉中界避祸中（静修+25%）</span>`);
+    if (s.laojun && s.laojun.awake) alerts.push(`<span class="tag-pill ${s.laojun.sleeping ? "red" : "gold"}">${s.laojun.sleeping ? "老君沉睡" : `老君魂力 ${s.laojun.soul}`}</span>`);
+    if ((s.exposure || 0) >= 40) alerts.push(`<span class="tag-pill ${(s.exposure || 0) >= 60 ? "red" : "ember"}">财露 ${s.exposure}%</span>`);
+    if (s.pact && s.pact.active && !s.pact.resolved) alerts.push(`<span class="tag-pill ember">交丹死线 ${s.pact.daysLeft}天（${s.items[s.pact.targetItem] || 0}/${s.pact.targetQty}）</span>`);
     if (s.furnace.wall < 50) alerts.push(`<span class="tag-pill red">炉壁裂纹 ${s.furnace.wall}/${fTier.maxWall}</span>`);
     if (s.status.pillToxin >= 1) alerts.push(`<span class="tag-pill purple">丹毒 ${s.status.pillToxin.toFixed(1)}/3</span>`);
     if (st.loadPct >= 80) alerts.push(`<span class="tag-pill ember">${st.loadLabel} ${st.loadPct}%</span>`);
@@ -41,6 +45,7 @@ BMYL.RenderScenes = {
             ${chObj.hiddenBoss ? `<button class="jade-btn sm" id="btn-quest-hidden">隐藏源火</button>` : ""}
             ${chObj.endingGate && !needBoss ? `<button class="jade-btn primary sm" id="btn-quest-ending">终局抉择</button>` : ""}
             ${canFinish ? `<button class="jade-btn primary sm" id="btn-quest-next">推进下章</button>` : ""}
+            ${s.pact && s.pact.active && !s.pact.resolved && (s.items[s.pact.targetItem] || 0) >= s.pact.targetQty ? `<button class="jade-btn jade sm" id="btn-quest-pact">立即交丹</button>` : ""}
             <button class="jade-btn sm" id="btn-quest-replay">剧情回放</button>
           </div>
         </div>`;
@@ -70,9 +75,10 @@ BMYL.RenderScenes = {
       { key: "alchemy", label: "丹房炼丹", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "alchemy"), sub: "必出极品", act: () => { app.furnaceTab = "dan"; app.switchScene("furnace"); } },
       { key: "garden",  label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), sub: "回元灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
       { key: "forge",   label: "炉铸炼器", icon: "repair",  unlocked: BMYL.State.isUnlocked(s, "forge"), sub: "源质锻造", act: () => { app.furnaceTab = "forge"; app.switchScene("furnace"); } },
-      { key: "estate",  label: "归庐洞府", icon: "estate",  unlocked: BMYL.State.isUnlocked(s, "estate"), sub: "天衡账本", act: () => app.switchScene("estate") },
+      { key: "estate",  label: "归庐洞府", icon: "estate",  unlocked: BMYL.State.isUnlocked(s, "estate"), sub: "天衡/香火", act: () => app.switchScene("estate") },
+      { key: "auction", label: "坊市拍卖", icon: "wish",    unlocked: true, sub: "捡漏/寄售", act: () => BMYL.RenderModals.openAuction(app) },
       { key: "map",     label: "四界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
-      { key: "party",   label: "众灵因果", icon: "party",   unlocked: true, sub: `同伴${s.companions.length}/4`, act: () => app.switchScene("party") }
+      { key: "party",   label: "众灵道侣", icon: "party",   unlocked: true, sub: `出战${Math.min(5, 1 + s.companions.length)}/5`, act: () => app.switchScene("party") }
     ];
     rawEntries.sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
 
@@ -125,6 +131,7 @@ BMYL.RenderScenes = {
     document.getElementById("btn-quest-hidden")?.addEventListener("click", () => app.startPresetCombat(chObj.hiddenBoss, { isHiddenBoss: true }));
     document.getElementById("btn-quest-ending")?.addEventListener("click", () => BMYL.RenderModals.openEndingChoice(app));
     document.getElementById("btn-quest-replay")?.addEventListener("click", () => BMYL.RenderModals.openReplayMenu(app));
+    document.getElementById("btn-quest-pact")?.addEventListener("click", () => BMYL.RenderModals.openPactChoice(app));
     document.getElementById("btn-quest-next")?.addEventListener("click", () => {
       const res = BMYL.Turn.advanceChapter(s);
       if (res.ok) {
@@ -222,6 +229,26 @@ BMYL.RenderScenes = {
             </div>`;
           }).join("")}
         </div>`;
+    } else if (tab === "recast") {
+      const rc = s.furnace.recast || {};
+      const rcInfo = rc.itemId ? BMYL.Catalog.items[rc.itemId] : null;
+      const elig = Object.entries(s.items).filter(([id, q]) => q > 0 && BMYL.Catalog.items[id] && BMYL.Catalog.items[id].cat !== "ash" && (BMYL.Catalog.items[id].tier || 1) <= 4);
+      bodyHtml = `
+        <div class="cycle-ribbon">炉影重铸（倍化提纯）：耗时间与炉壁耐久将 1 份提纯为 2 份极品！已烙<strong>炉影印</strong>者不可二次套娃。</div>
+        ${rc.itemId ? `
+          <div class="item-card-row" style="border-color:var(--gold-bright);">
+            <div><strong>正在重铸：【${rcInfo ? rcInfo.name : rc.itemId}】 → ×${rc.qtyOut || 2} 极品</strong><small>还需 ${rc.daysLeft} 天（总 ${rc.totalDays} 天）· 期间占炉不可入炉中界</small></div>
+            <span class="tag-pill gold">温养中</span>
+          </div>` : ""}
+        ${elig.map(([id, q]) => {
+          const info = BMYL.Catalog.items[id];
+          const rule = BMYL.Constants.RECAST_RULES[Math.min(4, info.tier || 1)] || BMYL.Constants.RECAST_RULES[1];
+          const marked = s.recastMarks && s.recastMarks[id];
+          return `<div class="item-card-row" style="opacity:${marked ? 0.55 : 1};">
+            <div><strong>${info.name} <span class="tag-pill">${info.tier || 1}阶 · ×${q}</span>${marked ? ` <span class="tag-pill purple">已烙炉影印</span>` : ""}</strong><small>耗 ${rule.days}天 / 炉壁-${rule.wallCost}${rule.soulCost ? ` / 老君魂-${rule.soulCost}` : ""} → ×2极品</small></div>
+            <button class="jade-btn sm primary" data-recast="${id}" ${(marked || !!rc.itemId) ? "disabled" : ""}>${marked ? "已印" : "重铸"}</button>
+          </div>`;
+        }).join("") || `<p style="color:var(--text-dim);">暂无可重铸物品。</p>`}`;
     } else if (tab === "salvage") {
       const list = Object.entries(s.items).filter(([, q]) => q > 0).map(([id, q]) => ({ info: BMYL.Catalog.items[id], q })).filter(x => x.info && x.info.cat !== "ash");
       bodyHtml = list.length ? list.map(({ info, q }) => `
@@ -244,17 +271,21 @@ BMYL.RenderScenes = {
     host.innerHTML = `
       <div class="furnace-layout">
         <div class="furnace-chamber">
-          <div style="font-family:var(--font-title);font-size:17px;color:var(--gold-bright);letter-spacing:2px;">百炼炉 · ${fTier.name}</div>
+          <div style="font-family:var(--font-title);font-size:17px;color:var(--gold-bright);letter-spacing:2px;">太清八卦炉 · ${fTier.name}</div>
           <div class="seal-ring-wrap">${sealNodes}<div class="furnace-center-svg">${BMYL.Icons.furnace(152, true)}</div></div>
           <div class="furnace-meters">
             <div class="meter-card"><small>炉壁耐久</small><strong>${s.furnace.wall}/${fTier.maxWall}</strong></div>
-            <div class="meter-card"><small>丹品上限</small><strong>${fTier.maxPillTier}转</strong></div>
-            <div class="meter-card"><small>回元灰</small><strong>${s.items["HUI-01"] || 0}</strong></div>
+            <div class="meter-card"><small>老君魂力</small><strong>${s.laojun && s.laojun.awake ? (s.laojun.sleeping ? "沉睡" : `${s.laojun.soul}/100`) : "封印中"}</strong></div>
+            <div class="meter-card"><small>太清炉灰</small><strong>${s.items["HUI-01"] || 0}</strong></div>
           </div>
+          <button class="jade-btn sm ${s.furnace.insideWorld ? "jade" : ""}" id="btn-toggle-inside" style="margin-top:6px;">
+            ${s.furnace.insideWorld ? "走出炉中界（当前避祸中）" : "遁入炉中界避祸（财露-8/10天）"}
+          </button>
         </div>
         <div class="furnace-panel">
           <div class="panel-tabs">
             <button class="panel-tab ${tab === "dan" ? "active" : ""}" data-ftab="dan">炼丹</button>
+            <button class="panel-tab ${tab === "recast" ? "active" : ""}" data-ftab="recast">重铸</button>
             <button class="panel-tab ${tab === "garden" ? "active" : ""}" data-ftab="garden">药圃</button>
             <button class="panel-tab ${tab === "forge" ? "active" : ""}" data-ftab="forge">炉铸</button>
             <button class="panel-tab ${tab === "salvage" ? "active" : ""}" data-ftab="salvage">炉解</button>
@@ -293,6 +324,14 @@ BMYL.RenderScenes = {
       const res = BMYL.Turn.forgeItem(s, b.dataset.forge);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
     }));
+    host.querySelectorAll("[data-recast]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.startRecast(s, b.dataset.recast);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    }));
+    document.getElementById("btn-toggle-inside")?.addEventListener("click", () => {
+      const res = BMYL.Turn.toggleInsideWorld(s);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    });
     host.querySelectorAll("[data-salvage]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.salvageItem(s, b.dataset.salvage);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
@@ -315,8 +354,12 @@ BMYL.RenderScenes = {
           <div class="th-metric ${s.estate.turbidity >= 15 ? "warn" : ""}"><small>浊气与蚀</small><strong>${s.estate.turbidity}/20</strong></div>
           <div class="th-metric"><small>灵田田力</small><strong>${s.estate.fieldFert}/3</strong></div>
           <div class="th-metric"><small>炉壁耐久</small><strong>${s.furnace.wall}/${s.furnace.wallMax}</strong></div>
-          <div class="th-metric"><small>宗门阶位</small><strong>${sectInfo.name}</strong></div>
+          <div class="th-metric"><small>宗门/香火</small><strong>${sectInfo.name} · ${BMYL.Math.getIncenseMul(s)}×</strong></div>
         </div>
+        ${s.sect.unlocked ? `<div class="item-card-row" style="margin-bottom:8px;">
+          <div><strong>护山祭灵 ${s.sect.spiritLv || 1} 阶 · 香火愿力 ${s.sect.incense || 0}</strong><small>耗太清炉灰×2 + 灵石×${15 * (s.sect.spiritLv || 1)} 供奉祭灵，全面加速主角修炼！</small></div>
+          <button class="jade-btn sm primary" id="btn-nurture-spirit">供奉祭灵</button>
+        </div>` : ""}
         <div class="facility-grid">
           ${BMYL.Constants.FACILITIES.map(f => {
             const lv = s.estate.facilities[f.key] || 0;
@@ -333,6 +376,10 @@ BMYL.RenderScenes = {
           }).join("")}
         </div>
       </div>`;
+    document.getElementById("btn-nurture-spirit")?.addEventListener("click", () => {
+      const res = BMYL.Turn.nurtureSectSpirit(s);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    });
     host.querySelectorAll("[data-upfac]").forEach(b => b.addEventListener("click", () => {
       const cost = +b.dataset.cost; if (s.stones < cost) return;
       s.stones -= cost; s.estate.facilities[b.dataset.upfac] = (s.estate.facilities[b.dataset.upfac] || 0) + 1;

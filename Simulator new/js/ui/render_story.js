@@ -49,7 +49,7 @@ BMYL.RenderStory = (function () {
         ${!isNar ? `
         <div class="story-box">
           <div class="story-inline-portrait" style="border-color:${line.color || "#e6b355"};box-shadow:0 0 26px ${line.color || "#e6b355"}66;">
-            ${BMYL.Icons.avatar(line.sp === "player" ? "player" : line.sp, line.color || "#e6b355")}
+            ${BMYL.Icons.avatar(line.sp === "player" ? "player" : line.sp, line.color || "#e6b355", line.sp === "player" ? app.state.name : "")}
           </div>
           <div class="story-box-main">
             <div class="story-speaker-tag">${spName}</div>

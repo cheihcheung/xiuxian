@@ -62,9 +62,7 @@ BMYL.App = {
   bindEvents() {
     document.getElementById("btn-start-canon").addEventListener("click", () => {
       BMYL.Audio.click();
-      this.state = BMYL.State.createCanonState();
-      BMYL.State.save(this.state, true);
-      this.enterGame();
+      BMYL.RenderModals.openCanonCreator(this);
     });
     document.getElementById("btn-start-sandbox").addEventListener("click", () => {
       BMYL.Audio.click();
@@ -85,7 +83,7 @@ BMYL.App = {
     // 创角
     document.getElementById("btn-creator-back").addEventListener("click", () => this.showScreen("title"));
     document.getElementById("btn-creator-canon-jump").addEventListener("click", () => {
-      this.state = BMYL.State.createCanonState(); this.enterGame();
+      BMYL.RenderModals.openCanonCreator(this);
     });
     document.getElementById("btn-creator-reroll").addEventListener("click", () => {
       if (this.rerollsLeft <= 0) return;
@@ -113,7 +111,9 @@ BMYL.App = {
       if (!this.state) return;
       const res = BMYL.Turn.advanceDays(this.state, 10, true);
       this.renderAll();
-      if (res.followup && res.followup.kind === "event") BMYL.RenderModals.openEvent(this, res.followup.data);
+      if (res.followup && res.followup.kind === "pact") BMYL.RenderModals.openPactChoice(this);
+      else if (res.followup && res.followup.kind === "combat") this.startCombat(res.followup.mobs, res.followup.meta || {});
+      else if (res.followup && res.followup.kind === "event") BMYL.RenderModals.openEvent(this, res.followup.data);
       else if (res.followup && res.followup.kind === "death") BMYL.RenderModals.openDeath(this);
       else this.toast(`已过 10 天（入道 ${BMYL.Constants.fmtTime(this.state.time.totalDays)}）`, "good");
     });
@@ -152,9 +152,10 @@ BMYL.App = {
     this.renderAll();
     if (res.followup) {
       if (res.followup.kind === "scene") BMYL.RenderStory.play(this, res.followup.sceneKey);
+      else if (res.followup.kind === "pact") BMYL.RenderModals.openPactChoice(this);
       else if (res.followup.kind === "event") BMYL.RenderModals.openEvent(this, res.followup.data);
       else if (res.followup.kind === "encounter") BMYL.RenderModals.openEncounter(this, res.followup.data);
-      else if (res.followup.kind === "combat") this.startCombat(res.followup.mobs, {});
+      else if (res.followup.kind === "combat") this.startCombat(res.followup.mobs, res.followup.meta || {});
       else if (res.followup.kind === "death") BMYL.RenderModals.openDeath(this);
     }
   },
@@ -232,10 +233,10 @@ BMYL.App = {
     const expNext = BMYL.Math.getExpNext(s.level);
     const expPct = expNext > 0 ? Math.min(100, Math.round(s.exp / expNext * 100)) : 100;
 
-    document.getElementById("hud-player-avatar").innerHTML = BMYL.Icons.avatar("player", "#e6b355");
+    document.getElementById("hud-player-avatar").innerHTML = BMYL.Icons.avatar("player", "#e6b355", s.name);
     document.getElementById("hud-name").textContent = s.name;
     document.getElementById("hud-realm").textContent = BMYL.Math.getRealmLabel(s.level);
-    document.getElementById("hud-lv").textContent = `Lv${s.level}/90`;
+    document.getElementById("hud-lv").textContent = `Lv${s.level}/${BMYL.Constants.MAX_LEVEL}`;
 
     // 桌面 3×2 属性进度条（血/灵/修/体/神/毅）
     const bodyCap = Math.max(25, Math.round(BMYL.Math.getStdBody(s.level) * 1.25));
@@ -274,11 +275,12 @@ BMYL.App = {
     document.getElementById("mob-will-val").textContent = `${willVal}%`;
 
     // 手机第 3 行 3 列属性格（绝不遮挡！）
+    const ljLabel = s.laojun && s.laojun.awake ? (s.laojun.sleeping ? "眠" : `${s.laojun.soul}`) : "封";
     document.getElementById("mob-stat-grid").innerHTML = `
       <div class="mob-stat-cell"><span>灵石</span><strong>${s.stones}</strong></div>
       <div class="mob-stat-cell"><span>源质</span><strong>${s.ess}</strong></div>
-      <div class="mob-stat-cell"><span>回元灰</span><strong>${s.items["HUI-01"] || 0}</strong></div>
-      <div class="mob-stat-cell"><span>${season.name}</span><strong>${s.world.tide}</strong></div>
+      <div class="mob-stat-cell"><span>财露</span><strong>${s.exposure || 0}</strong></div>
+      <div class="mob-stat-cell"><span>老君魂</span><strong>${ljLabel}</strong></div>
       <div class="mob-stat-cell"><span>入道</span><strong>${BMYL.Constants.fmtTime(s.time.totalDays)}</strong></div>
       <div class="mob-stat-cell"><span>寿元</span><strong>${s.age}/${s.lifespan.max}</strong></div>`;
 
@@ -293,7 +295,8 @@ BMYL.App = {
     document.getElementById("hud-resources").innerHTML = `
       <span class="res-chip" title="灵石">${BMYL.Icons.small("stone")}<span class="rv">${s.stones}</span></span>
       <span class="res-chip" title="源质">${BMYL.Icons.small("ess")}<span class="rv">${s.ess}</span></span>
-      <span class="res-chip" title="回元灰">${BMYL.Icons.small("ash")}<span class="rv">${s.items["HUI-01"] || 0}</span></span>`;
+      <span class="res-chip" title="财露值/盯梢度（高了招截杀）">${BMYL.Icons.small("wish")}<span class="rv" style="color:${(s.exposure || 0) >= 60 ? "var(--cinnabar-bright)" : "inherit"};">${s.exposure || 0}</span></span>
+      <span class="res-chip" title="太清炉灰">${BMYL.Icons.small("ash")}<span class="rv">${s.items["HUI-01"] || 0}</span></span>`;
   },
 
   renderBottomDock() {

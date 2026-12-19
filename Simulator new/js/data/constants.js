@@ -1,28 +1,74 @@
-﻿/* 《炉天问道》v2.0 常数表：标准九境×10级=90级 · 按天/年历法 · 精力制 · 逐步解锁 */
+﻿/* 《炉天问道》v3.0 常数表：四界24境×10层=240级 · 天道主宰 · 品级×品阶 · 老君魂力 · 香火 */
 window.BMYL = window.BMYL || {};
 
 BMYL.Constants = {
-  MAX_LEVEL: 90,
+  MAX_LEVEL: 240,
   DAYS_PER_STEP: 10,   // 每次周期结算 10 天
   DAYS_PER_SEASON: 30, // 每季 30 天
   DAYS_PER_YEAR: 120,  // 1 年 = 120 天
   AP_PER_STEP: 2,      // 每 10 天 2 点精力
 
-  // 突破至下一大境界的门槛等级（停在此处等待道试）
-  TRIAL_GATES: { 10: "zhuji", 20: "jindan", 30: "yuanying", 40: "huashen", 50: "lianxu", 60: "heti", 70: "dacheng", 80: "dujie" },
+  // 突破至下一大境界的门槛等级（每境 10 层）
+  TRIAL_GATES: {
+    10: "zhuji", 20: "jindan", 30: "yuanying", 40: "huashen",
+    50: "lianxu", 60: "heti", 70: "dacheng", 80: "dujie",
+    90: "renxian", 100: "zhenxian", 110: "xuanxian", 120: "jinxian",
+    130: "taiyi", 140: "daluo", 150: "xianwang", 160: "xianzun", 170: "xiandi",
+    180: "shenren", 190: "tianshen", 200: "shenwang", 210: "shenhuang",
+    220: "shenzun", 230: "shendi"
+  },
 
-  // 标准九境 × 每境 10 级 = 90 级（需求 08：炼气→渡劫，弃用“引灵”）
+  // 正统四界 24 境 × 每境 10 层 = 240 级（+ 至高天道主宰位格）
   REALMS: [
-    { key: "mortal",   name: "凡人", minLv: 0,  maxLv: 0,  lifespan: 70,    energy: "凡俗气血", color: "#c2b699" },
-    { key: "lianqi",   name: "炼气", minLv: 1,  maxLv: 10, lifespan: 110,   energy: "气态灵气", color: "#7be3be" },
-    { key: "zhuji",    name: "筑基", minLv: 11, maxLv: 20, lifespan: 200,   energy: "液态真元", color: "#54aee0" },
-    { key: "jindan",   name: "金丹", minLv: 21, maxLv: 30, lifespan: 420,   energy: "固态金丹", color: "#e6b355" },
-    { key: "yuanying", name: "元婴", minLv: 31, maxLv: 40, lifespan: 900,   energy: "元婴神魂", color: "#ffd982" },
-    { key: "huashen",  name: "化神", minLv: 41, maxLv: 50, lifespan: 1800,  energy: "元神领域", color: "#f08d4d" },
-    { key: "lianxu",   name: "炼虚", minLv: 51, maxLv: 60, lifespan: 3500,  energy: "法则初凝", color: "#c484ff" },
-    { key: "heti",     name: "合体", minLv: 61, maxLv: 70, lifespan: 6000,  energy: "天人同调", color: "#ff7e70" },
-    { key: "dacheng",  name: "大乘", minLv: 71, maxLv: 80, lifespan: 12000, energy: "此界巅峰", color: "#ffe7a3" },
-    { key: "dujie",    name: "渡劫", minLv: 81, maxLv: 90, lifespan: 18000, energy: "引劫仙元", color: "#fff5d6" }
+    { key: "mortal",   world: "人界", name: "凡人",     minLv: 0,   maxLv: 0,   lifespan: 70,     energy: "凡俗气血", color: "#c2b699" },
+    { key: "lianqi",   world: "人界", name: "炼气",     minLv: 1,   maxLv: 10,  lifespan: 110,    energy: "气态灵气", color: "#7be3be" },
+    { key: "zhuji",    world: "人界", name: "筑基",     minLv: 11,  maxLv: 20,  lifespan: 200,    energy: "液态真元", color: "#54aee0" },
+    { key: "jindan",   world: "人界", name: "金丹",     minLv: 21,  maxLv: 30,  lifespan: 420,    energy: "固态金丹", color: "#e6b355" },
+    { key: "yuanying", world: "人界", name: "元婴",     minLv: 31,  maxLv: 40,  lifespan: 900,    energy: "元婴神魂", color: "#ffd982" },
+    { key: "huashen",  world: "人界", name: "化神",     minLv: 41,  maxLv: 50,  lifespan: 1800,   energy: "化凡意境", color: "#f08d4d" },
+    { key: "lianxu",   world: "灵界", name: "炼虚",     minLv: 51,  maxLv: 60,  lifespan: 3500,   energy: "法则初凝", color: "#c484ff" },
+    { key: "heti",     world: "灵界", name: "合体",     minLv: 61,  maxLv: 70,  lifespan: 6000,   energy: "天人同调", color: "#ff7e70" },
+    { key: "dacheng",  world: "灵界", name: "大乘",     minLv: 71,  maxLv: 80,  lifespan: 12000,  energy: "灵界巅峰", color: "#ffe7a3" },
+    { key: "dujie",    world: "灵界", name: "渡劫",     minLv: 81,  maxLv: 90,  lifespan: 18000,  energy: "九九劫元", color: "#fff5d6" },
+    { key: "renxian",  world: "仙界", name: "人仙",     minLv: 91,  maxLv: 100, lifespan: 30000,  energy: "初阶仙元", color: "#9ee6d4" },
+    { key: "zhenxian", world: "仙界", name: "真仙",     minLv: 101, maxLv: 110, lifespan: 50000,  energy: "凝实仙元", color: "#78d5f5" },
+    { key: "xuanxian", world: "仙界", name: "玄仙",     minLv: 111, maxLv: 120, lifespan: 80000,  energy: "玄妙仙律", color: "#68b5ff" },
+    { key: "jinxian",  world: "仙界", name: "金仙",     minLv: 121, maxLv: 130, lifespan: 150000, energy: "不朽金性", color: "#f5c76b" },
+    { key: "taiyi",    world: "仙界", name: "太乙金仙", minLv: 131, maxLv: 140, lifespan: 300000, energy: "三花聚顶", color: "#ffd884" },
+    { key: "daluo",    world: "仙界", name: "大罗金仙", minLv: 141, maxLv: 150, lifespan: 600000, energy: "跳出三界", color: "#ffb25c" },
+    { key: "xianwang", world: "仙界", name: "仙王",     minLv: 151, maxLv: 160, lifespan: 1000000, energy: "一方仙域", color: "#ff9a52" },
+    { key: "xianzun",  world: "仙界", name: "仙尊",     minLv: 161, maxLv: 170, lifespan: 2000000, energy: "兜率尊位", color: "#ff8668" },
+    { key: "xiandi",   world: "仙界", name: "仙帝",     minLv: 171, maxLv: 180, lifespan: 5000000, energy: "凌霄帝权", color: "#ff6f80" },
+    { key: "shenren",  world: "神界", name: "神人",     minLv: 181, maxLv: 190, lifespan: 8000000, energy: "初凝神力", color: "#d9b0ff" },
+    { key: "tianshen", world: "神界", name: "天神",     minLv: 191, maxLv: 200, lifespan: 15000000, energy: "神将威权", color: "#c293ff" },
+    { key: "shenwang", world: "神界", name: "神王",     minLv: 201, maxLv: 210, lifespan: 30000000, energy: "香火神国", color: "#ae7eff" },
+    { key: "shenhuang",world: "神界", name: "神皇",     minLv: 211, maxLv: 220, lifespan: 60000000, energy: "诸神共尊", color: "#ffa3da" },
+    { key: "shenzun",  world: "神界", name: "神尊",     minLv: 221, maxLv: 230, lifespan: 120000000, energy: "混沌本源", color: "#ffd278" },
+    { key: "shendi",   world: "神界", name: "神帝",     minLv: 231, maxLv: 240, lifespan: 999999999, energy: "天道主宰", color: "#fff8db" }
+  ],
+
+  // 品级 × 品阶双轴（03 号圣经：品阶越高，效果越强、副作用/丹毒越低！）
+  QUALITY_GRADES: [
+    { key: "chu", name: "初级", effMul: 0.75, toxinMul: 1.2, costMul: 1.3, recoil: "副作用较大", color: "#9da8ab" },
+    { key: "zhong", name: "中级", effMul: 0.90, toxinMul: 0.8, costMul: 1.1, recoil: "轻微反噬", color: "#68c78a" },
+    { key: "gao", name: "高级", effMul: 1.10, toxinMul: 0.5, costMul: 1.0, recoil: "稳定可靠", color: "#5db5e6" },
+    { key: "ji",  name: "极品", effMul: 1.40, toxinMul: 0.2, costMul: 0.8, recoil: "几乎无副作用", color: "#ffd578" }
+  ],
+
+  // 炉影重铸（倍化提纯）时间与代价规则（04 号圣经：防崩数值、禁二次套娃）
+  RECAST_RULES: {
+    1: { days: 10, wallCost: 2, soulCost: 0, label: "凡品提纯（1→2极品）" },
+    2: { days: 10, wallCost: 3, soulCost: 4, label: "灵品二阶（1→2极品）" },
+    3: { days: 20, wallCost: 4, soulCost: 8, label: "灵品三阶（1→2极品）" },
+    4: { days: 30, wallCost: 6, soulCost: 12, label: "玄品重铸（提纯+1）" }
+  },
+
+  // 拍卖会拍品池（03 号圣经：寄售高价/老君暗指捡漏/黑吃黑伏笔）
+  AUCTION_LOTS: [
+    { id: "lot_iron_box", name: "锈蚀青铜残片", price: 18, exposure: 12, hint: "【老君低语】别嫌丑！这是兜率宫炉纹边角，拍下源质大赚！", reward: { ess: 26, wallAdd: 12, items: { "CAO-017": 1 } }, isTrap: false },
+    { id: "lot_jade_pill", name: "极品·青芜回春丹（拍）", price: 16, exposure: 10, hint: "药铺罕见无瑕丹纹，丹毒极低，适合备战交丹或自保。", reward: { items: { "DAN-001": 2 } }, isTrap: false },
+    { id: "lot_old_manual", name: "残缺《控火札记》", price: 24, exposure: 15, hint: "【老君暗喜】虽残缺，但精神力控火之法颇有门道！", reward: { body: { 神魂: 6 }, insight: 2 }, isTrap: false },
+    { id: "lot_stealth_fu", name: "隐息遁影符×2", price: 12, exposure: -15, hint: "散场防黑吃黑必备，可压低财露盯梢。", reward: { items: { "FU-023": 2 }, exposureAdd: -18 }, isTrap: false }
   ],
 
   // 历法格式化（需求 13：绝不用“旬”，统一按天/年显示）
@@ -33,26 +79,36 @@ BMYL.Constants = {
     return y > 0 ? `${y} 年 ${rem} 天` : `${rem} 天`;
   },
 
-  // 按 Lv1–90 计算同级基准值 A(L)
+  // 按 Lv1–240 计算同级基准值 A(L)（保持 Lv1–90 曲线平滑兼容）
   getA(lv) {
     if (lv <= 0) return 6;
-    const bases = [10, 28, 56, 98, 156, 236, 338, 468, 628];
-    const steps = [1.8, 2.8, 4.2, 5.8, 8.0, 10.2, 13.0, 16.0, 20.0];
-    const r = Math.min(8, Math.floor((lv - 1) / 10));
-    const sub = (lv - 1) % 10;
-    return Math.round(bases[r] + sub * steps[r]);
+    if (lv <= 90) {
+      const bases = [10, 28, 56, 98, 156, 236, 338, 468, 628];
+      const steps = [1.8, 2.8, 4.2, 5.8, 8.0, 10.2, 13.0, 16.0, 20.0];
+      const r = Math.min(8, Math.floor((lv - 1) / 10));
+      const sub = (lv - 1) % 10;
+      return Math.round(bases[r] + sub * steps[r]);
+    }
+    // 仙界/神界 Lv91–240 稳健递增不爆炸
+    const extraR = Math.floor((lv - 91) / 10);
+    const sub = (lv - 91) % 10;
+    return Math.round(840 * Math.pow(1.38, extraR) * (1 + sub * 0.032));
   },
 
-  // E(L): 从 Lv 升至 Lv+1 所需修为（90 级总计约 391 万，前期放慢防止点两下就升级）
+  // E(L): 从 Lv 升至 Lv+1 所需修为（覆盖 Lv0–240）
   getExpNext(lv) {
     if (lv <= 0) return 80;
-    if (lv >= 90) return 0;
-    // 炼气 1–10 前期稳步
+    if (lv >= 240) return 0;
     if (lv <= 10) return [0, 100, 145, 195, 255, 325, 410, 510, 625, 760, 920][lv];
-    const r = Math.min(8, Math.floor((lv - 1) / 10));
-    const sub = (lv - 1) % 10;
-    const realmBase = [100, 1150, 2900, 6800, 15200, 31000, 58000, 98000, 148000];
-    return Math.round(realmBase[r] * Math.pow(1.13, sub));
+    if (lv <= 90) {
+      const r = Math.min(8, Math.floor((lv - 1) / 10));
+      const sub = (lv - 1) % 10;
+      const realmBase = [100, 1150, 2900, 6800, 15200, 31000, 58000, 98000, 148000];
+      return Math.round(realmBase[r] * Math.pow(1.13, sub));
+    }
+    const extraR = Math.floor((lv - 91) / 10);
+    const sub = (lv - 91) % 10;
+    return Math.round(480000 * Math.pow(1.42, extraR) * Math.pow(1.09, sub));
   },
 
   SEASONS: [

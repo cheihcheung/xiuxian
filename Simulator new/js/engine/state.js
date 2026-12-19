@@ -2,9 +2,9 @@
 window.BMYL = window.BMYL || {};
 
 BMYL.State = (function () {
-  const SAVE_KEY = "BMYL_NEW_SAVE_V2";
-  const LEGACY_KEY = "BMYL_NEW_LEGACY_V2";
-  const SETTINGS_KEY = "BMYL_NEW_SETTINGS_V2";
+  const SAVE_KEY = "BMYL_NEW_SAVE_V3";
+  const LEGACY_KEY = "BMYL_NEW_LEGACY_V3";
+  const SETTINGS_KEY = "BMYL_NEW_SETTINGS_V3";
 
   function weightedPick(list) {
     const total = list.reduce((a, b) => a + (b.weight || 1), 0);
@@ -41,11 +41,12 @@ BMYL.State = (function () {
     try { localStorage.setItem(LEGACY_KEY, JSON.stringify(pack)); } catch {}
   }
 
-  function createCanonState() {
+  function createCanonState(customName = "沈渡") {
+    const playerName = (String(customName || "").trim() || "沈渡").slice(0, 8);
     const s = {
-      version: "2.0",
+      version: "3.0",
       mode: "canon",
-      name: "沈渡",
+      name: playerName,
       title: "青芜宗 108 号杂役 · 守炉匠之后",
       age: 18,
       lifespan: { base: 110, bonus: 0, max: 110, lifePillUses: 0 },
@@ -120,6 +121,22 @@ BMYL.State = (function () {
       seenScenes: [],
       pendingScene: "prologue", // 开局先演《验脉之辱》
 
+      // 财露值 / 盯梢值（0-100，高了招劫修截杀与黑吃黑）
+      exposure: 0,
+      reputation: 0,
+
+      // 太上老君残魂（魂力条，0则沉睡；卷六重塑仙尊躯体）
+      laojun: { awake: false, soul: 0, soulMax: 100, sleeping: false, bodyParts: { root: false, bone: false, pill: false } },
+
+      // 卷一核心：30天交丹之约（实时倒计时 + 双抉择）
+      pact: { active: false, name: "三十日交丹之约", daysLeft: 30, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null },
+
+      // 极境神识 & 精神力意境
+      spiritAttack: { extremeUnlocked: false, domain: null, extremeWarnCount: 0 },
+
+      // 炉影重铸防套娃标记（itemId -> true）
+      recastMarks: {},
+
       furnace: {
         tierKey: "fan",
         seals: [],
@@ -127,6 +144,8 @@ BMYL.State = (function () {
         wall: 100,
         wallMax: 100,
         temp: 30,
+        insideWorld: false,
+        recast: { itemId: null, daysLeft: 0, totalDays: 0, qtyOut: 0 },
         pages: [],
         recordedSkills: []
       },
@@ -152,7 +171,7 @@ BMYL.State = (function () {
         facilities: { array: 1, farm: 1, alchemy: 1, forge: 0, talisman: 0, body: 0, pet: 0, kitchen: 1, ledger: 1 }
       },
 
-      sect: { unlocked: false, tierKey: "hut", members: 6, wallDur: 200 },
+      sect: { unlocked: false, tierKey: "hut", members: 6, wallDur: 200, incense: 0, spiritLv: 1, role: "杂役" },
       logs: [],
       chronicle: []
     };
@@ -177,7 +196,7 @@ BMYL.State = (function () {
   }
 
   function createSandboxState(draft) {
-    const s = createCanonState();
+    const s = createCanonState(draft.name);
     s.mode = "sandbox";
     s.name = (draft.name || "无名散修").trim().slice(0, 8);
     s.title = `${draft.origin.name} · 凡人入道`;
@@ -260,17 +279,33 @@ BMYL.State = (function () {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); return true; } catch { return false; }
   }
 
+  function migrate(s) {
+    if (!s) return null;
+    if (typeof s.exposure !== "number") s.exposure = 0;
+    if (typeof s.reputation !== "number") s.reputation = 0;
+    if (!s.laojun) s.laojun = { awake: s.chapter >= 2, soul: s.chapter >= 2 ? 80 : 0, soulMax: 100, sleeping: false, bodyParts: { root: false, bone: false, pill: false } };
+    if (!s.pact) s.pact = { active: false, name: "三十日交丹之约", daysLeft: 30, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null };
+    if (!s.spiritAttack) s.spiritAttack = { extremeUnlocked: false, domain: null, extremeWarnCount: 0 };
+    if (!s.recastMarks) s.recastMarks = {};
+    if (typeof s.furnace.insideWorld !== "boolean") s.furnace.insideWorld = false;
+    if (!s.furnace.recast) s.furnace.recast = { itemId: null, daysLeft: 0, totalDays: 0, qtyOut: 0 };
+    if (typeof s.sect.incense !== "number") s.sect.incense = 0;
+    if (typeof s.sect.spiritLv !== "number") s.sect.spiritLv = 1;
+    if (!s.sect.role) s.sect.role = "杂役";
+    return s;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      return raw ? migrate(JSON.parse(raw)) : null;
     } catch { return null; }
   }
 
   function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
 
   return {
-    createCanonState, rollSandboxDraft, createSandboxState,
+    createCanonState, rollSandboxDraft, createSandboxState, migrate,
     isUnlocked, unlock, addLog, recordChronicle,
     save, load, hasSave, getLegacy, saveLegacy, getSettings, saveSettings
   };

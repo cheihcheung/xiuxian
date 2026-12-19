@@ -21,7 +21,7 @@ BMYL.RenderCombat = function (app) {
     const compDef = BMYL.Story.COMPANIONS.find(x => x.id === a.id);
     return `
       <div class="unit-card ${isAct ? "active-actor" : ""} ${a.dead ? "dead" : ""} ${a.shield > 0 ? "shielded" : ""}">
-        <div class="unit-portrait">${BMYL.Icons.avatar(a.id, compDef ? compDef.color : "#e6b355")}</div>
+        <div class="unit-portrait">${BMYL.Icons.avatar(a.id, compDef ? compDef.color : "#e6b355", a.isPlayer ? app.state.name : "")}</div>
         <div class="unit-info">
           <div class="unit-name-row">
             <strong>${a.name}</strong>
@@ -83,6 +83,9 @@ BMYL.RenderCombat = function (app) {
         </button>
         <button class="skill-btn furnace" data-cact="furnace_shield" ${c.shieldUsesLeft <= 0 ? "disabled" : ""}>
           <strong>护印·炉天罩</strong><small>全队护盾 · 载+20</small>
+        </button>
+        <button class="skill-btn coop" data-cact="extreme_spirit" ${(!app.state.spiritAttack || !app.state.spiritAttack.extremeUnlocked || c.extremeUsed) ? "disabled" : ""} style="border-color:rgba(196,132,255,0.65);">
+          <strong>极境神识</strong><small>${app.state.level >= 41 ? "后期道域易反噬" : "无视护甲·保命1次"}</small>
         </button>
         <button class="skill-btn coop" data-cact="coop" ${c.heartSync < 100 ? "disabled" : ""}>
           <strong>合契 · 炉火丹心</strong><small>同心100全屏爆发</small>

@@ -9,8 +9,10 @@ BMYL.Story = {
       desc: "荒骨原好胜少女，携吞金貂阿团与百机匣。以契试结契或归灵，终成归灵猎手。", personalEndCh: 18, personalTag: "烛夜定契" },
     { id: "sang", name: "桑禾",   title: "末代守灵人 · 赤檀枝", role: "灵田 / 四灵治疗", elem: "木", joinCh: 2, color: "#52c484", bondScene: "bond_sang",
       desc: "青芜宗小守灵人，认死理却极温柔。掌控回元灰灵田与四灵唤灵技。", personalEndCh: 23, personalTag: "四灵共生" },
-    { id: "xie",  name: "谢观澜", title: "天工阁弃徒 · 照胆",   role: "器阵阁 / 观照温炉", elem: "雷", joinCh: 9, color: "#7cc8f7", bondScene: "bond_xie",
-      desc: "蒙眼游方器修，第一个认出“八封非八卦”。观微→洞真→照虚→无垢，主修界钉。", personalEndCh: 19, personalTag: "守界无垢" }
+    { id: "xie",    name: "谢观澜", title: "天工阁弃徒 · 照胆",   role: "器阵阁 / 观照温炉", elem: "雷", joinCh: 9,  color: "#7cc8f7", bondScene: "bond_xie",
+      desc: "蒙眼游方器修，识破古炉八道卦纹。观微→洞真→照虚→无垢，主修界钉与挚友羁绊。", personalEndCh: 19, personalTag: "守界无垢" },
+    { id: "yunshu", name: "云舒",   title: "前兜率丹侍 · 太阴琴剑", role: "音律 / 冰月精神攻", elem: "冰", joinCh: 21, color: "#c9b6ff", bondScene: "bond_yunshu",
+      desc: "曾于人界留残缺琴音伏笔，清尘巷重逢。以冰月仙元护持神魂与抗心魔，可结为道侣。", personalEndCh: 23, personalTag: "太阴清辉" }
   ],
 
   SEAL_PAGES: [
@@ -26,9 +28,9 @@ BMYL.Story = {
 
   // 25 章主线（90 级制；Ch1 只 Lv1→2，必须完成行动才能解锁下一幕）
   CHAPTERS: [
-    { ch: 1, vol: "卷一·青芜炉火", title: "丹炉殿的破炉", lvRange: [1, 2], loc: "qingwu", minActions: 4, scene: "ch1_furnace",
-      summary: "被天序院判为五行驳脉废籍、惨遭退婚逐出后，雨夜倒在青芜宗门前得柳阿婆收留。先采药休整攒够精力，触发周衍踢炉、人炉合一！",
-      boss: null, unlockText: "人炉合一｜百炼炉台｜炉解/药圃｜历练",
+    { ch: 1, vol: "卷一·破炉微末", title: "踢炉认主 · 残魂苏醒", lvRange: [1, 2], loc: "qingwu", minActions: 4, scene: "ch1_furnace",
+      summary: "杂灵根无纯脉监控，藏丹装穷熬过欺压。踢炉滴血认主唤醒太上老君残魂与灰团，周衍立下【三十日交丹之约】！",
+      boss: null, unlockText: "太清八卦炉｜老君残魂｜炉影重铸｜30天交丹之约",
       rewards: { exp: 110, stones: 8, ess: 8, items: { "CAO-001": 4, "CAO-002": 3, "CAO-075": 4, "CAI-001": 4, "HUI-01": 2 }, seal: "jie", extraSeals: ["dan", "tian"], unlocks: ["cultivate", "furnace", "explore"] } },
     { ch: 2, vol: "卷一·青芜炉火", title: "打脸 · 丹纹极品", lvRange: [2, 4], loc: "qingwu", minActions: 3, scene: "ch2_slap",
       summary: "周衍携柳如烟上山“对账”，却被你摆出的三枚丹纹极品震得失色！蚀雾随后进村，苏青梧、白阿离、桑禾入队并肩战蚀纹獾王。",

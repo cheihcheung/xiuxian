@@ -25,6 +25,12 @@ BMYL.Turn = (function () {
     if (eff.turbidity) { s.estate.turbidity = Math.max(0, s.estate.turbidity + eff.turbidity); notes.push(`浊气${eff.turbidity > 0 ? "+" : ""}${eff.turbidity}`); }
     if (eff.fieldFert) { s.estate.fieldFert = Math.max(0, Math.min(3, s.estate.fieldFert + eff.fieldFert)); notes.push(`田力+${eff.fieldFert}`); }
     if (eff.wallAdd) { s.furnace.wall = Math.max(0, Math.min(s.furnace.wallMax, s.furnace.wall + eff.wallAdd)); notes.push(`炉壁${eff.wallAdd > 0 ? "+" : ""}${eff.wallAdd}`); }
+    if (eff.exposureAdd) { s.exposure = Math.max(0, Math.min(100, (s.exposure || 0) + eff.exposureAdd)); notes.push(`财露${eff.exposureAdd > 0 ? "+" : ""}${eff.exposureAdd}`); }
+    if (eff.soulAdd && s.laojun) {
+      s.laojun.soul = Math.max(0, Math.min(s.laojun.soulMax, s.laojun.soul + eff.soulAdd));
+      if (s.laojun.soul > 0) s.laojun.sleeping = false;
+      notes.push(`老君魂力${eff.soulAdd > 0 ? "+" : ""}${eff.soulAdd}`);
+    }
     if (eff.body) {
       Object.entries(eff.body).forEach(([k, v]) => { s.body[k] = Math.max(10, s.body[k] + v); notes.push(`${k}+${v}`); });
     }
@@ -86,7 +92,7 @@ BMYL.Turn = (function () {
         BMYL.Math.growBodyOnLevelUp(s, oldLv, s.level);
         const st = BMYL.Math.calcStats(s);
         s.hp = st.hpMax; s.qi = st.qiMax;
-        BMYL.State.addLog(s, `修为圆满，晋升【${BMYL.Math.getRealmLabel(s.level)}】 (Lv${s.level}/90)！`, "epic");
+        BMYL.State.addLog(s, `修为圆满，晋升【${BMYL.Math.getRealmLabel(s.level)}】 (Lv${s.level}/${BMYL.Constants.MAX_LEVEL})！`, "epic");
       } else break;
     }
   }
@@ -214,6 +220,54 @@ BMYL.Turn = (function () {
           plot.daysLeft = Math.max(0, plot.daysLeft - 10);
         }
       });
+
+      // 炉影重铸（倍化提纯）进度推进
+      if (s.furnace.recast && s.furnace.recast.itemId) {
+        s.furnace.recast.daysLeft = Math.max(0, s.furnace.recast.daysLeft - 10);
+        if (s.furnace.recast.daysLeft <= 0) {
+          const rid = s.furnace.recast.itemId;
+          const outQty = s.furnace.recast.qtyOut || 2;
+          const rInfo = BMYL.Catalog.items[rid];
+          s.items[rid] = (s.items[rid] || 0) + outQty;
+          s.recastMarks[rid] = true; // 盖印防二次套娃！
+          s.furnace.recast = { itemId: null, daysLeft: 0, totalDays: 0, qtyOut: 0 };
+          BMYL.State.addLog(s, `炉影重铸完成！得极品【${rInfo ? rInfo.name : rid}】×${outQty}（已烙炉影印，不可二次重铸）`, "epic");
+        }
+      }
+
+      // 随身炉中界避祸降财露，微耗炉壁
+      if (s.furnace.insideWorld) {
+        s.exposure = Math.max(0, (s.exposure || 0) - 8);
+        s.furnace.wall = Math.max(10, s.furnace.wall - 2);
+      } else if ((s.exposure || 0) > 0) {
+        s.exposure = Math.max(0, s.exposure - 2);
+      }
+
+      // 宗门香火愿力积累
+      if (s.sect && s.sect.unlocked) {
+        const gainInc = Math.max(2, Math.round((s.sect.members || 6) * 0.65 * (0.8 + (s.sect.spiritLv || 1) * 0.25)));
+        s.sect.incense = (s.sect.incense || 0) + gainInc;
+      }
+
+      // 卷一核心：30 天交丹之约倒计时（到期立刻打断快进弹出双抉择！）
+      if (s.pact && s.pact.active && !s.pact.resolved) {
+        s.pact.daysLeft = Math.max(0, s.pact.daysLeft - 10);
+        if (s.pact.daysLeft <= 0) {
+          s.ap = s.apMax;
+          BMYL.State.save(s);
+          return { ok: true, followup: { kind: "pact" } };
+        }
+      }
+
+      // 财露过高触发暗巷截杀（不在炉中界时）
+      if (!s.furnace.insideWorld && (s.exposure || 0) >= 60 && Math.random() < 0.30) {
+        const loc = BMYL.Constants.LOCATIONS.find(l => l.id === s.location) || BMYL.Constants.LOCATIONS[0];
+        s.exposure = Math.max(20, s.exposure - 20);
+        s.ap = s.apMax;
+        BMYL.State.addLog(s, "财露招祸！暗夜劫修盯上你了！", "warn");
+        BMYL.State.save(s);
+        return { ok: true, followup: { kind: "combat", mobs: BMYL.Enemies.makeExploreEncounter(loc, Math.max(2, s.level)), meta: { isAmbush: true } } };
+      }
 
       // Buff 倒计时
       if (s.buffs.expBonusDays > 0) {
@@ -355,6 +409,124 @@ BMYL.Turn = (function () {
     return { ok: true, msg: `铸成【${r.name}】！` };
   }
 
+  function startRecast(s, itemId) {
+    if (s.furnace.recast && s.furnace.recast.itemId) return { ok: false, msg: "炉影重铸槽已被占用，请先等待完成！" };
+    if (s.furnace.insideWorld) return { ok: false, msg: "当前处于炉中界避祸，须先出炉方可重铸！" };
+    const info = BMYL.Catalog.items[itemId];
+    if (!info || (s.items[itemId] || 0) < 1) return { ok: false, msg: "库存不足。" };
+    if (s.recastMarks && s.recastMarks[itemId]) return { ok: false, msg: "此物已烙「炉影印」，遵循守恒不可二次套娃重铸！" };
+    const rule = BMYL.Constants.RECAST_RULES[Math.min(4, info.tier || 1)] || BMYL.Constants.RECAST_RULES[1];
+    if (s.furnace.wall <= rule.wallCost + 5) return { ok: false, msg: "炉壁耐久太低，强开重铸恐炸炉！先温炉。" };
+    if (rule.soulCost > 0 && (!s.laojun || s.laojun.sleeping || s.laojun.soul < rule.soulCost)) {
+      return { ok: false, msg: `老君魂力不足（需 ${rule.soulCost}），暂无法重铸此品阶！` };
+    }
+    s.items[itemId] -= 1;
+    s.furnace.wall = Math.max(10, s.furnace.wall - rule.wallCost);
+    if (rule.soulCost > 0) s.laojun.soul = Math.max(0, s.laojun.soul - rule.soulCost);
+    s.furnace.recast = { itemId, daysLeft: rule.days, totalDays: rule.days, qtyOut: 2 };
+    BMYL.Audio.alchemy();
+    const msg = `投入【${info.name}】开启炉影重铸！需 ${rule.days} 天出炉×2极品（炉壁-${rule.wallCost}）。`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function toggleInsideWorld(s) {
+    if (!BMYL.State.isUnlocked(s, "furnace")) return { ok: false, msg: "尚未认主太清八卦炉！" };
+    if (s.furnace.recast && s.furnace.recast.itemId && !s.furnace.insideWorld) {
+      return { ok: false, msg: "炉中正在进行「炉影重铸」，暂无法躲入炉中界！" };
+    }
+    s.furnace.insideWorld = !s.furnace.insideWorld;
+    BMYL.Audio.shield();
+    const msg = s.furnace.insideWorld
+      ? "缩身遁入【炉中界】！隔绝神识搜魂，每10天财露-8、静修+25%（炉壁微耗-2）。"
+      : "走出炉中界，重回现世山川。";
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function resolvePact(s, choice) {
+    if (!s.pact || s.pact.resolved) return { ok: false, msg: "无待结算约定。" };
+    const need = s.pact.targetQty || 10;
+    const have = s.items[s.pact.targetItem] || 0;
+    s.pact.resolved = true;
+    s.pact.active = false;
+    if (choice === "face") {
+      if (have < need) return { ok: false, msg: `回春丹不足 ${need} 枚！` };
+      s.items[s.pact.targetItem] -= need;
+      s.exposure = Math.min(100, (s.exposure || 0) + 35);
+      s.reputation = (s.reputation || 0) + 30;
+      s.daoHeart.问 = +(s.daoHeart.问 + 0.5).toFixed(1);
+      s.stones += 30;
+      s.pact.outcome = "face";
+      BMYL.State.addLog(s, "交丹之约：当众拍出十枚丹纹极品！狠打周衍脸面，声望+30、灵石+30、财露+35！", "epic");
+      BMYL.State.recordChronicle(s, "立威", "三十日之约当众交出丹纹极品回春丹，狠打天序院周衍之脸，名动青芜。");
+      BMYL.State.save(s);
+      return { ok: true, sceneKey: "ch2_slap", msg: "当众打脸成功！财露+35，小心暗巷截杀！" };
+    }
+    if (choice === "hide") {
+      if (have < need) return { ok: false, msg: `回春丹不足 ${need} 枚！` };
+      s.items[s.pact.targetItem] -= need;
+      s.exposure = Math.min(100, (s.exposure || 0) + 6);
+      s.daoHeart.容 = +(s.daoHeart.容 + 0.5).toFixed(1);
+      s.stones += 12;
+      s.pact.outcome = "hide";
+      BMYL.State.addLog(s, "交丹之约：只交上品丹藏拙过关！灵石+12、财露仅+6，稳妥保命。", "good");
+      BMYL.State.recordChronicle(s, "藏拙", "三十日之约低调交丹保全青芜宗，未显锋芒。");
+      BMYL.State.save(s);
+      return { ok: true, msg: "藏拙稳妥过关！财露+6，青芜宗保住了。" };
+    }
+    // 赔灵石过关
+    const pay = Math.min(s.stones, 18);
+    s.stones -= pay;
+    s.pact.outcome = "pay";
+    s.exposure = Math.max(0, (s.exposure || 0) - 5);
+    BMYL.State.addLog(s, `交丹不足，忍痛赔出灵石 ${pay} 勉强保住山门，记下这笔账！`, "warn");
+    BMYL.State.save(s);
+    return { ok: true, msg: `赔灵石 ${pay} 保住山门，卧薪尝胆！` };
+  }
+
+  function buyAuctionLot(s, lotId) {
+    const lot = BMYL.Constants.AUCTION_LOTS.find(x => x.id === lotId);
+    if (!lot) return { ok: false, msg: "无此拍品。" };
+    if (s.stones < lot.price) return { ok: false, msg: `灵石不足（需 ${lot.price}）！` };
+    s.stones -= lot.price;
+    const notes = applyEffect(s, lot.reward);
+    if (lot.exposure > 0) s.exposure = Math.min(100, (s.exposure || 0) + lot.exposure);
+    const msg = `拍得【${lot.name}】！${notes.join("，")}`;
+    BMYL.State.addLog(s, msg, "epic");
+    const ambush = !s.furnace.insideWorld && (s.exposure || 0) >= 55 && Math.random() < 0.45;
+    BMYL.State.save(s);
+    return { ok: true, msg, ambush };
+  }
+
+  function consignPillAuction(s, pillId = "DAN-001") {
+    const info = BMYL.Catalog.items[pillId];
+    if (!info || (s.items[pillId] || 0) < 1) return { ok: false, msg: `需至少 1 枚【${info ? info.name : pillId}】！` };
+    s.items[pillId] -= 1;
+    const gain = Math.max(8, Math.round((info.eq || 6) * 2.6));
+    s.stones += gain;
+    s.exposure = Math.min(100, (s.exposure || 0) + 16);
+    BMYL.State.addLog(s, `拍卖寄售极品【${info.name}】成交！灵石+${gain}，财露+16。`, "epic");
+    const ambush = (s.exposure || 0) >= 60 && Math.random() < 0.42;
+    BMYL.State.save(s);
+    return { ok: true, msg: `寄售成交 +${gain} 灵石！（财露+16）`, ambush };
+  }
+
+  function nurtureSectSpirit(s) {
+    if (!s.sect || !s.sect.unlocked) return { ok: false, msg: "尚未开山立宗！" };
+    const ashNeed = 2, stoneNeed = 15 * (s.sect.spiritLv || 1);
+    if ((s.items["HUI-01"] || 0) < ashNeed || s.stones < stoneNeed) return { ok: false, msg: `需太清炉灰×${ashNeed} + 灵石×${stoneNeed}！` };
+    s.items["HUI-01"] -= ashNeed;
+    s.stones -= stoneNeed;
+    s.sect.spiritLv = Math.min(5, (s.sect.spiritLv || 1) + 1);
+    s.sect.incense = (s.sect.incense || 0) + 80;
+    BMYL.Audio.breakthrough();
+    BMYL.State.save(s);
+    return { ok: true, msg: `护山祭灵升至 ${s.sect.spiritLv} 阶！香火反哺倍率升至 ${BMYL.Math.getIncenseMul(s)}×！` };
+  }
+
   function brewPill(s, pillId) {
     const pill = BMYL.Catalog.items[pillId];
     if (!pill || pill.cat !== "pill" || !pill.recipe) return { ok: false, msg: "无此丹方。" };
@@ -365,14 +537,17 @@ BMYL.Turn = (function () {
     }
     for (const [matId, qty] of Object.entries(pill.recipe)) s.items[matId] -= qty;
     const hasDan = s.furnace.seals.includes("dan");
-    const qtyOut = hasDan ? 2 : 1;
+    // 精神力决定极品率与防炸炉！
+    const spiritLvBonus = (s.body.神魂 || 20) >= pill.tier * 12 ? 1 : 0;
+    const qtyOut = hasDan ? (2 + (spiritLvBonus && Math.random() < 0.25 ? 1 : 0)) : 1;
     s.items[pillId] = (s.items[pillId] || 0) + qtyOut;
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
     s.estate.turbidity = +(s.estate.turbidity + 0.5).toFixed(1);
     s.exp += 18 + pill.tier * 14;
     checkAutoLevelUp(s);
     BMYL.Audio.alchemy();
-    const msg = `丹印成丹！得极品【${pill.name}】×${qtyOut}，丹渣化回元灰+1。`;
+    const gradeLabel = hasDan ? "极品丹纹(低毒)" : "中级常丹";
+    const msg = `丹印成丹！得${gradeLabel}【${pill.name}】×${qtyOut}，丹渣化太清炉灰+1。`;
     BMYL.State.addLog(s, msg, "good");
     return { ok: true, msg };
   }
@@ -408,6 +583,15 @@ BMYL.Turn = (function () {
     if (!info || (s.items[itemId] || 0) <= 0 || !info.effect) return { ok: false, msg: "不可服用。" };
     s.items[itemId] -= 1;
     const eff = Object.assign({}, info.effect);
+    // 炼体防爆体检测（05 号圣经：人身如炉，筋骨不够硬吃高转丹会震伤！）
+    if (info.cat === "pill" && (info.tier || 1) >= 2 && s.body.筋骨 < (info.tier - 1) * 28) {
+      eff.loadPct = (eff.loadPct || 0) + 0.25;
+      BMYL.State.addLog(s, `炼体偏弱强吞${info.tier}转丹！经脉负荷暴涨，速去淬体！`, "warn");
+    }
+    // 极品丹纹丹毒大幅降低（×0.2）
+    if (info.cat === "pill" && s.furnace.seals.includes("dan") && (eff.toxin || 0) > 0) {
+      eff.toxin = +(eff.toxin * 0.25).toFixed(2);
+    }
     if (info.cat === "pill" && s.status.pillToxin >= 3 && (eff.toxin || 0) > 0) {
       if (eff.hpPct) eff.hpPct *= 0.5;
       if (eff.qiPct) eff.qiPct *= 0.5;
@@ -478,6 +662,24 @@ BMYL.Turn = (function () {
       const ft = BMYL.Constants.FURNACE_TIERS.find(t => t.key === r.furnaceTier);
       if (ft) { s.furnace.wallMax = ft.maxWall; s.furnace.wall = ft.maxWall; }
     }
+    if (chObj.ch === 1 && s.laojun) {
+      s.laojun.awake = true;
+      s.laojun.soul = 100;
+      s.laojun.sleeping = false;
+      if (s.pact && !s.pact.resolved) { s.pact.active = true; s.pact.daysLeft = 30; }
+      s.spiritAttack.extremeUnlocked = true;
+      BMYL.State.addLog(s, "太上老君残魂苏醒（魂力 100/100）！周衍立下【三十日交丹之约】！", "epic");
+    }
+    if (chObj.ch === 5 && s.laojun) {
+      s.laojun.soul = 0;
+      s.laojun.sleeping = true;
+      BMYL.State.addLog(s, "老君燃魂撑起八卦护罩挡下闻人镜杀招，虚弱陷入沉睡！", "warn");
+    }
+    if (chObj.ch === 7 && s.laojun) {
+      s.laojun.soul = 85;
+      s.laojun.sleeping = false;
+      BMYL.State.addLog(s, "温魂丹生效，太上老君残魂重醒！", "epic");
+    }
     if (chObj.ch === 6) s.estate.unlocked = true;
     if (r.sectUnlock) {
       s.sect.unlocked = true; s.sect.tierKey = r.sectUnlock;
@@ -517,6 +719,7 @@ BMYL.Turn = (function () {
   return {
     applyEffect, checkAutoLevelUp, performAction, advanceDays,
     plantCrop, fertilizePlot, harvestPlot, forgeItem,
+    startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter
   };
 })();

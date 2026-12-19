@@ -1,0 +1,151 @@
+/* 《百脉一炉》视觉主题：东方玄青 · 炉火丹青 · 青铜玉牌 */
+:root {
+  --bg-deep: #071013;
+  --bg-jade: #0d1d22;
+  --bg-mist: #14282e;
+  --panel-bg: rgba(11, 22, 26, 0.88);
+  --panel-bg-soft: rgba(16, 32, 37, 0.78);
+  --panel-bg-card: rgba(19, 36, 42, 0.84);
+  --parchment: #f0e6cf;
+  --text-main: #efe4cc;
+  --text-sub: #c2b699;
+  --text-dim: #8a8372;
+
+  --bronze: #9e7b44;
+  --bronze-dark: #5c4421;
+  --gold: #e6b355;
+  --gold-bright: #ffd982;
+  --ember: #ef7d3b;
+  --ember-glow: rgba(239, 125, 59, 0.45);
+  --cinnabar: #c94638;
+  --cinnabar-bright: #f06553;
+  --jade: #4cc9a0;
+  --jade-bright: #83ecd0;
+  --qi-cyan: #54aee0;
+  --qi-bright: #95d7fc;
+  --erosion: #a468de;
+  --erosion-dark: #3f2259;
+
+  --elem-jin: #e8c96c;
+  --elem-mu: #52c484;
+  --elem-shui: #4fa8e0;
+  --elem-huo: #f07043;
+  --elem-tu: #c29563;
+  --elem-lei: #b488ff;
+  --elem-bing: #8be0f7;
+  --elem-shi: #9b60d9;
+
+  --font-title: "STZhongsong", "Songti SC", "KaiTi", "STKaiti", "Noto Serif SC", "Microsoft YaHei", serif;
+  --font-body: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+
+  --shadow-deep: 0 12px 36px rgba(0, 0, 0, 0.58);
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.42);
+  --border-bronze: 1px solid rgba(198, 158, 88, 0.45);
+  --border-bronze-strong: 1px solid rgba(230, 179, 85, 0.72);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #173036 0%, #0b181c 55%, #050b0d 100%);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 13px;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* 细滚动条 */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); }
+::-webkit-scrollbar-thumb { background: rgba(198, 158, 88, 0.42); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(230, 179, 85, 0.68); }
+
+/* 通用青铜玉牌按钮 */
+.jade-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: var(--border-bronze);
+  background: linear-gradient(180deg, rgba(28, 52, 58, 0.92), rgba(12, 24, 28, 0.95));
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 155, 0.14), 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.jade-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--gold);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 175, 0.3), 0 0 14px rgba(230, 179, 85, 0.28);
+}
+.jade-btn:active:not(:disabled) { transform: translateY(1px); }
+
+.jade-btn.primary {
+  border-color: rgba(242, 179, 77, 0.85);
+  background: linear-gradient(180deg, #9a4a24 0%, #612615 100%);
+  color: #fff2d6;
+  box-shadow: inset 0 1px 0 rgba(255, 219, 148, 0.45), 0 0 16px rgba(239, 125, 59, 0.32);
+}
+.jade-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #b85b2c 0%, #732f19 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 176, 0.6), 0 0 22px rgba(239, 125, 59, 0.52);
+}
+
+.jade-btn.jade {
+  border-color: rgba(76, 201, 160, 0.72);
+  background: linear-gradient(180deg, #1d5949 0%, #0f3229 100%);
+  color: #dcfff3;
+}
+.jade-btn.danger {
+  border-color: rgba(224, 84, 68, 0.72);
+  background: linear-gradient(180deg, #6b2420 0%, #401311 100%);
+  color: #ffe2dc;
+}
+.jade-btn.sm { padding: 4px 10px; font-size: 11px; }
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 10px;
+  border: 1px solid rgba(198, 158, 88, 0.35);
+  background: rgba(0, 0, 0, 0.36);
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+.tag-pill.gold { color: var(--gold-bright); border-color: rgba(230, 179, 85, 0.55); background: rgba(112, 74, 22, 0.32); }
+.tag-pill.jade { color: var(--jade-bright); border-color: rgba(76, 201, 160, 0.5); background: rgba(20, 74, 58, 0.38); }
+.tag-pill.red { color: #ffaba0; border-color: rgba(224, 84, 68, 0.55); background: rgba(102, 27, 22, 0.4); }
+.tag-pill.cyan { color: var(--qi-bright); border-color: rgba(84, 174, 224, 0.5); background: rgba(18, 62, 87, 0.4); }
+.tag-pill.purple { color: #dfc0ff; border-color: rgba(164, 104, 222, 0.55); background: rgba(65, 32, 92, 0.45); }
+.tag-pill.ember { color: #ffc89c; border-color: rgba(239, 125, 59, 0.55); background: rgba(102, 46, 18, 0.42); }

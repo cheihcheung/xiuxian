@@ -1,0 +1,24 @@
+{
+ "meta": { "name": "百脉一炉 · 功法 / 术法（模拟器用）", "version": "1.0", "source": "图鉴 XG/SF 条目 + v0.8 §1.4/1.5", "note": "main.coef=功法转化系数（一品0.80…九品1.80，谱外按条）；body.quenchBonus=淬体收益加成；art.mult=术法倍率、mpCost=灵力消耗、element=属性（命中敌人 weak 时 ×1.3 并 +1 破绽）。" },
+ "techniques": [
+  { "id": "XG-02", "name": "吐纳十二式", "kind": "main", "pin": 1, "coef": 0.80, "desc": "一品·凡：最基础的调息心法，慢而稳。" },
+  { "id": "XG-10", "name": "青芜回春劲", "kind": "main", "pin": 2, "coef": 0.85, "desc": "二品：木性温和，回灵平稳。" },
+  { "id": "XG-25", "name": "金纹结丹心法", "kind": "main", "pin": 4, "coef": 1.05, "desc": "四品：结丹稳、杂丹可容冲突。" },
+  { "id": "XG-33", "name": "婴元抱一诀", "kind": "main", "pin": 5, "coef": 1.15, "desc": "五品：养元婴、稳神魂。" },
+  { "id": "XG-41", "name": "问神观想法", "kind": "main", "pin": 6, "coef": 1.25, "desc": "六品：神念渐凝，识海清明。" },
+  { "id": "XG-49", "name": "蕴灵养器诀", "kind": "main", "pin": 7, "coef": 1.40, "desc": "七品：温养器灵/本命器，灵性萌发。" },
+  { "id": "XG-57", "name": "太清护心经", "kind": "main", "pin": 8, "coef": 1.50, "desc": "八品：护心脉、抗天劫与心魔。" },
+  { "id": "XG-62", "name": "逆序归元诀", "kind": "main", "pin": 8, "coef": 1.50, "desc": "八品·沈家孤本：逆序收束，万气归元。" },
+  { "id": "XG-65", "name": "太初归元大道歌", "kind": "main", "pin": 9, "coef": 1.80, "desc": "九品·传说：太初归元，万气归一。" },
+  { "id": "XG-73", "name": "百炼炉心诀", "kind": "main", "pin": 0, "coef": 1.50, "unify": true, "desc": "谱外·沈渡专属：调谐杂脉（灵根内耗消除），允许相冲路线同行。" },
+  { "id": "XG-05", "name": "百炼锻骨篇", "kind": "body", "pin": 1, "quenchBonus": 0.5, "desc": "炼体功：侧重筋骨 60% / 丹田 40%，淬体收益 +50%。" },
+  { "id": "XG-64", "name": "神荒炼体真经", "kind": "body", "pin": 8, "quenchBonus": 0.5, "desc": "炼体功：神荒淬体，界压为炉。" },
+  { "id": "SF-01", "name": "引火弹", "kind": "art", "mult": 1.30, "mpCost": 25, "element": "火", "desc": "凝火成弹；对阴煞/木偶略克。" },
+  { "id": "SF-05", "name": "赤铜破甲斩", "kind": "art", "mult": 1.50, "mpCost": 35, "element": "金", "desc": "破甲一击。" },
+  { "id": "SF-10", "name": "丹火指", "kind": "art", "mult": 1.60, "mpCost": 45, "element": "火", "desc": "丹火贯通，灼烧经脉。" },
+  { "id": "SF-12", "name": "紫电三连", "kind": "art", "mult": 1.80, "mpCost": 55, "element": "雷", "desc": "雷光三连，直击破绽。" },
+  { "id": "SF-15", "name": "月蚀冲击", "kind": "art", "mult": 2.00, "mpCost": 70, "element": "土", "desc": "古契兽吞月之技，重击压制。" },
+  { "id": "SF-14", "name": "赭皇镇岳击", "kind": "art", "mult": 2.20, "mpCost": 85, "element": "土", "desc": "赭皇焰灌注，山岳压顶。" },
+  { "id": "SF-16", "name": "太初分火刃", "kind": "art", "mult": 2.40, "mpCost": 100, "element": "归元", "desc": "太初分火，万法归元。" }
+ ]
+}

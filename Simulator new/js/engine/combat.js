@@ -1,0 +1,343 @@
+/* 灵台视界：回合制战斗引擎（明牌意图 / 破绽 / 五行相克 / 炉火 / 炉录 / 炉天罩 / 同心合契） */
+window.BMYL = window.BMYL || {};
+
+BMYL.Combat = (function () {
+  function buildAllies(s) {
+    const st = BMYL.Math.calcStats(s);
+    const allies = [{
+      id: "player", name: s.name, isPlayer: true, elem: "归元",
+      hpMax: st.hpMax, hp: Math.max(1, s.hp), qiMax: st.qiMax, qi: s.qi,
+      atk: st.li, def: st.yu, mdef: st.lingfang, spd: st.su,
+      shield: 0, guarding: false, dead: false,
+      skills: [
+        { key: "strike", name: "砧锤击", desc: "普攻·回8%灵", mul: 1.05, qiCost: 0, elem: "金", type: "phys" },
+        { key: "reverse", name: "炉爆·逆序", desc: "耗2炉火·破绽+", mul: 1.65, qiCost: 15, fireCost: 2, elem: "归元", type: "magic" },
+        { key: "woodfire", name: "木火通明", desc: "木火联动·高伤", mul: 1.45, qiCost: 22, elem: "火", type: "magic" }
+      ]
+    }];
+
+    // 同伴（按章节入队，上限出战 3 位同伴 = 4 人满编）
+    const activeIds = s.companions.slice(0, 3);
+    const compScale = Math.max(10, st.A);
+    activeIds.forEach(cid => {
+      const def = BMYL.Story.COMPANIONS.find(c => c.id === cid);
+      if (!def) return;
+      allies.push({
+        id: cid, name: def.name, isPlayer: false, elem: def.elem,
+        hpMax: Math.round(compScale * 10.5), hp: Math.round(compScale * 10.5),
+        qiMax: Math.round(compScale * 10 + 20), qi: Math.round(compScale * 10 + 20),
+        atk: Math.round(compScale * (cid === "su" ? 1.15 : cid === "bai" ? 1.08 : cid === "xie" ? 1.02 : 0.9)),
+        def: Math.round(compScale * 0.56), mdef: Math.round(compScale * 0.58),
+        spd: Math.round(compScale * (cid === "bai" ? 0.9 : 0.8)),
+        shield: 0, guarding: false, dead: false,
+        skills: getCompSkills(cid)
+      });
+    });
+    return allies;
+  }
+
+  function getCompSkills(cid) {
+    if (cid === "su") return [
+      { key: "su_atk", name: "栖梧焰", desc: "灼烧挂火印", mul: 1.25, qiCost: 0, elem: "火", type: "magic" },
+      { key: "su_aoe", name: "燎原丹火", desc: "群伤·破甲", mul: 1.05, qiCost: 25, elem: "火", type: "magic", aoe: true },
+      { key: "su_heal", name: "丹火回春", desc: "全队回复25%血", qiCost: 28, type: "heal" }
+    ];
+    if (cid === "bai") return [
+      { key: "bai_atk", name: "百机连弩", desc: "金系破甲", mul: 1.18, qiCost: 0, elem: "金", type: "phys" },
+      { key: "bai_burst", name: "契纹·崩岩", desc: "高爆发单体", mul: 1.65, qiCost: 22, elem: "土", type: "phys" },
+      { key: "bai_shield", name: "玄铁伞", desc: "全队小护盾", qiCost: 20, type: "shield" }
+    ];
+    if (cid === "sang") return [
+      { key: "sang_atk", name: "青藤抽打", desc: "木系破土", mul: 1.0, qiCost: 0, elem: "木", type: "magic" },
+      { key: "sang_heal", name: "赤檀·鹿鸣", desc: "全队回复30%血", qiCost: 24, type: "heal" },
+      { key: "sang_clean", name: "灵雨净蚀", desc: "全队护盾+净化", qiCost: 22, type: "shield" }
+    ];
+    return [
+      { key: "xie_atk", name: "照胆斩", desc: "雷系破妄", mul: 1.18, qiCost: 0, elem: "雷", type: "magic" },
+      { key: "xie_break", name: "观照·截招", desc: "破绽+2", mul: 1.3, qiCost: 24, elem: "雷", type: "magic", extraBreak: 1 },
+      { key: "xie_guard", name: "器阵护壁", desc: "全队护盾", qiCost: 20, type: "shield" }
+    ];
+  }
+
+  function start(s, enemies, meta = {}) {
+    const list = Array.isArray(enemies) ? enemies : [enemies];
+    const allies = buildAllies(s);
+    const combat = {
+      active: true,
+      round: 1,
+      furnaceFire: 2, // 0–5
+      heartSync: 35,  // 同心 0–100
+      shieldUsesLeft: s.furnace.seals.includes("hu") ? 2 : 1,
+      allies,
+      enemies: list.map(e => Object.assign({}, e)),
+      selectedEnemyIdx: 0,
+      turnQueue: [],
+      meta, // { isChapterBoss, hiddenFlame, source }
+      log: [`灵台视界展开！遭遇 ${list.map(e => e.name).join("、")}。`],
+      ended: false,
+      result: null
+    };
+    rebuildQueue(combat);
+    pickEnemyIntents(combat);
+    return combat;
+  }
+
+  function rebuildQueue(c) {
+    const units = [
+      ...c.allies.filter(a => !a.dead).map(a => ({ side: "ally", id: a.id, name: a.name, spd: a.spd })),
+      ...c.enemies.filter(e => e.hp > 0).map(e => ({ side: "enemy", id: e.id, name: e.name, spd: e.spd }))
+    ];
+    units.sort((a, b) => b.spd - a.spd);
+    c.turnQueue = units;
+  }
+
+  function pickEnemyIntents(c) {
+    c.enemies.forEach(e => {
+      if (e.hp <= 0) return;
+      if (e.brokenTurns > 0) {
+        e.intent = { label: "破绽眩晕", type: "stun" };
+        return;
+      }
+      e.patternIdx = (e.patternIdx || 0) + 1;
+      if (e.patternIdx % 3 === 0) {
+        e.intent = { label: `蓄力·${e.chargeSkill}`, type: "charge", mul: e.chargeMul, aoe: !!e.isBoss };
+      } else {
+        e.intent = { label: e.normalSkill, type: "attack", mul: 1.0, aoe: false };
+      }
+    });
+  }
+
+  function getActiveUnit(c) {
+    if (!c.turnQueue.length) rebuildQueue(c);
+    return c.turnQueue[0];
+  }
+
+  function isElemWeak(skillElem, enemy) {
+    if (!skillElem || !enemy) return false;
+    if (skillElem === enemy.weak) return true;
+    if (skillElem === "归元" && enemy.elem === "蚀") return true;
+    if (skillElem === "净" && enemy.elem === "蚀") return true;
+    return false;
+  }
+
+  function checkVictory(c, s) {
+    const sup = c.enemies.find(e => e.isSuppressor);
+    if (sup && c.round > sup.surviveTurns) {
+      c.ended = true; c.result = "win";
+      c.log.unshift("赤檀最后一声鹿鸣震退闻人镜！成功撑过三回合！");
+      return true;
+    }
+    if (c.enemies.every(e => e.hp <= 0)) {
+      c.ended = true; c.result = "win";
+      return true;
+    }
+    if (c.allies.every(a => a.dead)) {
+      c.ended = true; c.result = s.mode === "canon" ? "retry" : "lose";
+      return true;
+    }
+    return false;
+  }
+
+  function playerAct(s, c, actionType, skillKey) {
+    if (c.ended) return [];
+    const actorInfo = getActiveUnit(c);
+    if (!actorInfo || actorInfo.side !== "ally") return [];
+    const actor = c.allies.find(a => a.id === actorInfo.id);
+    if (!actor || actor.dead) { advanceTurn(s, c); return []; }
+    actor.guarding = false;
+
+    const fxEvents = [];
+    const target = c.enemies[c.selectedEnemyIdx] && c.enemies[c.selectedEnemyIdx].hp > 0
+      ? c.enemies[c.selectedEnemyIdx]
+      : c.enemies.find(e => e.hp > 0);
+    if (!target) { checkVictory(c, s); return fxEvents; }
+    c.selectedEnemyIdx = c.enemies.indexOf(target);
+
+    if (actionType === "guard") {
+      actor.guarding = true;
+      const qiRec = Math.round(actor.qiMax * 0.12);
+      actor.qi = Math.min(actor.qiMax, actor.qi + qiRec);
+      c.log.unshift(`${actor.name} 守御调息：下回合受伤减半，灵力+${qiRec}。`);
+      fxEvents.push({ text: "守御", cls: "shield", side: "ally" });
+      BMYL.Audio.shield();
+    } else if (actionType === "furnace_jie") {
+      // 炉解：+2 炉火，若敌方有 recordSkill 可炉录
+      c.furnaceFire = Math.min(5, c.furnaceFire + 2);
+      c.heartSync = Math.min(100, c.heartSync + 10);
+      const dmg = Math.max(4, Math.round(actor.atk * 0.7));
+      target.hp = Math.max(0, target.hp - dmg);
+      target.breakCur = Math.min(target.breakMax, target.breakCur + 1);
+      if (target.recordSkill && !s.furnace.recordedSkills.some(r => r.name === target.recordSkill.name)) {
+        s.furnace.recordedSkills.push(target.recordSkill);
+        c.log.unshift(`照影录印！已记录敌招【${target.recordSkill.name}】！`);
+      }
+      c.log.unshift(`${actor.name} 催动炉解：伤害 ${dmg}，炉火+2（当前 ${c.furnaceFire}/5），同心+10。`);
+      fxEvents.push({ text: `炉解 -${dmg}`, cls: "crit", side: "enemy" });
+      BMYL.Audio.hit(false);
+    } else if (actionType === "furnace_shield") {
+      if (c.shieldUsesLeft <= 0) return fxEvents;
+      c.shieldUsesLeft -= 1;
+      const st = BMYL.Math.calcStats(s);
+      const fTier = BMYL.Constants.FURNACE_TIERS.find(t => t.key === s.furnace.tierKey) || BMYL.Constants.FURNACE_TIERS[0];
+      const crackMul = s.furnace.wall < 50 ? 0.7 : 1.0;
+      const coreMul = s.furnace.core === "guard" ? 1.25 : 1.0;
+      const val = Math.round(st.zai * fTier.shieldMul * crackMul * coreMul);
+      c.allies.forEach(a => { if (!a.dead) a.shield += val; });
+      s.load = Math.round(s.load + 20);
+      c.log.unshift(`护印·三足炉天展开！全队获护盾 ${val}（负荷+20）。`);
+      fxEvents.push({ text: `炉天罩 +${val}`, cls: "shield", side: "ally" });
+      BMYL.Audio.shield();
+    } else if (actionType === "coop") {
+      if (c.heartSync < 100) return fxEvents;
+      c.heartSync = 0;
+      const sumAtk = c.allies.filter(a => !a.dead).reduce((acc, a) => acc + a.atk, 0);
+      c.enemies.forEach(e => {
+        if (e.hp <= 0) return;
+        const dmg = Math.round(sumAtk * 1.15);
+        e.hp = Math.max(0, e.hp - dmg);
+        e.breakCur = Math.min(e.breakMax, e.breakCur + 2);
+        fxEvents.push({ text: `合契 -${dmg}!`, cls: "crit", side: "enemy" });
+      });
+      c.log.unshift(`同心满分！全队合契技「炉火丹心」轰然爆发！`);
+      BMYL.Audio.breakthrough();
+    } else if (actionType === "skill") {
+      const sk = actor.skills.find(x => x.key === skillKey) || actor.skills[0];
+      if ((sk.qiCost || 0) > actor.qi) return fxEvents;
+      if ((sk.fireCost || 0) > c.furnaceFire) return fxEvents;
+      actor.qi -= (sk.qiCost || 0);
+      if (sk.fireCost) c.furnaceFire -= sk.fireCost;
+      else if (sk.qiCost === 0) actor.qi = Math.min(actor.qiMax, actor.qi + Math.round(actor.qiMax * 0.08));
+
+      if (sk.type === "heal") {
+        const pct = sk.key === "sang_heal" ? 0.30 : 0.25;
+        c.allies.forEach(a => {
+          if (!a.dead) {
+            const h = Math.round(a.hpMax * pct);
+            a.hp = Math.min(a.hpMax, a.hp + h);
+          }
+        });
+        c.log.unshift(`${actor.name} 施展【${sk.name}】，全队恢复气血。`);
+        fxEvents.push({ text: "回春+", cls: "heal", side: "ally" });
+        BMYL.Audio.heal();
+      } else if (sk.type === "shield") {
+        const sv = Math.round(actor.atk * 1.6);
+        c.allies.forEach(a => { if (!a.dead) a.shield += sv; });
+        c.log.unshift(`${actor.name} 施展【${sk.name}】，全队获盾 ${sv}。`);
+        fxEvents.push({ text: `盾 +${sv}`, cls: "shield", side: "ally" });
+        BMYL.Audio.shield();
+      } else {
+        const targets = sk.aoe ? c.enemies.filter(e => e.hp > 0) : [target];
+        targets.forEach(t => {
+          const weak = isElemWeak(sk.elem, t);
+          const elemMul = weak ? 1.3 : sk.elem === t.resist ? 0.75 : 1.0;
+          const res = BMYL.Math.calcDamage(
+            actor.atk, sk.mul, sk.type === "magic" ? t.mdef : t.def,
+            { elemMul, isWeak: weak, isBroken: t.brokenTurns > 0, extraMul: (s.furnace.core === "war" && sk.elem === "归元") ? 1.18 : 1.0 }
+          );
+          if (!t.isSuppressor) t.hp = Math.max(0, t.hp - res.dmg);
+          const brkAdd = res.addBreak + (sk.extraBreak || 0);
+          t.breakCur = Math.min(t.breakMax, t.breakCur + brkAdd);
+          if (t.breakCur >= t.breakMax && t.brokenTurns === 0) {
+            t.brokenTurns = 2; t.breakCur = 0;
+            c.heartSync = Math.min(100, c.heartSync + 15);
+            c.log.unshift(`${t.name} 破绽已破！下回合眩晕且受伤+40%！`);
+          }
+          c.heartSync = Math.min(100, c.heartSync + (weak ? 12 : 6));
+          c.log.unshift(`${actor.name}【${sk.name}】→ ${t.name}：${res.tierLabel} ${res.dmg}${weak ? "(克制)" : ""}`);
+          fxEvents.push({ text: `${res.tierLabel === "击穿" ? "击穿 " : ""}-${res.dmg}`, cls: res.tier === "pierce" || weak ? "crit" : "", side: "enemy" });
+        });
+        BMYL.Audio.hit(targets.some(t => isElemWeak(sk.elem, t)));
+      }
+    }
+
+    advanceTurn(s, c, fxEvents);
+    return fxEvents;
+  }
+
+  function advanceTurn(s, c, fxEvents = []) {
+    if (checkVictory(c, s)) { finishSync(s, c); return; }
+    c.turnQueue.shift();
+    if (!c.turnQueue.length) {
+      c.round += 1;
+      if (checkVictory(c, s)) { finishSync(s, c); return; }
+      rebuildQueue(c);
+      pickEnemyIntents(c);
+    }
+
+    // 连续结算敌方回合直到轮到我方
+    let safety = 12;
+    while (safety-- > 0 && !c.ended && c.turnQueue.length && c.turnQueue[0].side === "enemy") {
+      const ei = c.turnQueue.shift();
+      const e = c.enemies.find(x => x.id === ei.id);
+      if (e && e.hp > 0) {
+        if (e.brokenTurns > 0) {
+          e.brokenTurns -= 1;
+          c.log.unshift(`${e.name} 处于破绽中，跳过本回合行动！`);
+        } else {
+          const aliveAllies = c.allies.filter(a => !a.dead);
+          if (!aliveAllies.length) break;
+          const targets = e.intent.aoe ? aliveAllies : [aliveAllies[Math.floor(Math.random() * aliveAllies.length)]];
+          targets.forEach(a => {
+            const res = BMYL.Math.calcDamage(e.atk, e.intent.mul || 1.0, a.def, { isGuarding: a.guarding });
+            let rem = res.dmg;
+            if (a.shield > 0) {
+              const absorbed = Math.min(a.shield, rem);
+              a.shield -= absorbed;
+              rem -= absorbed;
+            }
+            // 第5章闻人镜第2回合：护印自动保命
+            if (e.isSuppressor && c.round === 2 && rem >= a.hp) {
+              rem = Math.max(1, a.hp - 10);
+              c.log.unshift(`百炼炉自行三足立地，炉盖化作护罩挡下致命序印！炉壁出现裂纹！`);
+            }
+            a.hp = Math.max(0, a.hp - rem);
+            if (a.hp <= 0) { a.dead = true; c.log.unshift(`${a.name} 力竭倒地！`); }
+            fxEvents.push({ text: `-${res.dmg}`, cls: "bad", side: "ally" });
+          });
+          c.log.unshift(`${e.name} 施放【${e.intent.label}】！`);
+          BMYL.Audio.hit(true);
+        }
+      }
+      if (checkVictory(c, s)) { finishSync(s, c); return; }
+      if (!c.turnQueue.length) {
+        c.round += 1;
+        if (checkVictory(c, s)) { finishSync(s, c); return; }
+        rebuildQueue(c);
+        pickEnemyIntents(c);
+      }
+    }
+  }
+
+  function finishSync(s, c) {
+    const p = c.allies.find(a => a.id === "player");
+    if (p) {
+      s.hp = Math.max(s.mode === "canon" ? 1 : 0, p.hp);
+      s.qi = Math.max(0, p.qi);
+    }
+    if (c.result === "win") {
+      let exp = 0, ess = 0, stones = 0;
+      c.enemies.forEach(e => {
+        exp += e.rewardExp || 40;
+        ess += e.rewardEss || 8;
+        stones += e.rewardStones || 4;
+        if (e.dropFlame && !s.flames.includes(e.dropFlame)) {
+          s.flames.push(e.dropFlame);
+          const f = BMYL.Catalog.FLAMES.find(x => x.id === e.dropFlame);
+          if (f) BMYL.State.addLog(s, `夺得隐藏源火【${f.name}】！`, "epic");
+        }
+      });
+      BMYL.Turn.applyEffect(s, { exp, ess, stones });
+      if (c.meta && c.meta.isChapterBoss) {
+        s.chapterBossCleared = true;
+      }
+      BMYL.State.addLog(s, `灵台捷报！获修为+${exp}、源质+${ess}、灵石+${stones}。`, "epic");
+      BMYL.Audio.breakthrough();
+    } else if (c.result === "retry") {
+      s.hp = Math.round(BMYL.Math.calcStats(s).hpMax * 0.5);
+      BMYL.State.addLog(s, "正典保底：同伴奋力将你救回休整，整备后可再次挑战！", "warn");
+      BMYL.Audio.fail();
+    }
+  }
+
+  return { start, playerAct, getActiveUnit };
+})();

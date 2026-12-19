@@ -1,0 +1,25 @@
+{
+ "meta": { "name": "百脉一炉 · 丹方库（三材一引简化：只列灵草/辅料，不设火候骰）", "version": "1.0", "source": "图鉴 DAN 条目材料列 + v0.8 §3.3/4.4", "note": "百炼炉丹印：有方有料且 丹品≤炉品上限 → 成丹率100%、必出极品；每炉耗1旬 + stones 灵石当量。" },
+ "recipes": [
+  { "id": "r-huichun", "pillId": "DAN-001", "name": "回春丹", "tier": 1, "minFurnaceTier": 0, "ingredients": [["CAO-001", 1], ["CAO-002", 1], ["CAO-075", 1]], "output": 3, "stones": 2, "desc": "青芜草+回春花+灵泉水 → 3枚极品回春丹；丹印初醒首炉。" },
+  { "id": "r-yangmai", "pillId": "DAN-002", "name": "养脉丹", "tier": 1, "minFurnaceTier": 0, "ingredients": [["CAO-001", 1], ["CAO-009", 1], ["CAO-075", 1]], "output": 2, "stones": 2, "desc": "青芜草+宁神花+灵泉水。" },
+  { "id": "r-jingchen", "pillId": "DAN-003", "name": "净尘丹", "tier": 1, "minFurnaceTier": 0, "ingredients": [["CAO-001", 1], ["CAO-076", 1], ["CAO-083", 1]], "output": 2, "stones": 2, "desc": "青芜草+寒泉水+净蚀灰。" },
+  { "id": "r-juqi", "pillId": "DAN-004", "name": "聚气丹", "tier": 1, "minFurnaceTier": 0, "ingredients": [["CAO-001", 1], ["CAO-004", 1], ["CAO-075", 1]], "output": 2, "stones": 2, "desc": "青芜草+露芽草+灵泉水。" },
+  { "id": "r-huiqi", "pillId": "DAN-005", "name": "回气丹", "tier": 1, "minFurnaceTier": 0, "ingredients": [["CAO-003", 1], ["CAO-004", 1], ["CAO-075", 1]], "output": 2, "stones": 2, "desc": "灵谷+露芽草+灵泉水。" },
+  { "id": "r-duangu", "pillId": "DAN-009", "name": "锻骨丹", "tier": 2, "minFurnaceTier": 0, "ingredients": [["CAO-014", 1], ["CAO-001", 1], ["CAO-075", 1]], "output": 2, "stones": 4, "desc": "淬骨藤+青芜草+灵泉水。" },
+  { "id": "r-qingxin", "pillId": "DAN-010", "name": "清心丹", "tier": 2, "minFurnaceTier": 0, "ingredients": [["CAO-009", 1], ["CAO-076", 1], ["CAO-075", 1]], "output": 2, "stones": 4, "desc": "宁神花+寒泉水+灵泉水。" },
+  { "id": "r-huiling", "pillId": "DAN-011", "name": "回灵丹", "tier": 2, "minFurnaceTier": 0, "ingredients": [["CAO-003", 1], ["CAO-002", 1], ["CAO-075", 1]], "output": 2, "stones": 4, "desc": "灵谷+回春花+灵泉水。" },
+  { "id": "r-zhuji", "pillId": "DAN-017", "name": "筑基丹", "tier": 3, "minFurnaceTier": 0, "ingredients": [["CAO-001", 2], ["CAO-002", 2], ["CAO-017", 1]], "output": 1, "stones": 8, "desc": "青芜草×2+回春花×2+地火芝×1 → 1枚极品筑基丹（破境物）。" },
+  { "id": "r-huazhuo", "pillId": "DAN-019", "name": "化浊丹", "tier": 3, "minFurnaceTier": 0, "ingredients": [["CAO-001", 1], ["CAO-076", 1], ["CAO-083", 1]], "output": 2, "stones": 8, "desc": "青芜草+寒泉水+净蚀灰。" },
+  { "id": "r-jinwen", "pillId": "DAN-025", "name": "金纹破境丹", "tier": 4, "minFurnaceTier": 1, "ingredients": [["CAO-017", 2], ["CAO-001", 2], ["CAO-002", 2]], "output": 1, "stones": 20, "desc": "地火芝×2+青芜草×2+回春花×2 → 1枚极品金纹破境丹（需灵炉）。" },
+  { "id": "r-yingyuan", "pillId": "DAN-033", "name": "婴元丹", "tier": 5, "minFurnaceTier": 1, "ingredients": [["CAO-025", 1], ["CAO-009", 1], ["CAO-018", 1]], "output": 1, "stones": 40, "desc": "寒髓草+宁神花+雷击木 → 1枚极品婴元丹（需灵炉）。" },
+  { "id": "r-wenmai", "pillId": "DAN-040", "name": "温脉丹", "tier": 5, "minFurnaceTier": 1, "ingredients": [["CAO-019", 1], ["CAO-020", 1], ["CAO-075", 1]], "output": 1, "stones": 40, "desc": "青囊草+玉髓花+灵泉水（需灵炉）。" },
+  { "id": "r-wenshen", "pillId": "DAN-041", "name": "问神丹", "tier": 6, "minFurnaceTier": 1, "ingredients": [["CAO-049", 1], ["CAO-009", 2], ["CAO-018", 1]], "output": 1, "stones": 60, "desc": "九节云芝+宁神花×2+雷击木 → 1枚极品问神丹（需灵炉）。" },
+  { "id": "r-yunling", "pillId": "DAN-049", "name": "蕴灵丹", "tier": 7, "minFurnaceTier": 2, "ingredients": [["CAO-049", 2], ["CAO-009", 1], ["CAO-018", 1]], "output": 1, "stones": 150, "desc": "九节云芝×2+宁神花+雷击木 → 1枚极品蕴灵丹（需玄炉）。" },
+  { "id": "r-zhonghe", "pillId": "DAN-054", "name": "九节中和丹", "tier": 7, "minFurnaceTier": 2, "ingredients": [["CAO-049", 1], ["CAO-050", 1], ["CAO-025", 1]], "output": 1, "stones": 150, "desc": "九节云芝+月见草+寒髓草（需玄炉）。" },
+  { "id": "r-taoyin", "pillId": "DAN-061", "name": "太阴洗髓丹", "tier": 8, "minFurnaceTier": 2, "ingredients": [["CAO-050", 1], ["CAO-025", 1], ["CAO-024", 1]], "output": 1, "stones": 300, "desc": "月见草+寒髓草+月白草 → 1枚极品太阴洗髓丹（需玄炉）。" },
+  { "id": "r-jiujie", "pillId": "DAN-064", "name": "九节归元丹", "tier": 8, "minFurnaceTier": 2, "ingredients": [["CAO-041", 1], ["CAO-049", 1], ["CAO-057", 1]], "output": 1, "stones": 300, "desc": "朱明火枣+九节云芝+玄玉参 → 1枚极品九节归元丹（需玄炉）。" },
+  { "id": "r-duer", "pillId": "DAN-059", "name": "渡厄丹", "tier": 8, "minFurnaceTier": 2, "ingredients": [["CAO-049", 1], ["CAO-018", 1], ["CAO-057", 1]], "output": 1, "stones": 300, "desc": "九节云芝+雷击木+玄玉参 → 1枚极品渡厄丹（需玄炉）。" },
+  { "id": "r-xuming", "pillId": "DAN-062", "name": "续命灵丹", "tier": 8, "minFurnaceTier": 2, "ingredients": [["CAO-057", 1], ["CAO-064", 1], ["CAO-059", 1]], "output": 1, "stones": 400, "desc": "玄玉参+太虚道茶+太初玄参 → 1枚极品续命灵丹（需玄炉）。" }
+ ]
+}

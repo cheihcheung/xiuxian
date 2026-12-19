@@ -1,0 +1,19 @@
+{
+ "meta": { "name": "百脉一炉 · 灵宠（模拟器用，收集即生效、被动叠加）", "version": "1.0", "source": "图鉴 CH 条目 + v0.5 §7.6/8.10 + v0.9 §4.3", "note": "effect：gatherBonus 采药+枚数、farmBonus 灵田+枚数、stonesDropPct 灵石掉落、alchemy?（暂不用）、defPct/healPct/artPct/atkPct/breakBonus 同前。" },
+ "pets": [
+  { "id": "CH-01", "name": "吞金貂·阿团", "effect": { "stonesDropPct": 0.20 }, "source": "Ch2 白阿离入队", "desc": "寻宝：灵石与掉落 +20%。" },
+  { "id": "CH-02", "name": "丹火兔·栗子", "effect": { "healPct": 0.10 }, "source": "Ch6 丹霞城支线", "desc": "丹房看火：治疗 +10%。" },
+  { "id": "CH-03", "name": "灰羽鹤·阿青", "effect": { "gatherBonus": 1 }, "source": "Ch11 灵界潮滩", "desc": "采药：每次多采 1 份。" },
+  { "id": "CH-04", "name": "石甲龟·老石", "effect": { "defPct": 0.10 }, "source": "Ch17 守灵原遗迹", "desc": "守护：防御 +10%。" },
+  { "id": "CH-05", "name": "镜纹蝶·小镜", "effect": { "breakBonus": 5 }, "source": "Ch9 天工器冢", "desc": "稳纹：道试 +5。" },
+  { "id": "CH-06", "name": "青木蚕·绵绵", "effect": { "farmBonus": 1 }, "source": "Ch12 浮光海", "desc": "灵田：每次灵田多收 1 份。" },
+  { "id": "CH-07", "name": "赤羽雀·小火", "effect": { "artPct": 0.10 }, "source": "Ch6 百草评鉴会", "desc": "火系亲和：术法 +10%。" },
+  { "id": "CH-08", "name": "墨鳞幼蛟·墨墨", "effect": { "atkPct": 0.10 }, "source": "Ch14 墨鳞蛟试炼", "desc": "墨潮：出力 +10%。" }
+ ],
+ "spirits": [
+  { "id": "LT-08", "name": "赤檀", "grant": "Ch11 赤檀归位（第一灵）", "skill": "鹿鸣", "combatEffect": { "kind": "healShield", "healPct": 30 }, "passive": { "hpPct": 0.05 }, "desc": "赤檀·鹿鸣：每场1次，回30%气血并获护盾；被动：气血+5%。" },
+  { "id": "LT-09", "name": "浮光", "grant": "Ch12 浮光归位（第二灵）", "skill": "潮生", "combatEffect": { "kind": "extraTurn" }, "passive": { "mpPct": 0.05 }, "desc": "浮光·潮生：每场1次，立刻再行动一次；被动：灵力+5%。" },
+  { "id": "LT-10", "name": "磐岳", "grant": "Ch17 磐岳归位（第三灵）", "skill": "镇山", "combatEffect": { "kind": "damageCut", "turns": 3, "pct": 0.40 }, "passive": { "defPct": 0.05 }, "desc": "磐岳·镇山：每场1次，3回合减伤40%；被动：防御+5%。" },
+  { "id": "LT-11", "name": "墟莲", "grant": "Ch23 墟莲归位（第四灵）", "skill": "净世", "combatEffect": { "kind": "fullHeal" }, "passive": { "atkPct": 0.05 }, "desc": "墟莲·净世：每场1次，回50%气血并清丹毒；被动：出力+5%。" }
+ ]
+}

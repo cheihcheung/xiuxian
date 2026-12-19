@@ -1,0 +1,278 @@
+/* 游戏状态 schema、正典沈渡预设、沙盒 Lv0 创角器与本地存档 */
+window.BMYL = window.BMYL || {};
+
+BMYL.State = (function () {
+  const SAVE_KEY = "BMYL_NEW_SAVE_V1";
+  const LEGACY_KEY = "BMYL_NEW_LEGACY_V1";
+
+  function weightedPick(list) {
+    const total = list.reduce((a, b) => a + (b.weight || 1), 0);
+    let r = Math.random() * total;
+    for (const item of list) {
+      r -= (item.weight || 1);
+      if (r <= 0) return item;
+    }
+    return list[0];
+  }
+
+  function pickRootElements(tierKey) {
+    const els = BMYL.Constants.ROOT_ELEMENTS;
+    if (tierKey === "wu") return [];
+    if (tierKey === "yi") {
+      const m = BMYL.Constants.MUTANT_ELEMENTS;
+      return [m[Math.floor(Math.random() * m.length)]];
+    }
+    if (tierKey === "tian" || tierKey === "shang") {
+      return [els[Math.floor(Math.random() * els.length)]];
+    }
+    const count = tierKey === "zhongshang" ? 2 : tierKey === "zhong" ? 3 : 5;
+    const copy = els.slice().sort(() => Math.random() - 0.5);
+    return copy.slice(0, count);
+  }
+
+  function getLegacy() {
+    try { return JSON.parse(localStorage.getItem(LEGACY_KEY) || "null"); } catch { return null; }
+  }
+
+  function saveLegacy(pack) {
+    try { localStorage.setItem(LEGACY_KEY, JSON.stringify(pack)); } catch {}
+  }
+
+  function createCanonState() {
+    const s = {
+      version: "1.0",
+      mode: "canon",
+      name: "沈渡",
+      title: "青芜坞百宝斋学徒 · 守炉匠之后",
+      age: 18,
+      lifespan: { base: 100, bonus: 0, max: 100, lifePillUses: 0 },
+      level: 1,
+      exp: 0,
+      root: {
+        tierKey: "xia",
+        name: "五行驳脉（杂脉）",
+        attrs: ["金", "木", "水", "火", "土"],
+        purity: 0.45,
+        capKey: "mid",
+        harmonized: false
+      },
+      constitution: "逆序胚",
+      originName: "青芜坞杂货铺学徒",
+      hookName: "父亲旧炉与祈灵节",
+      body: { 筋骨: 20, 经脉: 20, 丹田: 20, 神魂: 20 },
+      insightBonus: 0,
+      hp: 120,
+      qi: 120,
+      load: 0,
+      techName: "《青芜养脉诀（残）》",
+      techConv: 0.66,
+      daoHeart: { 护: 1, 问: 1, 容: 1 },
+      karma: { merit: 0, debt: 0 },
+      status: { injury: null, injuryXun: 0, pillToxin: 0, heartDemon: 0, mood: 80 },
+      buffs: { expBonus: 0, expBonusXun: 0 },
+
+      // 货币与资源
+      stones: 10,
+      ess: 8,
+      wish: 0,
+      sectContrib: 0,
+      items: {
+        "CAO-001": 3,
+        "CAO-002": 2,
+        "CAO-003": 2,
+        "CAO-075": 3,
+        "CAI-001": 2,
+        "DAN-001": 1,
+        "SHI-01": 1,
+        "FU-001": 1
+      },
+
+      // 时间与世界时钟
+      time: { year: 1, seasonIdx: 0, xun: 1, totalXun: 0 },
+      world: { tide: "平年", noEventStreak: 0, overMineStreak: 0 },
+      location: "qingwu",
+      selectedAction: "cultivate",
+
+      // 主线进度
+      chapter: 1,
+      chapterBossCleared: false,
+      chapterTrialCleared: false,
+      ended: false,
+      endingKey: null,
+
+      // 百炼炉
+      furnace: {
+        tierKey: "fan",
+        seals: ["jie"], // 开局已见炉解
+        core: "war",
+        wall: 100,
+        wallMax: 100,
+        temp: 30,
+        pages: [],
+        recordedSkills: []
+      },
+
+      // 收集线
+      flames: ["HY-01"],
+      spirits: [],
+      companions: [],
+      pets: [],
+      clues: [],
+      techs: ["XG-01"],
+      xiaoman: "unknown", // unknown / saved / consumed
+      encountersDone: [],
+      eventsCooldown: {},
+
+      // 归庐洞府
+      estate: {
+        unlocked: false,
+        veinHealth: 100,
+        turbidity: 0,
+        fieldFert: 1,
+        fieldStreak: 0,
+        wall: 100,
+        wallMax: 100,
+        lastNet: 16.7,
+        facilities: { array: 1, farm: 1, alchemy: 1, forge: 0, talisman: 0, body: 1, pet: 0, kitchen: 1, ledger: 1 },
+        assignments: { su: "alchemy", bai: "explore", sang: "farm", xie: "forge" }
+      },
+
+      // 百炉宗
+      sect: {
+        unlocked: false,
+        tierKey: "hut",
+        members: 6,
+        wallDur: 200
+      },
+
+      // 日志与编年史（导出小说大纲用）
+      logs: [],
+      chronicle: []
+    };
+
+    const st = BMYL.Math.calcStats(s);
+    s.hp = st.hpMax;
+    s.qi = st.qiMax;
+    addLog(s, "百宝斋阁楼晨光微透，旧物箱里的三足小破炉似乎在等你伸手。", "epic");
+    recordChronicle(s, "序幕", "沈渡十八岁，青芜坞百宝斋学徒。祈灵节将至，古赤檀鹿角初现蚀斑，父留小破炉露出八道旧纹。");
+    return s;
+  }
+
+  function rollSandboxDraft(locked = {}) {
+    const origins = BMYL.Constants.ORIGINS;
+    const origin = locked.origin || origins[Math.floor(Math.random() * origins.length)];
+    const rootTier = locked.rootTier || weightedPick(BMYL.Constants.ROOT_TIERS);
+    const cap = locked.cap || weightedPick(BMYL.Constants.CAPACITIES);
+    const consti = locked.consti || BMYL.Constants.CONSTITUTIONS[Math.floor(Math.random() * BMYL.Constants.CONSTITUTIONS.length)];
+    const hook = locked.hook || BMYL.Constants.HOOKS[Math.floor(Math.random() * BMYL.Constants.HOOKS.length)];
+    const attrs = pickRootElements(rootTier.key);
+    const lifeBase = Math.round((60 + Math.floor(Math.random() * 21)) * (consti.lifeMul || 1) / 5) * 5;
+    return {
+      name: locked.name || "林尘",
+      origin, rootTier, attrs, cap, consti, hook, lifeBase
+    };
+  }
+
+  function createSandboxState(draft) {
+    const baseBody = { 筋骨: 10, 经脉: 10, 丹田: 10, 神魂: 10 };
+    const s = createCanonState();
+    s.mode = "sandbox";
+    s.name = (draft.name || "无名散修").trim().slice(0, 8);
+    s.title = `${draft.origin.name} · 凡人入道`;
+    s.age = 15;
+    s.lifespan = { base: draft.lifeBase, bonus: 0, max: draft.lifeBase, lifePillUses: 0 };
+    s.level = 0;
+    s.exp = 0;
+    s.root = {
+      tierKey: draft.rootTier.key,
+      name: draft.rootTier.name,
+      attrs: draft.attrs,
+      purity: draft.rootTier.purity,
+      capKey: draft.cap.key,
+      harmonized: draft.rootTier.conflict >= 1
+    };
+    s.constitution = draft.consti.name;
+    s.originName = draft.origin.name;
+    s.hookName = draft.hook.name;
+    s.body = baseBody;
+    s.constiMod = draft.consti.bodyMod || {};
+    s.daoHeart = {
+      护: 1 + (draft.origin.dao.护 || 0),
+      问: 1 + (draft.origin.dao.问 || 0),
+      容: 1 + (draft.origin.dao.容 || 0)
+    };
+    s.stones = draft.origin.stones;
+    s.ess = 4;
+    s.items = Object.assign({ "CAO-075": 2, "SHI-01": 1 }, draft.origin.items);
+    s.furnace.seals = ["jie"];
+    s.flames = [];
+    s.logs = [];
+    s.chronicle = [];
+
+    // 应用周目传承包（若有）
+    const legacy = getLegacy();
+    if (legacy) {
+      s.insightBonus += 3;
+      s.stones += Math.round((legacy.stones || 0) * 0.2);
+      s.ess += Math.round((legacy.ess || 0) * 0.2);
+      s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 2;
+      addLog(s, `前世遗泽觉醒：承袭「${legacy.name}」的部分悟性与旧物！`, "epic");
+      recordChronicle(s, "传承", `前世「${legacy.name}」留下道韵遗泽（悟性+3、灵石与源质两成传承）。`);
+    }
+
+    const st = BMYL.Math.calcStats(s);
+    s.hp = st.hpMax;
+    s.qi = 0;
+    addLog(s, `你以【${draft.origin.name}】之身踏入此世，引子：「${draft.hook.name}」。先吐纳感气，满60修为即可开脉入引灵！`, "epic");
+    recordChronicle(s, "出身", `${s.name}，${draft.origin.name}，${draft.rootTier.name}（${draft.attrs.join("/") || "无脉"}，容量${draft.cap.name}），体质「${draft.consti.name}」。因「${draft.hook.name}」踏上仙途。`);
+    return s;
+  }
+
+  function addLog(s, text, cls = "") {
+    const tag = `第${s.time.year}年${BMYL.Constants.SEASONS[s.time.seasonIdx].name}${s.time.xun}旬`;
+    s.logs.unshift({ tag, text, cls });
+    if (s.logs.length > 60) s.logs.pop();
+  }
+
+  function recordChronicle(s, kind, text) {
+    s.chronicle.push({
+      year: s.time.year,
+      age: s.age,
+      xun: s.time.totalXun,
+      realm: BMYL.Math.getRealmLabel(s.level),
+      kind,
+      text
+    });
+  }
+
+  function save(s) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      return true;
+    } catch { return false; }
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  function hasSave() {
+    return !!localStorage.getItem(SAVE_KEY);
+  }
+
+  return {
+    createCanonState,
+    rollSandboxDraft,
+    createSandboxState,
+    addLog,
+    recordChronicle,
+    save,
+    load,
+    hasSave,
+    getLegacy,
+    saveLegacy
+  };
+})();

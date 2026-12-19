@@ -1,0 +1,313 @@
+{
+ "meta": {
+  "name": "百脉一炉 · 丹药库（模拟器用）",
+  "version": "1.0",
+  "source": "图鉴 DAN 条目 + v0.8 §4.4/§5 + v0.9 §5",
+  "note": "effect 为【中品】基准值；品质效果倍率 = 当量系数/1.2（下0.83 中1.0 上1.25 极1.67 绝2.33）；丹毒按品质：下1.0 中0.8 上0.6 极0.4 绝0.2。price 为中品买入价（灵石当量）；sell 为卖出价。type=break 为破境物。"
+ },
+ "pills": [
+  {
+   "id": "DAN-001",
+   "name": "青芜回春丹",
+   "tier": 1,
+   "tierName": "一转",
+   "type": "heal",
+   "effect": {
+    "healPct": 24
+   },
+   "price": 5,
+   "sell": 3,
+   "desc": "回复气血（中品24% / 极品40%），极品另清1轻度异常。"
+  },
+  {
+   "id": "DAN-002",
+   "name": "养脉丹",
+   "tier": 1,
+   "tierName": "一转",
+   "type": "buff",
+   "effect": {
+    "loadDownPct": 12
+   },
+   "price": 5,
+   "sell": 3,
+   "desc": "回落承载负荷（中品12% / 极品20%安全值）。"
+  },
+  {
+   "id": "DAN-003",
+   "name": "净尘丹",
+   "tier": 1,
+   "tierName": "一转",
+   "type": "cleanse",
+   "effect": {
+    "toxinDown": 0.9
+   },
+   "price": 5,
+   "sell": 3,
+   "desc": "清丹毒（中品0.9层 / 极品1.5层）。"
+  },
+  {
+   "id": "DAN-004",
+   "name": "聚气丹",
+   "tier": 1,
+   "tierName": "一转",
+   "type": "cultivate",
+   "effect": {
+    "nextCultivatePct": 20
+   },
+   "price": 5,
+   "sell": 3,
+   "desc": "下次修炼吐纳 +20% 修速（极品 +25%）；连续使用耐药减半。"
+  },
+  {
+   "id": "DAN-005",
+   "name": "回气丹",
+   "tier": 1,
+   "tierName": "一转",
+   "type": "mana",
+   "effect": {
+    "mpPct": 20
+   },
+   "price": 5,
+   "sell": 3,
+   "desc": "回复灵力（中品20% / 极品33%）。"
+  },
+  {
+   "id": "DAN-009",
+   "name": "锻骨丹",
+   "tier": 2,
+   "tierName": "二转",
+   "type": "body",
+   "effect": {
+    "body": {
+     "筋骨": 2.4
+    }
+   },
+   "price": 13,
+   "sell": 7,
+   "desc": "筋骨 +2.4（中品）/ +4（极品），受体魄上限约束。"
+  },
+  {
+   "id": "DAN-010",
+   "name": "清心丹",
+   "tier": 2,
+   "tierName": "二转",
+   "type": "heal",
+   "effect": {
+    "healPct": 8,
+    "toxinDown": 1.2
+   },
+   "price": 13,
+   "sell": 7,
+   "desc": "清丹毒 1.2 层（极品2层）并小幅回血。"
+  },
+  {
+   "id": "DAN-011",
+   "name": "回灵丹",
+   "tier": 2,
+   "tierName": "二转",
+   "type": "mana",
+   "effect": {
+    "mpPct": 30
+   },
+   "price": 13,
+   "sell": 7,
+   "desc": "回复灵力（中品30% / 极品50%）。"
+  },
+  {
+   "id": "DAN-017",
+   "name": "筑基丹",
+   "tier": 3,
+   "tierName": "三转",
+   "type": "break",
+   "effect": {},
+   "price": 32,
+   "sell": 18,
+   "desc": "破境物：炼气→筑基道试「一炉初成」。品质越高通过率越高。"
+  },
+  {
+   "id": "DAN-019",
+   "name": "化浊丹",
+   "tier": 3,
+   "tierName": "三转",
+   "type": "cleanse",
+   "effect": {
+    "toxinDown": 1.5
+   },
+   "price": 32,
+   "sell": 18,
+   "desc": "清丹毒 1.5 层（极品2.5层）。"
+  },
+  {
+   "id": "DAN-025",
+   "name": "金纹破境丹",
+   "tier": 4,
+   "tierName": "四转",
+   "type": "break",
+   "effect": {},
+   "price": 81,
+   "sell": 45,
+   "desc": "破境物：筑基→金丹道试「百炼成炉」。"
+  },
+  {
+   "id": "DAN-033",
+   "name": "婴元丹",
+   "tier": 5,
+   "tierName": "五转",
+   "type": "break",
+   "effect": {},
+   "price": 198,
+   "sell": 110,
+   "desc": "破境物：金丹→元婴道试「照胆炼心」。"
+  },
+  {
+   "id": "DAN-040",
+   "name": "温脉丹",
+   "tier": 5,
+   "tierName": "五转",
+   "type": "buff",
+   "effect": {
+    "loadDownPct": 25
+   },
+   "price": 198,
+   "sell": 110,
+   "desc": "大幅回落负荷（中品25% / 极品42%）。"
+  },
+  {
+   "id": "DAN-041",
+   "name": "问神丹",
+   "tier": 6,
+   "tierName": "六转",
+   "type": "break",
+   "effect": {},
+   "price": 486,
+   "sell": 270,
+   "desc": "破境物：元婴→化神道试「天序问心」。"
+  },
+  {
+   "id": "DAN-049",
+   "name": "蕴灵丹",
+   "tier": 7,
+   "tierName": "七转·蕴灵",
+   "type": "break",
+   "effect": {},
+   "price": 1224,
+   "sell": 680,
+   "desc": "破境物：化神→炼虚道试「万灵同炉」。"
+  },
+  {
+   "id": "DAN-050",
+   "name": "归元养魂丹",
+   "tier": 7,
+   "tierName": "七转",
+   "type": "heal",
+   "effect": {
+    "healPct": 50,
+    "mpPct": 50
+   },
+   "price": 1224,
+   "sell": 680,
+   "desc": "养神魂：回气血50%并回灵力50%（中品）。"
+  },
+  {
+   "id": "DAN-054",
+   "name": "九节中和丹",
+   "tier": 7,
+   "tierName": "七转",
+   "type": "cleanse",
+   "effect": {
+    "toxinDown": 3
+   },
+   "price": 1224,
+   "sell": 680,
+   "desc": "大幅降丹毒 3 层。"
+  },
+  {
+   "id": "DAN-057",
+   "name": "太清护心丹",
+   "tier": 8,
+   "tierName": "八转",
+   "type": "heal",
+   "effect": {
+    "healPct": 60,
+    "toxinDown": 2
+   },
+   "price": 3060,
+   "sell": 1700,
+   "desc": "渡劫护心：回气血60%并清丹毒2层。"
+  },
+  {
+   "id": "DAN-059",
+   "name": "渡厄丹",
+   "tier": 8,
+   "tierName": "八转",
+   "type": "break",
+   "effect": {},
+   "price": 3060,
+   "sell": 1700,
+   "desc": "破境物：大乘→渡劫道试「劫火炼炉」。"
+  },
+  {
+   "id": "DAN-061",
+   "name": "太阴洗髓丹",
+   "tier": 8,
+   "tierName": "八转",
+   "type": "break",
+   "effect": {},
+   "price": 3060,
+   "sell": 1700,
+   "desc": "破境物：炼虚→合体道试「界压淬炉」。"
+  },
+  {
+   "id": "DAN-062",
+   "name": "续命灵丹",
+   "tier": 8,
+   "tierName": "八转",
+   "type": "life",
+   "effect": {
+    "lifespanPct": 10
+   },
+   "price": 3060,
+   "sell": 1700,
+   "desc": "延寿：当前寿元上限 +10%（每次递减、总加成 ≤ 50%）。"
+  },
+  {
+   "id": "DAN-064",
+   "name": "九节归元丹",
+   "tier": 8,
+   "tierName": "八转",
+   "type": "break",
+   "effect": {},
+   "price": 3060,
+   "sell": 1700,
+   "desc": "破境物：合体→大乘道试「炉心问火」。"
+  },
+  {
+   "id": "DAN-066",
+   "name": "九转还魂丹",
+   "tier": 9,
+   "tierName": "九转",
+   "type": "story",
+   "effect": {
+    "revive": true
+   },
+   "price": 0,
+   "sell": 0,
+   "desc": "战败时自动保命一次（回50%气血）；生息未绝方可。"
+  },
+  {
+   "id": "DAN-067",
+   "name": "太初归元丹",
+   "tier": 9,
+   "tierName": "九转",
+   "type": "heal",
+   "effect": {
+    "healPct": 100,
+    "mpPct": 100,
+    "toxinDown": 3
+   },
+   "price": 0,
+   "sell": 0,
+   "desc": "万气归元：回满气血灵力并清丹毒3层。"
+  }
+ ]
+}

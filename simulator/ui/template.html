@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百脉一炉 · 修仙模拟器</title>
+<style>
+:root{--bg:#0d1015;--bg2:#141a22;--bg3:#1b232e;--line:#2a3543;--ink:#ece5d6;--dim:#94a0ad;--gold:#d9a441;--gold2:#f4ca74;--jade:#5fbf9b;--red:#e07a66;--blue:#6aa9d9;--purple:#a48be0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#080b0f;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:540px;width:100%;margin:0 auto;background:radial-gradient(700px 420px at 70% -10%,#232c38 0%,var(--bg) 62%);overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.65);position:relative}
+#hud{flex:none;padding:6px 8px 5px;background:linear-gradient(180deg,#1d242f,#12171f);border-bottom:1px solid #3a3222}
+.hrow{display:flex;align-items:center;gap:5px}
+.hrow+.hrow{margin-top:5px}
+.hname{font-size:16px;font-weight:700;color:var(--gold2);letter-spacing:.5px;white-space:nowrap}
+.expwrap{flex:1;min-width:50px;display:flex;align-items:center;gap:4px}
+.expbar{flex:1;height:9px;border-radius:5px;background:#0a0e13;border:1px solid #2c3847;overflow:hidden;min-width:36px}
+.expbar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a24,#f4ca74)}
+.apdots{font-size:16px;letter-spacing:1px;white-space:nowrap}
+.apdots i{font-style:normal;opacity:.2}
+.apdots i.on{opacity:1;text-shadow:0 0 8px #f4ca74}
+.apchip{flex:none;display:inline-flex;align-items:center;gap:3px;background:#141b24;border:1px solid #5a4a24;border-radius:14px;padding:3px 7px 3px 5px;color:var(--gold2);font-size:11px;line-height:1;white-space:nowrap}
+.apchip .apdots{font-size:12px;letter-spacing:0;display:inline-flex;gap:1px}
+.apchip b{color:#fff;font-weight:700}
+.apchip:active{border-color:var(--gold);transform:scale(.96)}
+.hpills{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;min-width:0}
+.hpills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border-radius:16px;background:#0f141b;border:1px solid var(--line);font-size:12px;white-space:nowrap}
+.pill b{font-weight:600}
+.hbtn{flex:0 0 auto;background:#1b232e;border:1px solid var(--line);color:var(--ink);padding:5px 6px;border-radius:8px;font-size:13px;line-height:1}
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+#pane{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 9px 14px;-webkit-overflow-scrolling:touch}
+#actionbar{flex:none;display:flex;align-items:center;gap:6px;padding:7px 10px;border-top:1px solid var(--line);background:#10151c}
+#actionbar .apinfo{font-size:11.5px;color:var(--dim);line-height:1.35;flex:1}
+#actionbar .endbtn{flex:none;background:linear-gradient(180deg,#4a3a1c,#33270f);border:1px solid #8a6c2e;color:var(--gold2);font-size:14px;font-weight:700;padding:9px 15px;border-radius:10px;letter-spacing:1px}
+#actionbar .endbtn:disabled{opacity:.4}
+#tabs{flex:none;display:flex;align-items:stretch;gap:2px;background:#0c1117;border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+.tab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px 4px;border-radius:10px;color:var(--dim);font-size:11px;cursor:pointer;border:none;background:transparent}
+.tab .ti{font-size:20px;line-height:1.15}
+.tab .tl{white-space:nowrap}
+.tab.on{background:#1b2330;color:var(--gold2)}
+.card{background:#121820;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px}
+.card h3{margin:0 0 5px;font-size:13px;color:var(--gold);font-weight:600;letter-spacing:.5px}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}
+.kv span{color:var(--dim)}
+.kv b{font-weight:600}
+.small{font-size:12px;color:var(--dim);line-height:1.55}
+.tag{display:inline-block;padding:1px 6px;border-radius:10px;font-size:11px;border:1px solid var(--line);color:var(--dim);margin-right:3px;white-space:nowrap;vertical-align:middle}
+.tag.gold{color:var(--gold2);border-color:#6b5527;background:#241d10}
+.tag.jade{color:#9fe3c8;border-color:#2f6b57}
+.tag.red{color:#f0a99c;border-color:#6b3a33}
+.tag.blue{color:#a8d2f0;border-color:#2f557a}
+.tag.purple{color:#d3c2ff;border-color:#5a478c}
+.scene{display:flex;gap:8px;background:linear-gradient(180deg,#1a222d,#131922);border:1px solid #33445a;border-radius:12px;padding:10px 11px;margin-bottom:9px}
+.scene .sico{font-size:32px;line-height:1;flex:none;filter:drop-shadow(0 0 8px rgba(244,202,116,.25))}
+.scene .stitle{font-size:15px;font-weight:700;color:var(--gold2);margin-bottom:2px;line-height:1.4}
+.scene .sdesc{font-size:12px;color:#b9c2cc;line-height:1.6}
+.questbar{margin-top:7px;padding:7px 8px;background:#0f141b;border:1px dashed #4a3d22;border-radius:8px;font-size:12.5px;line-height:1.6}
+.questbar b{color:var(--gold2)}
+.questbar .qw{color:#9fe3c8}
+.progline{margin-top:5px;height:6px;border-radius:4px;background:#0a0e13;overflow:hidden;border:1px solid #26303c}
+.progline i{display:block;height:100%;background:linear-gradient(90deg,#3d7a63,#5fbf9b)}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.act{display:flex;gap:7px;align-items:center;background:linear-gradient(180deg,#1c2531,#141a23);border:1px solid var(--line);border-radius:10px;padding:8px 8px;color:var(--ink);text-align:left;min-height:58px}
+.act:active:not(:disabled){border-color:var(--gold);transform:scale(.985)}
+.act:disabled{opacity:.45}
+.act .ico{font-size:22px;flex:none}
+.act .ab{min-width:0;flex:1}
+.act .ab b{display:block;font-size:13.5px;color:var(--gold2);line-height:1.35}
+.act .ab span{display:block;font-size:11px;color:var(--dim);line-height:1.4}
+.act .ab em{display:block;font-style:normal;font-size:10.5px;color:#e08a7a;line-height:1.35}
+.act.quest{border-color:#6b5527;background:linear-gradient(180deg,#2a2313,#1a1610)}
+.act.quest .ab b{color:#ffe09a}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:4px 4px;border-bottom:1px solid #202a35;text-align:left;vertical-align:top;word-break:break-word}
+th{color:var(--gold);background:#141a22}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;background:#111820}
+.rec>div:first-child{min-width:0;flex:1}
+.rec .meta{font-size:11.5px;color:var(--dim);line-height:1.5}
+.btn{background:#1b232e;border:1px solid var(--line);color:var(--ink);padding:7px 10px;border-radius:8px;font-size:12.5px;white-space:nowrap}
+.btn:disabled{opacity:.35}
+.btn.gold{background:linear-gradient(180deg,#3a2f1a,#2a2113);border-color:#6b5527;color:var(--gold2)}
+.btn.jade{background:linear-gradient(180deg,#1b3a30,#142a23);border-color:#2f6b57;color:#9fe3c8}
+.hint{color:var(--dim);font-size:12px;margin:2px 0 8px;line-height:1.6}
+.ok{color:#8be0bd}.no{color:#e08a7a}
+.plane{margin:8px 0 4px;font-size:12px;color:var(--purple);letter-spacing:.5px}
+.loc{display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;border:1px solid transparent;background:#10161e;font-size:12.5px;margin-bottom:3px}
+.loc.cur{border-color:var(--gold);color:var(--gold2);background:#221d12}
+.loc.lock{opacity:.3}
+.toast{background:#10161e;border:1px solid var(--line);border-left:3px solid #3a4656;border-radius:7px;padding:6px 8px;font-size:12px;line-height:1.55;color:#c8c2b4;margin-bottom:4px}
+.toast.q{border-left-color:var(--gold);color:#f0d79a}
+.toast.ev{border-left-color:var(--blue);color:#b9d2e8}
+.toast.cv{border-left-color:var(--purple);color:#d6c8ff}
+.toast .t{color:var(--dim);font-size:11px;margin-right:4px}
+.overlay{position:fixed;inset:0;background:rgba(5,7,10,.85);display:flex;align-items:center;justify-content:center;z-index:60;padding:8px}
+.panel{max-width:540px;width:100%;max-height:90vh;max-height:90dvh;overflow-y:auto;background:linear-gradient(180deg,#1c2430,#121821);border:1px solid #4a3d22;border-radius:14px;padding:15px 14px;box-shadow:0 20px 80px rgba(0,0,0,.65)}
+.panel h2{margin:0 0 8px;color:var(--gold2);letter-spacing:1px;font-size:18px}
+.panel p{line-height:1.75;margin:6px 0;font-size:13.5px}
+.panel label{display:block;margin:8px 0 3px;color:var(--dim);font-size:12px}
+.panel select,.panel input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0d1218;color:var(--ink);font-family:inherit;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>div{flex:1;min-width:120px}
+.bigbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bigcard{flex:1 1 100%;display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:linear-gradient(180deg,#1e2632,#141a23);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);text-align:left;font-size:14px}
+.bigcard.gold{border-color:#6b5527;background:linear-gradient(180deg,#2b2414,#1a1610)}
+.bigcard b{font-size:15.5px;color:var(--gold2)}
+.bigcard span{font-size:12px;color:var(--dim);line-height:1.5}
+.battlelog{background:#0c1117;border:1px solid #263140;border-radius:9px;padding:8px 10px;max-height:42vh;overflow:auto;font-size:12px;line-height:1.7;white-space:pre-wrap}
+.battlelog .hl{color:var(--gold2)}
+.battlelog .bad{color:#f0a99c}
+.result-win{color:#8be0bd;font-size:15px;font-weight:700}
+.result-lose{color:#f0a99c;font-size:15px;font-weight:700}
+.report-grid{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.report-grid .rp{background:#0f141b;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px}
+.report-entries{background:#0c1117;border:1px solid #263140;border-radius:9px;padding:8px 9px;max-height:38vh;overflow:auto;display:flex;flex-direction:column;gap:4px;font-size:12px}
+.choicecard{background:linear-gradient(180deg,#221c2e,#15121d);border:1px solid #5a478c;border-radius:12px;padding:12px;margin:8px 0}
+.choicecard .opts{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.choicecard .opts button{text-align:left;padding:11px 12px;background:#191524;border:1px solid #46386e;border-radius:9px;color:#e6ddff;font-size:13.5px;line-height:1.5}
+.rollcards{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.rollcard{flex:1 1 150px;background:#0f141b;border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.rollcard .rt{font-size:11px;color:var(--dim);letter-spacing:.5px}
+.rollcard .rn{font-size:15px;font-weight:700;margin:3px 0}
+.rollcard .rd{font-size:11.5px;color:var(--dim);line-height:1.5}
+.chron-year{color:var(--gold);margin:10px 0 4px;font-size:12.5px;letter-spacing:.5px;border-bottom:1px dashed #3a3222;padding-bottom:3px}
+.chron-line{font-size:12px;line-height:1.7;padding:2px 0 2px 7px;border-left:2px solid #253141;margin-left:2px;color:#c3ccd6}
+.chron-line.q{border-left-color:var(--gold);color:#f0d79a}
+.chron-line.ev{border-left-color:var(--blue)}
+.chron-line.cv{border-left-color:var(--purple);color:#d6c8ff}
+.tab.locktab{opacity:.5}
+.act[disabled] .ab em{color:#e0b27a}
+.realm-ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+.rl{background:#0f141b;border:1px solid var(--line);border-radius:8px;padding:5px 6px;font-size:11px;line-height:1.4}
+.rl b{display:block;font-size:12.5px;color:var(--dim)}
+.rl span{display:block;color:var(--dim)}
+.rl i{font-style:normal;color:#6c7886;font-size:10.5px}
+.rl.done{border-color:#2f6b57;opacity:.8}
+.rl.done b{color:#8be0bd}
+.rl.cur{border-color:var(--gold);background:#231d10}
+.rl.cur b{color:var(--gold2)}
+.rl.todo{opacity:.55}
+/* 剧情对话（小说式） */
+.story-panel{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh;max-height:92dvh;background:linear-gradient(180deg,#1b2330,#0e131a);border-color:#4a3d22}
+.story-head{flex:none;padding:11px 14px 8px;border-bottom:1px solid #2a3543;background:linear-gradient(180deg,#202a38,#161d27)}
+.story-head .st-eyebrow{font-size:11px;color:var(--gold);letter-spacing:1px}
+.story-head h2{margin:2px 0 0;font-size:17px;color:var(--gold2);letter-spacing:.5px}
+.story-body{flex:1;min-height:0;overflow-y:auto;padding:10px 11px;display:flex;flex-direction:column;gap:7px}
+.dnarr{font-size:12.5px;color:#aeb8c4;line-height:1.78;padding:2px 4px}
+.dnarr.last{color:#e2d8c2}
+.dline{display:flex;gap:8px;align-items:flex-start}
+.dline .dav{flex:0 0 30px;height:30px;border-radius:50%;background:#1c2634;border:1px solid #35465a;display:flex;align-items:center;justify-content:center;font-size:17px}
+.dline .dwrap{flex:1;min-width:0}
+.dline .dname{font-size:11px;color:var(--gold);margin-bottom:2px;letter-spacing:.5px}
+.dline .dtext{background:#141c26;border:1px solid #263241;border-radius:3px 11px 11px 11px;padding:7px 10px;font-size:13.5px;line-height:1.72;color:#e9e2d3}
+.dline.me .dtext{background:#241d10;border-color:#5a4a24}
+.dline.last .dtext{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,164,65,.22)}
+.story-foot{flex:none;padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #2a3543;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#10161e}
+.story-foot .sprog{font-size:11.5px;color:var(--dim)}
+.story-foot .btn{padding:9px 16px;font-size:13.5px}
+/* 百炼炉 */
+.seal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+.seal{border:1px solid var(--line);border-radius:9px;padding:6px 7px;background:#0f141b;font-size:11.5px;line-height:1.5}
+.seal b{display:block;font-size:12.5px;color:var(--dim)}
+.seal .se{color:var(--dim);display:block}
+.seal .su{display:block;color:#6c7886;font-size:10.5px;margin-top:2px}
+.seal.open{border-color:#6b5527;background:#1d190f}
+.seal.open b{color:var(--gold2)}
+.seal.open .se{color:#cfc5ae}
+.seal.open .su{color:#9c8a63}
+.plot{border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:#111820;margin-bottom:6px}
+.plot .ph{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}
+.plot .pbar{height:7px;border-radius:4px;background:#0a0e13;border:1px solid #26303c;overflow:hidden;margin:5px 0 3px}
+.plot .pbar i{display:block;height:100%;background:linear-gradient(90deg,#3d7a63,#5fbf9b)}
+/* 主页·功能入口（竖版游戏式：底部只留基础导航，其他入口摆在主页） */
+.hubcard{padding:8px 9px 9px}
+.hub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.hub{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px 6px;border-radius:11px;background:linear-gradient(180deg,#1d2734,#131a23);border:1px solid #2f3d4e;color:var(--ink);text-align:center;min-height:74px}
+.hub:active{border-color:var(--gold);transform:scale(.97)}
+.hub .hi{font-size:23px;line-height:1.15}
+.hub b{font-size:11.5px;color:var(--gold2);font-weight:600;white-space:nowrap}
+.hub .hs{font-size:9.5px;color:var(--dim);line-height:1.25;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hub.lock{opacity:.46;border-style:dashed}
+.hub.lock b{color:var(--dim)}
+.subbar{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.subbar .subtitle{font-size:12px;color:var(--dim)}
+.linkbtn{background:none;border:none;color:#9fb4cc;font-size:11.5px;padding:2px 4px;text-decoration:underline;text-decoration-color:#44536a}
+.linkbtn:active{color:var(--gold2)}
+.acthead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.acthead h3{margin:0;flex:1}
+/* 剧情：一句一屏（点一下换一句，不再累积） */
+.story-stage{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer}
+.stage-box{animation:sfade .16s ease}
+@keyframes sfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.stage-narr{font-size:15px;line-height:1.9;color:#e2dac8;padding:12px 13px;border-left:3px solid #4a6a8a;background:linear-gradient(90deg,rgba(24,34,48,.85),rgba(18,24,32,.45));border-radius:0 12px 12px 0}
+.stage-dlg{display:flex;gap:11px;align-items:flex-start}
+.stage-dlg .sav{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a3a4e,#141c27);border:1px solid #405670;display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.stage-dlg .sdw{flex:1;min-width:0}
+.stage-dlg .sname{font-size:12px;color:var(--gold);letter-spacing:1px;margin-bottom:3px}
+.stage-dlg .stext{background:#16202c;border:1px solid #2d3e52;border-radius:4px 14px 14px 14px;padding:11px 12px;font-size:15.5px;line-height:1.8;color:#f0e9da;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.stage-dlg.me .stext{background:#282013;border-color:#6b5527}
+.story-foot .nav{display:flex;align-items:center;gap:6px}
+.story-foot .btn{padding:8px 14px;font-size:13.5px}
+/* 主屏上方快捷入口（活动/任务/剧情/时令） */
+.quickrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.qbtn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:11px;border:1px solid #2d3b4c;background:linear-gradient(180deg,#1b2532,#121922);color:var(--ink);font-size:10.5px;line-height:1.25;position:relative}
+.qbtn:active{border-color:var(--gold);transform:scale(.97)}
+.qbtn .qi{font-size:19px;line-height:1.15}
+.qbtn span{color:#c4ccd6;white-space:nowrap}
+.qbtn.alert{border-color:#8a6c2e;background:linear-gradient(180deg,#2c2414,#1a150d)}
+.qbtn.alert span{color:var(--gold2)}
+.qbtn .dot{position:absolute;right:7px;top:5px;width:7px;height:7px;border-radius:50%;background:#e07a66;box-shadow:0 0 6px #e07a66}
+/* 背包：格子 */
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.inv{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:78px;border-radius:11px;border:1px solid #2c3a4a;background:linear-gradient(180deg,#1a2430,#111821);color:var(--ink);padding:6px 3px 4px;overflow:hidden}
+.inv:active{transform:scale(.96);border-color:var(--gold)}
+.inv .ii{font-size:25px;line-height:1.1}
+.inv .in{font-size:10px;line-height:1.2;color:#cfd6de;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv .iq{position:absolute;left:4px;top:3px;font-size:9px;font-weight:700;padding:0 3px;border-radius:5px;background:#0c1117;border:1px solid #33465c;color:var(--dim);line-height:1.35}
+.inv .ic{position:absolute;right:3px;bottom:2px;font-size:10.5px;font-weight:700;color:#fff;background:rgba(8,11,15,.78);border-radius:6px;padding:0 4px;line-height:1.35}
+.inv.q-下{border-color:#3a4654}
+.inv.q-中{border-color:#3f7a63;background:linear-gradient(180deg,#182a26,#101a18)}
+.inv.q-上{border-color:#3f6a9a;background:linear-gradient(180deg,#182536,#101823)}
+.inv.q-极{border-color:#a8873a;background:linear-gradient(180deg,#2c2413,#17130c);box-shadow:0 0 8px rgba(217,164,65,.18)}
+.inv.q-绝{border-color:#6e58a8;background:linear-gradient(180deg,#221c36,#12101d)}
+.inv.q-神{border-color:#a84e4e;background:linear-gradient(180deg,#31191a,#1a0f10)}
+.inv.empty{opacity:.25;border-style:dashed}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.chip{padding:4px 11px;border-radius:14px;border:1px solid var(--line);background:#111821;color:var(--dim);font-size:12px}
+.chip.on{background:#241d10;border-color:#6b5527;color:var(--gold2)}
+/* 炼丹 / 炉铸：卡片格 */
+.gcards{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.gcard{display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#18212c,#121821);border:1px solid var(--line);border-radius:11px;padding:8px 8px 7px;min-height:112px}
+.gcard .gh{display:flex;align-items:center;gap:5px}
+.gcard .gh .gi{font-size:19px;line-height:1}
+.gcard .gh b{font-size:12.5px;color:var(--gold2);line-height:1.3}
+.gcard .gm{font-size:11px;color:var(--dim);line-height:1.5;flex:1}
+.gcard .btn{align-self:stretch;text-align:center;padding:6px 4px;font-size:12px;margin-top:2px}
+.gcard .tag{margin-right:0}
+.item-detail{display:flex;gap:10px;align-items:center;margin:6px 0 8px}
+.item-detail .idi{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#141d28;border:1px solid #33465c;flex:none}
+.seal-grid{grid-template-columns:repeat(2,1fr)}
+/* 战斗队伍条 */
+.partybar{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.ptag{font-size:11.5px;padding:2px 8px;border-radius:11px;border:1px solid #35465a;background:#121a24;color:#cfd6de;white-space:nowrap}
+.ptag.me{border-color:#6b5527;color:var(--gold2)}
+.ptag.foe{border-color:#6b3a33;color:#f0a99c}
+/* 同行者档案 */
+.cast-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
+.cast{display:flex;gap:7px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:7px;background:#0f141b}
+.cast .cav{flex:0 0 34px;height:34px;border-radius:50%;background:#1c2634;border:1px solid #35465a;display:flex;align-items:center;justify-content:center;font-size:19px}
+.cast b{display:block;font-size:12.5px;color:var(--gold2)}
+.cast .cr{display:block;font-size:10.5px;color:#9fb4cc;margin-bottom:2px}
+.cast .cb{font-size:10.5px;color:var(--dim);line-height:1.5}
+.cast.lock{opacity:.45}
+/* 开机动画 / 标题画面 / 设置 */
+.boot{position:fixed;inset:0;z-index:90;background:radial-gradient(480px 340px at 50% 38%,#2a2114 0%,#0b0e13 68%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink);cursor:pointer;padding:20px}
+.boot .bflame{font-size:72px;line-height:1;animation:bflame 1.05s ease-in-out infinite alternate}
+@keyframes bflame{from{transform:scale(1) rotate(-2deg);filter:drop-shadow(0 0 8px rgba(217,164,65,.55))}to{transform:scale(1.13) rotate(2deg);filter:drop-shadow(0 0 28px rgba(244,202,116,.95))}}
+.boot h1{margin:4px 0 0;font-size:30px;letter-spacing:8px;color:var(--gold2);text-shadow:0 0 22px rgba(217,164,65,.45)}
+.boot .bsub{font-size:12px;color:var(--dim);letter-spacing:3px}
+.boot .bbar{width:220px;max-width:80vw;height:7px;border-radius:5px;background:#0a0e13;border:1px solid #3a4656;overflow:hidden;margin-top:18px}
+.boot .bbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#8a6a24,#f4ca74);transition:width .12s linear}
+.boot .bstat{font-size:11.5px;color:#9fb4cc;min-height:18px;letter-spacing:1px;text-align:center}
+.boot .bskip{font-size:10.5px;color:#5c6a7a;margin-top:12px}
+.boot .bver{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));font-size:10.5px;color:#4e5a68;letter-spacing:1px}
+.title-scr{position:fixed;inset:0;z-index:80;background:radial-gradient(640px 460px at 50% 24%,#2a2114 0%,#0b0e13 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 22px 46px;color:var(--ink);overflow-y:auto}
+.title-logo{font-size:56px;line-height:1;animation:bflame 2.1s ease-in-out infinite alternate;filter:drop-shadow(0 0 18px rgba(217,164,65,.5))}
+.title-scr h1{margin:8px 0 2px;font-size:32px;letter-spacing:10px;color:var(--gold2);text-shadow:0 0 24px rgba(217,164,65,.5)}
+.title-scr .tsub{font-size:12.5px;letter-spacing:4px;color:#c8b88f}
+.title-scr .ttag{font-size:12px;color:var(--dim);margin-top:8px;text-align:center;line-height:1.75}
+.title-menu{width:100%;max-width:330px;display:flex;flex-direction:column;gap:9px;margin-top:22px}
+.tbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 12px;border-radius:13px;border:1px solid #3a4a5e;background:linear-gradient(180deg,#1d2735,#131a23);color:var(--ink);font-size:15px;letter-spacing:2px}
+.tbtn b{font-size:15.5px;color:var(--gold2);letter-spacing:3px;font-weight:700}
+.tbtn span{font-size:10.5px;color:var(--dim);letter-spacing:0;text-align:center;line-height:1.45}
+.tbtn:active{transform:scale(.98);border-color:var(--gold)}
+.tbtn.primary{border-color:#8a6c2e;background:linear-gradient(180deg,#3a2f1a,#221a0d)}
+.tbtn.primary b{color:#ffe09a}
+.tbtn:disabled{opacity:.42}
+.title-foot{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));font-size:10.5px;color:#52606e;letter-spacing:1px;text-align:center;padding:0 12px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed #2a3543;font-size:13px}
+.setrow .opts{display:flex;gap:5px;flex-wrap:wrap}
+/* v13 HUD 重做 + 大图标（游戏化 / 大气） */
+#hud{padding:9px 10px 8px;background:linear-gradient(180deg,#222b38 0%,#161d27 55%,#11161e 100%);border-bottom:1px solid #5a4a24;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.hud-top{display:flex;align-items:center;gap:8px}
+.havatar{flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#33465e,#151c26);border:1px solid #6b5527;display:flex;align-items:center;justify-content:center;font-size:22px}
+.hwho{flex:1;min-width:0;line-height:1.25}
+.hwho .hname{font-size:17px;font-weight:700;color:var(--gold2);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hwho .htag{font-size:12px;color:#b9c2cc;white-space:nowrap}
+.hud-top .apchip{font-size:13px;padding:6px 10px;border-radius:14px;background:linear-gradient(180deg,#2a2213,#1a150c);border:1px solid #6b5527;color:#f4ca74;gap:4px}
+.hud-top .apchip b{color:#fff;font-size:14px}
+.menubtn{flex:none;font-size:19px;line-height:1;padding:8px 10px;border-radius:11px;border-color:#4a3d22;background:linear-gradient(180deg,#232c38,#151b24)}
+.hud-exp{display:flex;align-items:center;gap:7px;margin-top:7px}
+.hud-exp .expbar{flex:1;height:11px;border-radius:6px;background:#0a0e13;border:1px solid #33455a;overflow:hidden}
+.hud-exp .expbar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a24,#f4ca74);box-shadow:0 0 8px rgba(244,202,116,.45)}
+.hud-exp .expnum{font-size:11.5px;color:#c9b98f;white-space:nowrap}
+.hud-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px}
+.hpill{display:flex;align-items:baseline;gap:3px;padding:5px 7px;border-radius:9px;background:rgba(9,13,18,.62);border:1px solid #263242;font-size:11.5px;color:#8f9bab;white-space:nowrap;overflow:hidden}
+.hpill span{font-size:13px;line-height:1}
+.hpill b{color:#f0e9da;font-size:13px;font-weight:700}
+.hpill.wide{grid-column:1 / -1;justify-content:flex-start;gap:5px;background:linear-gradient(90deg,rgba(20,30,26,.8),rgba(9,13,18,.5));border-color:#2c463a}
+.hpill.wide b{color:#9fe3c8}
+.hpill.wide i{font-style:normal;margin-left:auto;color:#c8b88f;font-size:11px}
+.menu-list{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 12px;border-radius:12px;border:1px solid #33455a;background:linear-gradient(180deg,#1c2634,#121922);color:var(--ink);text-align:left}
+.mbtn:active{border-color:var(--gold);transform:scale(.985)}
+.mbtn b{font-size:14.5px;color:var(--gold2)}
+.mbtn span{font-size:11px;color:var(--dim);line-height:1.45}
+.tab .ti{font-size:24px}
+.tab{font-size:12px;padding:6px 2px 5px;gap:2px}
+.hub{min-height:88px;padding:9px 4px 8px;gap:3px}
+.hub .hi{font-size:30px}
+.hub b{font-size:13px}
+.hub .hs{font-size:10.5px}
+.act{min-height:68px;padding:10px 9px;gap:9px}
+.act .ico{font-size:28px}
+.act .ab b{font-size:14.5px}
+.act .ab span{font-size:11.5px}
+.act .ab em{font-size:11px}
+.scene{padding:12px 12px}
+.scene .sico{font-size:42px}
+.scene .stitle{font-size:16px}
+.scene .sdesc{font-size:12.5px}
+.qbtn{padding:8px 2px 7px;font-size:11.5px;gap:2px}
+.qbtn .qi{font-size:22px}
+.card h3{font-size:14px}
+.btn{padding:8px 12px;font-size:13px}
+.inv{height:88px}
+.inv .ii{font-size:30px}
+.inv .in{font-size:11px}
+.inv .ic{font-size:11.5px;padding:0 5px}
+.gcard .gh .gi{font-size:22px}
+.gcard .gh b{font-size:13.5px}
+.seal b{font-size:13.5px}
+.seal .se{font-size:12px}
+.linkbtn{font-size:12px;padding:3px 5px}
+/* ================= v14 视觉升级：东方玄青 · 炉火丹青（借鉴 Simulator new 的界面气质） ================= */
+:root{--bg:#081418;--bg2:#0d1d22;--bg3:#12282e;--line:#28434a;--ink:#efe4cc;--dim:#93a39c;--gold:#e6b355;--gold2:#ffd982;--jade:#4cc9a0;--red:#f06553;--blue:#6fc3f2;--purple:#b18bea;--bronze:rgba(198,158,88,.42);--bronze2:rgba(230,179,85,.75);--font-title:"STZhongsong","Songti SC","STKaiti","KaiTi","Noto Serif SC","Microsoft YaHei",serif}
+html,body{background:radial-gradient(ellipse at 50% 16%,#12292f 0%,#081418 55%,#04090b 100%);font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",system-ui,sans-serif}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:.85}
+#ambientGlow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 18% 18%,rgba(230,179,85,.10),transparent 38%),radial-gradient(circle at 84% 14%,rgba(76,201,160,.09),transparent 42%),radial-gradient(ellipse at 50% 92%,rgba(239,125,59,.10),transparent 50%)}
+#app{position:relative;z-index:1;background:linear-gradient(180deg,rgba(12,28,33,.95) 0%,rgba(8,19,23,.97) 42%,rgba(5,12,15,.98) 100%);border-left:1px solid rgba(198,158,88,.20);border-right:1px solid rgba(198,158,88,.20);box-shadow:0 0 90px rgba(0,0,0,.8),0 0 140px rgba(76,201,160,.07)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.5;background:radial-gradient(520px 260px at 78% -4%,rgba(230,179,85,.10),transparent 62%),radial-gradient(420px 300px at 0% 100%,rgba(76,201,160,.07),transparent 60%)}
+#hud,#main{position:relative;z-index:1}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}::-webkit-scrollbar-thumb{background:rgba(198,158,88,.45);border-radius:3px}
+/* HUD：玄青炉鼎铭牌 */
+#hud{background:linear-gradient(180deg,rgba(18,40,46,.96) 0%,rgba(10,23,28,.97) 100%);border-bottom:1px solid var(--bronze2);box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,224,155,.08)}
+.havatar{background:radial-gradient(circle at 35% 30%,#2f5560,#0d1a1f);border:1px solid var(--bronze2);box-shadow:0 0 14px rgba(230,179,85,.25),inset 0 0 10px rgba(239,125,59,.18)}
+.hwho .hname{font-family:var(--font-title);font-size:19px;letter-spacing:1px;background:linear-gradient(180deg,#fff4d6 0%,#e6b355 62%,#b36b28 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hwho .htag{color:#b9c7bd;font-size:12px}
+.hud-top .apchip{background:linear-gradient(180deg,#3a2a15,#1d140a);border:1px solid var(--bronze2);box-shadow:0 0 12px rgba(239,125,59,.22),inset 0 1px 0 rgba(255,219,148,.25)}
+.menubtn{background:linear-gradient(180deg,#1c3a42,#0d1d22);border:1px solid var(--bronze);color:#f4e6c4;box-shadow:inset 0 1px 0 rgba(255,224,155,.12)}
+.hud-exp .expbar{background:#061014;border:1px solid rgba(198,158,88,.4)}
+.hud-exp .expbar i{background:linear-gradient(90deg,#9a5a22,#e6b355 55%,#ffe6a6);box-shadow:0 0 10px rgba(230,179,85,.55)}
+.hud-exp .expnum{color:#e0cfa2}
+.hpill{background:rgba(6,16,20,.72);border:1px solid rgba(198,158,88,.22);color:#93a89e}
+.hpill b{color:#f3ead6}
+.hpill span{filter:drop-shadow(0 0 4px rgba(230,179,85,.35))}
+.hpill.wide{background:linear-gradient(90deg,rgba(16,44,40,.82),rgba(6,16,20,.6));border-color:rgba(76,201,160,.4)}
+.hpill.wide b{color:#8fe8cb}
+/* 面板 / 卡片 / 场景：青铜描金 + 玄青底 */
+.card{background:linear-gradient(180deg,rgba(19,40,46,.88),rgba(9,22,27,.92));border:1px solid var(--bronze);box-shadow:0 6px 20px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,224,155,.06);border-radius:12px}
+.card h3{font-family:var(--font-title);letter-spacing:1px;color:var(--gold2);display:flex;align-items:center;gap:6px;font-size:15px}
+.card h3::before{content:"◆";font-size:9px;color:var(--gold);text-shadow:0 0 8px rgba(230,179,85,.7)}
+.scene{background:linear-gradient(180deg,rgba(22,46,52,.92),rgba(10,24,29,.94));border:1px solid var(--bronze2);box-shadow:0 6px 22px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,224,155,.08);border-radius:14px}
+.scene .sico{width:54px;height:54px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 40% 32%,#2c5158,#0e1e23);border:1px solid var(--bronze2);box-shadow:0 0 18px rgba(239,125,59,.22),inset 0 0 12px rgba(239,125,59,.16);font-size:26px;position:relative}
+.scene .stitle{font-family:var(--font-title);color:var(--gold2);font-size:17px;letter-spacing:1px}
+.scene .sdesc{color:#a9bcb4}
+.questbar{background:rgba(6,16,20,.72);border:1px dashed rgba(230,179,85,.5);border-radius:9px}
+.questbar b{font-family:var(--font-title);font-size:14px}
+.progline{background:#061014;border-color:rgba(198,158,88,.3)}.progline i{background:linear-gradient(90deg,#1d6e58,#4cc9a0,#9ff0d4);box-shadow:0 0 8px rgba(76,201,160,.45)}
+/* 按钮：青铜玉牌 + 炉火主按钮 */
+.btn{background:linear-gradient(180deg,rgba(28,54,60,.95),rgba(12,26,30,.97));border:1px solid var(--bronze);box-shadow:inset 0 1px 0 rgba(255,224,155,.12),0 3px 10px rgba(0,0,0,.3);border-radius:8px;color:var(--ink)}
+.btn:active:not(:disabled){transform:scale(.97);border-color:var(--gold)}
+.btn.gold{background:linear-gradient(180deg,#9a4a24 0%,#612615 100%);border-color:rgba(242,179,77,.88);color:#fff2d6;box-shadow:inset 0 1px 0 rgba(255,219,148,.45),0 0 14px rgba(239,125,59,.3)}
+.btn.jade{background:linear-gradient(180deg,#1d5949 0%,#0f3229 100%);border-color:rgba(76,201,160,.72);color:#dcfff3}
+.btn.gold:disabled,.btn.jade:disabled{box-shadow:none}
+/* 百艺入口 & 快捷入口 & 行动卡 */
+.hub{background:linear-gradient(180deg,rgba(23,48,54,.92),rgba(10,24,28,.95));border:1px solid var(--bronze);box-shadow:inset 0 1px 0 rgba(255,224,155,.08),0 4px 12px rgba(0,0,0,.32);border-radius:12px}
+.hub:active{border-color:var(--gold2);box-shadow:0 0 16px rgba(230,179,85,.35)}
+.hub .hi{filter:drop-shadow(0 0 8px rgba(230,179,85,.35))}
+.hub b{font-family:var(--font-title);letter-spacing:1px;font-size:14px;color:var(--gold2)}
+.hub.lock{opacity:.42;border-style:dashed;box-shadow:none}
+.qbtn{background:linear-gradient(180deg,rgba(21,44,50,.92),rgba(9,21,25,.95));border:1px solid var(--bronze);box-shadow:inset 0 1px 0 rgba(255,224,155,.07)}
+.qbtn:active{border-color:var(--gold2);transform:scale(.97)}
+.qbtn.alert{background:linear-gradient(180deg,#3a2a15,#1d140a);border-color:var(--bronze2)}
+.act{background:linear-gradient(180deg,rgba(24,48,54,.92),rgba(11,25,30,.95));border:1px solid rgba(198,158,88,.3);box-shadow:inset 0 1px 0 rgba(255,224,155,.06),0 3px 10px rgba(0,0,0,.28);border-radius:11px}
+.act:active:not(:disabled){border-color:var(--gold2);box-shadow:0 0 14px rgba(230,179,85,.28)}
+.act .ico{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:23px;background:radial-gradient(circle at 38% 32%,#2a4f58,#0d1c21);border:1px solid rgba(198,158,88,.5);box-shadow:inset 0 0 8px rgba(0,0,0,.4),0 0 10px rgba(76,201,160,.12)}
+.act .ab b{font-family:var(--font-title);letter-spacing:.5px;font-size:15px;color:#ffe6ac}
+.act.quest{border-color:var(--bronze2);background:linear-gradient(180deg,#33250f,#1a130a);box-shadow:0 0 14px rgba(239,125,59,.22),inset 0 1px 0 rgba(255,219,148,.25)}
+.act.quest .ico{background:radial-gradient(circle at 38% 32%,#5a3318,#221208);border-color:var(--bronze2)}
+/* 底栏：玄青导航 */
+#tabs{background:linear-gradient(180deg,rgba(12,27,32,.98),rgba(6,14,17,.99));border-top:1px solid var(--bronze2);box-shadow:0 -6px 20px rgba(0,0,0,.4)}
+.tab{color:#8fa39b;border-radius:11px;position:relative}
+.tab .ti{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.tab.on{background:linear-gradient(180deg,rgba(230,179,85,.18),rgba(230,179,85,.05));color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(230,179,85,.35)}
+.tab.on::after{content:"";position:absolute;bottom:1px;left:34%;right:34%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);box-shadow:0 0 8px rgba(230,179,85,.8)}
+/* 弹窗：卷轴青铜描金 */
+.overlay{background:radial-gradient(ellipse at 50% 30%,rgba(8,20,24,.78),rgba(2,6,8,.9));backdrop-filter:blur(3px)}
+.panel{background:linear-gradient(180deg,rgba(19,40,46,.98),rgba(8,19,23,.99));border:1px solid var(--bronze2);box-shadow:0 24px 90px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,224,155,.12),0 0 40px rgba(239,125,59,.08);animation:mpop .22s ease}
+@keyframes mpop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.panel h2{font-family:var(--font-title);font-size:20px;letter-spacing:2px;background:linear-gradient(180deg,#fff4d6 0%,#e6b355 62%,#b36b28 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.story-head{background:linear-gradient(180deg,rgba(24,50,56,.95),rgba(12,27,32,.95));border-bottom:1px solid var(--bronze)}
+.story-head .st-eyebrow{font-family:var(--font-title);letter-spacing:2px}
+.story-head h2{background:linear-gradient(180deg,#fff4d6 0%,#e6b355 62%,#b36b28 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:var(--font-title);font-size:20px;letter-spacing:2px}
+.story-panel{background:linear-gradient(180deg,#12282e,#081318);border:1px solid var(--bronze2)}
+.stage-narr{color:#ece2ca;border-left:3px solid var(--gold);background:linear-gradient(90deg,rgba(26,50,54,.85),rgba(10,22,26,.35));font-family:var(--font-title);font-size:15.5px;letter-spacing:.4px}
+.stage-dlg .sav{background:radial-gradient(circle at 36% 30%,#2c5560,#0c1b20);border:1px solid var(--bronze2);box-shadow:0 0 16px rgba(239,125,59,.25),inset 0 0 10px rgba(239,125,59,.18)}
+.stage-dlg .sname{font-family:var(--font-title);color:var(--gold2);letter-spacing:2px}
+.stage-dlg .stext{background:linear-gradient(180deg,rgba(20,44,50,.95),rgba(10,24,28,.96));border:1px solid rgba(198,158,88,.4);color:#f4ecd8;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.stage-dlg.me .stext{background:linear-gradient(180deg,rgba(58,42,20,.92),rgba(28,20,10,.95));border-color:var(--bronze2)}
+.story-foot{background:rgba(7,17,21,.96);border-top:1px solid var(--bronze)}
+/* 背包格子 / 卡片格 / 百炼炉 */
+.inv{background:linear-gradient(180deg,rgba(22,46,52,.92),rgba(9,22,26,.95));border-color:rgba(198,158,88,.3)}
+.inv.q-极{border-color:var(--gold);background:linear-gradient(180deg,#3a2c14,#1a1409);box-shadow:0 0 12px rgba(230,179,85,.28)}
+.inv .iq{background:rgba(4,10,12,.85);border-color:rgba(198,158,88,.35);color:#d6c59b}
+.gcard{background:linear-gradient(180deg,rgba(21,44,50,.9),rgba(9,22,26,.94));border:1px solid var(--bronze);box-shadow:inset 0 1px 0 rgba(255,224,155,.06),0 4px 12px rgba(0,0,0,.3)}
+.gcard .gh b{font-family:var(--font-title);color:var(--gold2);letter-spacing:.5px}
+.seal{background:rgba(7,18,22,.75);border-color:rgba(198,158,88,.25)}
+.seal.open{border-color:var(--bronze2);background:linear-gradient(180deg,rgba(50,38,18,.8),rgba(20,15,9,.85));box-shadow:0 0 10px rgba(230,179,85,.15)}
+.seal.open b{font-family:var(--font-title);color:var(--gold2)}
+.plot{background:linear-gradient(180deg,rgba(20,42,48,.88),rgba(9,22,26,.92));border-color:var(--bronze)}
+.cast{background:rgba(8,20,24,.7);border-color:rgba(198,158,88,.25)}.cast b{font-family:var(--font-title);color:var(--gold2)}
+.battlelog{background:rgba(4,12,15,.92);border-color:rgba(198,158,88,.35);color:#d9e4da}
+.ptag{background:rgba(8,20,24,.85);border-color:rgba(198,158,88,.35)}.ptag.me{border-color:var(--bronze2);color:var(--gold2)}.ptag.foe{border-color:rgba(240,101,83,.6);color:#ffb0a3}
+.choicecard{background:linear-gradient(180deg,rgba(30,46,58,.92),rgba(12,20,28,.95));border-color:#5a4f8c}
+.linkbtn{color:#cbb98f;text-decoration-color:rgba(230,179,85,.5)}
+/* 标题 / 开机画面：金色渐变题字 + 炉火光环 */
+.title-scr{background:radial-gradient(circle at 50% 34%,rgba(239,125,59,.16) 0%,transparent 42%),radial-gradient(ellipse at 50% 20%,#12292f 0%,#071013 66%)}
+.title-logo{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:56px;background:radial-gradient(circle at 50% 44%,rgba(239,125,59,.36),rgba(10,22,26,.25) 66%);border:1px solid var(--bronze2);box-shadow:0 0 46px rgba(239,125,59,.38),inset 0 0 28px rgba(239,125,59,.24);animation:breatheHalo 2.6s ease-in-out infinite alternate;position:relative}
+.title-logo::before{content:"";position:absolute;inset:-13px;border-radius:50%;border:1px dashed rgba(230,179,85,.55);animation:slowspin 18s linear infinite}
+.title-logo::after{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px solid rgba(230,179,85,.18)}
+@keyframes breatheHalo{from{box-shadow:0 0 30px rgba(239,125,59,.32),inset 0 0 20px rgba(239,125,59,.2)}to{box-shadow:0 0 58px rgba(255,198,92,.62),inset 0 0 30px rgba(255,198,92,.34)}}
+@keyframes slowspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.title-scr h1,.boot h1{font-family:var(--font-title);font-size:40px;letter-spacing:12px;text-indent:12px;background:linear-gradient(180deg,#fff4d6 0%,#e6b355 58%,#b36b28 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 16px rgba(0,0,0,.7));text-shadow:none}
+.title-scr .tsub{font-family:var(--font-title);color:#8fe8cb;letter-spacing:5px;font-size:13.5px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.title-scr .ttag{color:#c9bda0;font-family:var(--font-title);letter-spacing:1px}
+.tbtn{border:1px solid var(--bronze);background:linear-gradient(180deg,rgba(26,52,58,.94),rgba(11,24,28,.96));box-shadow:inset 0 1px 0 rgba(255,224,155,.14),0 6px 18px rgba(0,0,0,.4);border-radius:11px;position:relative;overflow:hidden}
+.tbtn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--gold2),rgba(230,179,85,.15))}
+.tbtn b{font-family:var(--font-title);letter-spacing:4px;font-size:16px}
+.tbtn.primary{background:linear-gradient(180deg,#7a3a1d 0%,#4a1e10 58%,#2e1209 100%);border-color:rgba(242,179,77,.9);box-shadow:inset 0 1px 0 rgba(255,219,148,.45),0 0 20px rgba(239,125,59,.34)}
+.tbtn.primary b{color:#ffe7b6}
+.tbtn:active{transform:translateY(1px) scale(.99);border-color:var(--gold2)}
+.title-foot{color:#6f8179}
+.boot{background:radial-gradient(480px 340px at 50% 36%,#1a3a34 0%,#071013 68%)}
+.boot .bflame{width:132px;height:132px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:56px;background:radial-gradient(circle at 50% 44%,rgba(239,125,59,.36),rgba(10,22,26,.25) 66%);border:1px solid var(--bronze2);box-shadow:0 0 46px rgba(239,125,59,.38),inset 0 0 28px rgba(239,125,59,.24);animation:breatheHalo 1.8s ease-in-out infinite alternate}
+.boot .bflame{filter:none;transform:none}
+.boot .bsub{font-family:var(--font-title);letter-spacing:5px;color:#8fe8cb}
+.boot .bbar{height:9px;border-radius:6px;border-color:var(--bronze2);background:#051014}
+.boot .bbar i{background:linear-gradient(90deg,#9a5a22,#e6b355 55%,#ffe6a6);box-shadow:0 0 10px rgba(230,179,85,.55)}
+.boot .bstat{font-family:var(--font-title);color:#d6c59b;letter-spacing:2px}
+.mbtn{border-color:var(--bronze);background:linear-gradient(180deg,rgba(22,46,52,.94),rgba(10,23,27,.96))}
+.mbtn b{font-family:var(--font-title);letter-spacing:1px}
+.mbtn span{color:#a9b8ae}
+.chip{background:rgba(8,20,24,.8);border-color:rgba(198,158,88,.3)}
+.chip.on{background:linear-gradient(180deg,#3a2c14,#1c1409);border-color:var(--bronze2);color:var(--gold2)}
+.hint{color:#a9b8ae}
+.kv span{color:#a9b8ae}
+.setrow{border-bottom-color:rgba(198,158,88,.22)}
+.toast{background:rgba(8,20,24,.8);border-color:rgba(198,158,88,.22);color:#cfd8cc}
+.toast.q{border-left-color:var(--gold2);color:#f4e0ae}
+.toast.ev{border-left-color:var(--blue);color:#c4dcf0}
+.toast.cv{border-left-color:var(--purple);color:#ddd0ff}
+/* 战斗弹窗：轻微震屏 & 高亮 */
+.battlelog .hl{color:#ffe09a;text-shadow:0 0 8px rgba(230,179,85,.35)}
+.result-win{font-family:var(--font-title);color:#9fe8cb;letter-spacing:1px}
+.result-lose{font-family:var(--font-title);color:#ffaba0;letter-spacing:1px}
+.report-grid .rp{background:rgba(8,20,24,.8);border-color:rgba(198,158,88,.25)}
+.report-entries{background:rgba(4,12,15,.9);border-color:rgba(198,158,88,.3);color:#d5deD4}
+.chron-year{color:var(--gold2);border-bottom-color:rgba(198,158,88,.35);font-family:var(--font-title)}
+.chron-line{border-left-color:rgba(198,158,88,.25);color:#c3d0c6}
+.chron-line.q{border-left-color:var(--gold2);color:#f4e0ae}
+.rl{background:rgba(7,18,22,.7);border-color:rgba(198,158,88,.25)}
+.rl.cur{border-color:var(--gold2);background:linear-gradient(180deg,#33270f,#1a1409);box-shadow:0 0 12px rgba(230,179,85,.2)}
+.rl b{font-family:var(--font-title)}
+.tseal{font-family:var(--font-title);font-size:11px;letter-spacing:4px;color:#ffe1a0;padding:3px 16px;border:1px solid rgba(230,179,85,.55);border-radius:99px;background:rgba(92,42,18,.45);margin-bottom:10px;box-shadow:0 0 14px rgba(239,125,59,.18)}
+.tquote{font-family:var(--font-title);font-size:12px;color:#b9c7bd;margin-top:9px;text-align:center;font-style:italic;letter-spacing:.5px;padding:0 8px}
+</style>
+</head>
+<body>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<div id="ambientGlow" aria-hidden="true"></div>
+<div id="app">
+  <header id="hud"></header>
+  <div id="main">
+    <div class="pane" id="pane"></div>
+    <div id="actionbar"></div>
+    <nav id="tabs"></nav>
+  </div>
+</div>
+<div id="modal"></div>
+
+<script>window.SIM_DATA = /*__DATA__*/null;</script>
+<script>/*__ENGINE__*/</script>
+<script>
+(function(){
+  'use strict';
+  var Sim = window.Sim, D = Sim.D();
+  var st = null, tab = 'action', lastMsg = '', endedDismissed = false, LS_KEY = 'baimai_sim_save_v3';
+  var roll = null, rollLeft = 3;
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function pct(a,b){ return Math.max(0, Math.min(100, b>0? a/b*100:0)); }
+  var PLANE_ICON = { renjie:'🏘️', lingjie:'🌊', shenjie:'⚔️', xianjie:'☁️', guixu:'🕳️' };
+  var LOC_ICON = { 'loc-qingwuwu':'🏘️','loc-qixiashan':'⛩️','loc-danxiacheng':'🏯','loc-dihuoku':'🌋','loc-huangguyuan':'🏜️','loc-tiangong-qizhong':'⚒️','loc-tianxucheng':'🌁','loc-xuanming-chaotan':'🏖️','loc-lingdu':'🌆','loc-fuguanghai':'🐋','loc-wanqilin':'🌳','loc-tiangong-cange':'🏚️','loc-jiujingwu':'⚓','loc-shenhuang':'🗡️','loc-shoulingyuan':'🌾','loc-hengGuang':'🏯','loc-tianxu-zhushu':'⚙️','loc-qingchenxiang':'🏮','loc-wanludian':'🔥','loc-guixu-waihuan':'🌫️','loc-guixu-luxin':'🕳️','loc-shengxiantai-zhutai':'🗼' };
+  var ITEM_EMOJI = { 'CAO-001':'🌿','CAO-002':'🌸','CAO-003':'🌾','CAO-004':'🌱','CAO-005':'🪴','CAO-006':'🍀','CAO-007':'🍃','CAO-008':'🍄','CAO-009':'🌼','CAO-010':'🌿','CAO-011':'🌻','CAO-012':'🌿','CAO-013':'🍃','CAO-014':'🌿','CAO-015':'🍃','CAO-016':'🍎','CAO-017':'🍄','CAO-018':'🪵','CAO-019':'🌿','CAO-075':'💧','CAO-076':'❄️','CAO-083':'🪨','HUI-01':'♻️','HUI-02':'🧱','HUI-03':'⛏️','HUI-04':'🦴','HUI-05':'🪨','DAN-001':'💊','DAN-002':'💊','DAN-003':'🧼','DAN-004':'🔵','DAN-005':'🔹','DAN-009':'🦴','DAN-010':'🧘','DAN-011':'💠','DAN-017':'🔶','DAN-019':'🧹','DAN-025':'🔱','DAN-033':'👶','DAN-040':'💗','DAN-041':'🔮','DAN-049':'🌀','DAN-054':'☯️','DAN-061':'🌙','DAN-062':'⏳','DAN-064':'🪬','DAN-057':'🧿','DAN-059':'🛡️','DAN-067':'🔥','FU-001':'🔥','FU-010':'🛡️','FU-011':'🧘','FU-019':'⚡','FU-020':'🗡️','FU-022':'⛓️','MAT-FUZHI':'📜','MAT-LINGMO':'🖋️','SHI-01':'🍚','SHI-02':'🍲','SHI-03':'🍵','SHI-04':'🍡' };
+  function itemIcon(id){ if (ITEM_EMOJI[id]) return ITEM_EMOJI[id]; var p = String(id).split('-')[0]; return ({ DAN:'💊', CAO:'🌿', HUI:'♻️', FU:'🧧', MAT:'📜', SHI:'🍚', BAO:'💎', XG:'📘', SF:'📖', HY:'🔥', CH:'🐾', LT:'🌟' })[p] || '📦'; }
+  function itemCat(id){ if (id.indexOf('DAN-') === 0) return '丹药'; if (id.indexOf('CAO-') === 0) return '灵草'; if (id.indexOf('HUI-') === 0) return '回元灰'; if (id.indexOf('FU-') === 0) return '灵符'; return '其他'; }
+  function itemDesc(id){
+    var arr = D.items_pills.pills.concat(D.items_herbs.herbs, D.fu.talismans, D.foods.foods, D.fu.materials, D.items_treasures.treasures);
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i].desc || '';
+    return '';
+  }
+  var QCLS = { '下':'q-下','中':'q-中','上':'q-上','极':'q-极','绝':'q-绝','神':'q-神' };
+  function showItemModal(key){
+    var pp = key.split('@'), id = pp[0], q2 = pp[1], n2 = st.inv[key] || 0;
+    if (!n2) { render(); return; }
+    var pill = D.items_pills.pills.filter(function(x){ return x.id === id; })[0];
+    var fud = D.fu.talismans.filter(function(x){ return x.id === id; })[0];
+    var food = D.foods.foods.filter(function(x){ return x.id === id; })[0];
+    var desc = itemDesc(id) || '——';
+    var btns = '';
+    if (pill && pill.type !== 'break' && pill.type !== 'cultivate') btns += '<button class="btn gold" id="imUse">服用 1</button>';
+    if (fud && id === 'FU-011') btns += '<button class="btn gold" id="imUse">使用 1</button>';
+    if (food) btns += '<button class="btn gold" id="imUse">食用 1</button>';
+    var qtag = (q2 === '极' || q2 === '绝' || q2 === '神') ? 'gold' : (q2 === '上' ? 'blue' : '');
+    var h = '<div class="overlay"><div class="panel" style="max-width:420px"><h2>' + itemIcon(id) + ' ' + esc(Sim.nameOf(id)) + '</h2>' +
+      '<div class="item-detail"><div class="idi">' + itemIcon(id) + '</div><div><span class="tag ' + qtag + '">' + esc(q2) + '品</span> <span class="tag">' + itemCat(id) + '</span><div class="small" style="margin-top:3px">编号 ' + esc(id) + ' ｜ 持有 ×' + n2 + '</div></div></div>' +
+      '<p>' + esc(desc) + '</p>' +
+      '<div class="bigbtns"><button class="btn" id="imClose">关闭</button>' + btns + '</div></div></div>';
+    $('modal').innerHTML = h;
+    $('imClose').onclick = closeModal;
+    var ub = $('imUse');
+    if (ub) ub.onclick = function(){
+      var r = pill ? Sim.usePill(st, id) : (fud ? Sim.useTalisman(st, id) : Sim.useFood(st, id));
+      if (r && r.msg) lastMsg = r.msg;
+      closeModal(); render();
+    };
+  }
+  var bagFilter = '全部';
+  var TABS = [['action','🏠','主页'],['me','🧬','修士'],['bag','🎒','背包'],['quest','📜','任务'],['chronicle','📖','编年史']];
+  var SUBS = ['furnace','alchemy','abode','sect','market','tech','codex'];
+  var SUBTITLE = { furnace:'🫕 百炼炉', alchemy:'🧪 炼丹 · 制符', abode:'🏠 洞府归庐', sect:'🏯 百炼宗', market:'🏪 坊市', tech:'📿 功法 · 灵宝', codex:'🗂️ 图鉴' };
+  function ageOf(s){ return Math.floor(s.age); }
+  function fmtTime(xun){ var d = (xun || 0) * 10; var y = Math.floor(d / 120), r = d % 120; return y > 0 ? (y + ' 年 ' + r + ' 天') : (r + ' 天'); }
+  function fmtDay(xun){ return ((xun || 0) * 10) + ' 天'; }
+
+  // ================= 开局抽卡 =================
+  function wpick(arr, wf){ var tot = 0, i; for (i=0;i<arr.length;i++) tot += wf(arr[i]); var r = Math.random()*tot; for (i=0;i<arr.length;i++){ r -= wf(arr[i]); if (r <= 0) return arr[i]; } return arr[arr.length-1]; }
+  function doRoll(){
+    var O = D.origins;
+    roll = {
+      name: (roll && roll.name) || '无名修士',
+      origin: wpick(O.origins, function(){ return 1; }).id,
+      rootGrade: wpick(O.rootGrades, function(g){ return g.weight; }).id,
+      capacity: wpick(['小','中','大','海'], function(c){ return O.capacityWeights[c]; }),
+      physique: wpick(O.physiques.filter(function(p){return p.weight>0;}), function(p){ return p.weight; }).id
+    };
+  }
+  function gradeTag(g){
+    var cls = g.id==='tian' ? 'gold' : (g.id==='shang' ? 'purple' : (g.id==='zhongshang' ? 'blue' : (g.id==='yi' ? 'purple' : (g.id==='bo' ? 'red' : ''))));
+    return '<span class="tag '+cls+'">'+esc(g.name)+'</span>';
+  }
+  function renderRoll(){
+    var O = D.origins;
+    var o = O.origins.filter(function(x){return x.id===roll.origin;})[0];
+    var g = O.rootGrades.filter(function(x){return x.id===roll.rootGrade;})[0];
+    var p = O.physiques.filter(function(x){return x.id===roll.physique;})[0];
+    var capC = D.realms.capacity[roll.capacity];
+    var curName = document.getElementById('sName') ? document.getElementById('sName').value : (roll.name || '无名修士');
+    var html = '<div class="row"><div><label>道号</label><input id="sName" value="'+esc(curName)+'"></div></div>';
+    html += '<div class="rollcards">';
+    html += '<div class="rollcard"><div class="rt">出身</div><div class="rn">'+esc(o.name)+'</div><div class="rd">'+esc(o.skill)+'<br>+'+o.resources.stones+'灵石，'+o.resources.items.map(function(it){return esc(Sim.nameOf(it[0]))+'×'+it[1];}).join('、')+'<br>道心 护'+o.dao.护+'/问'+o.dao.问+'/容'+o.dao.容+'<br>引子：'+esc(o.hook)+'</div></div>';
+    html += '<div class="rollcard"><div class="rt">灵根（'+g.weight+'% 档）</div><div class="rn">'+gradeTag(g)+' · '+esc(roll.capacity)+'容量</div><div class="rd">效率 ×'+g.eff.toFixed(2)+'<br>纯度 '+g.purity+'<br>容量系数 ×'+capC+'（吐纳上限 '+Math.round(60*capC)+'/10 天）<br>'+esc(g.desc)+'</div></div>';
+    html += '<div class="rollcard"><div class="rt">体质词条</div><div class="rn">'+esc(p.name)+' <span class="tag">'+esc(p.rarity)+'</span></div><div class="rd">'+esc(p.desc)+'</div></div>';
+    html += '</div>';
+    html += '<div class="bigbtns"><button class="btn" id="sRoll" '+(rollLeft<=0?'disabled':'')+'>🎲 重新抽取（剩 '+rollLeft+' 次）</button><button class="btn gold" id="sGo">⚔️ 以此身份入道</button></div>';
+    $('rollArea').innerHTML = html;
+    $('sRoll').onclick = function(){ if (rollLeft<=0) return; rollLeft--; var nm = document.getElementById('sName').value; doRoll(); if (nm) roll.name = nm; renderRoll(); };
+    $('sGo').onclick = function(){ var nm = document.getElementById('sName').value || '无名修士'; st = Sim.newGame({mode:'sandbox', name:nm, origin:roll.origin, rootGrade:roll.rootGrade, capacity:roll.capacity, physique:roll.physique}); afterNew(); };
+  }
+  // ================= 设置 / 开机动画 / 标题画面 =================
+  var settings = { speed: 36, autoSave: true };
+  var SET_KEY = 'baimai_sim_settings_v1';
+  try { var _sv = JSON.parse(localStorage.getItem(SET_KEY) || 'null'); if (_sv) { if (_sv.speed != null) settings.speed = _sv.speed; if (_sv.autoSave != null) settings.autoSave = _sv.autoSave; } } catch(e){}
+  function persistSettings(){ try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch(e){} }
+  function readSave(){ try { var raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
+  function saveText(s){ if (!s) return ''; var loc = D.world.locations.filter(function(l){ return l.id === s.loc; })[0]; return 'Lv' + s.lv + ' ' + Sim.lvlOf(s.lv).stage + ' · ' + (loc ? loc.name : '') + ' · 入道 ' + fmtTime(s.totalXun); }
+  function doAutoSave(){ if (!settings.autoSave || !st) return; try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch(e){} }
+  var bootTimer = null, bootTimer2 = null;
+  function showBoot(){
+    $('modal').innerHTML = '<div class="boot" id="bootScr"><div class="bflame">🫕</div><h1>百脉一炉</h1><div class="bsub">八封百炼炉 · 修仙模拟器</div><div class="bbar"><i id="bootBar"></i></div><div class="bstat" id="bootStat">点燃丹炉…</div><div class="bskip">点一下跳过</div><div class="bver">v1.0 · 纯网页单机 · 本地存档</div></div>';
+    var steps = ['点燃丹炉…', '铺开四界一墟…', '清点灵草丹药…', '唤醒灰团…', '炉火已旺，请入道'];
+    var t0 = Date.now(), si = 0, done = false;
+    function finish(){ if (done) return; done = true; if (bootTimer) clearInterval(bootTimer); bootTimer = null; showTitle(); }
+    $('bootScr').onclick = finish;
+    bootTimer = setInterval(function(){
+      var elapsed = Date.now() - t0;
+      var p = Math.min(100, Math.round(elapsed / 1500 * 100));
+      var bar = $('bootBar'); if (bar) bar.style.width = p + '%';
+      var ni = Math.min(steps.length - 1, Math.floor(p / 22));
+      if (ni !== si) { si = ni; var stat = $('bootStat'); if (stat) stat.textContent = steps[si]; }
+      if (p >= 100) finish();
+    }, 70);
+  }
+  function showTitle(){
+    var sv = readSave(); var has = !!sv;
+    $('modal').innerHTML = '<div class="title-scr">' +
+      '<div class="tseal">道炉 · 谱外第一</div>' +
+      '<div class="title-logo">🫕</div><h1>百脉一炉</h1><div class="tsub">八封归元 · 灵机守恒 · 修仙模拟</div>' +
+      '<div class="tquote">“灵机不会凭空来，也不会凭空走——你只是把它换了个地方放。”</div>' +
+      '<div class="ttag">五行杂灵根 · 退婚受辱 · 没落青芜宗<br>丹炉殿那口没人要的破炉，认了它的炉主</div>' +
+      '<div class="title-menu">' +
+        '<button class="tbtn primary" id="tContinue"' + (has ? '' : ' disabled') + '><b>▶ 继续修行</b><span>' + (has ? esc(saveText(sv)) : '暂无存档') + '</span></button>' +
+        '<button class="tbtn" id="tNew"><b>✨ 新的开始</b><span>' + (has ? '重新入道（会覆盖自动存档）' : '正典沈渡 / 沙盒修士') + '</span></button>' +
+        '<button class="tbtn" id="tSet"><b>⚙️ 设置</b><span>文字速度 ' + (settings.speed === 0 ? '瞬显' : (settings.speed <= 20 ? '快' : (settings.speed <= 40 ? '中' : '慢'))) + ' · 自动存档 ' + (settings.autoSave ? '开' : '关') + '</span></button>' +
+        '<button class="tbtn" id="tAbout"><b>📖 关于本作</b><span>世界观 · 玩法 · 制作说明</span></button>' +
+      '</div>' +
+      '<div class="title-foot">v1.0 · 纯网页单机 · 双击即玩 · 存档保存在本机浏览器</div>' +
+      '</div>';
+    $('tContinue').onclick = function(){ if (!has) return; loadGame(); };
+    $('tNew').onclick = function(){ showStart(); };
+    $('tSet').onclick = function(){ showSettings(false); };
+    $('tAbout').onclick = function(){ showAbout(false); };
+  }
+  function showSettings(fromGame){
+    var sp = settings.speed;
+    function spBtn(v, label){ return '<button class="chip ' + (sp === v ? 'on' : '') + '" data-spd="' + v + '">' + label + '</button>'; }
+    $('modal').innerHTML = '<div class="overlay"><div class="panel" style="max-width:440px"><h2>⚙️ 设置</h2>' +
+      '<div class="setrow"><span>剧情文字速度</span><span class="opts">' + spBtn(0, '瞬显') + spBtn(18, '快') + spBtn(36, '中') + spBtn(60, '慢') + '</span></div>' +
+      '<div class="setrow"><span>自动存档（每次行动后存入本机）</span><span class="opts"><button class="chip ' + (settings.autoSave ? 'on' : '') + '" id="setAuto">' + (settings.autoSave ? '已开启' : '已关闭') + '</button></span></div>' +
+      '<p class="small" style="margin-top:8px">存档只保存在本机浏览器里（localStorage），不会上传。文字速度对剧情对话的打字机生效，点“下一句”可直接跳到下一句；战斗自动按策略结算并给出逐回合战报。</p>' +
+      '<div class="bigbtns"><button class="btn" id="setBack">' + (fromGame ? '返回游戏' : '返回标题') + '</button><button class="btn gold" id="setSave">保存并返回</button></div></div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-spd]'), function(el){ el.onclick = function(){ settings.speed = +el.getAttribute('data-spd'); persistSettings(); showSettings(!!fromGame); }; });
+    $('setAuto').onclick = function(){ settings.autoSave = !settings.autoSave; persistSettings(); showSettings(!!fromGame); };
+    $('setBack').onclick = function(){ persistSettings(); if (fromGame) closeModal(); else showTitle(); };
+    $('setSave').onclick = function(){ persistSettings(); if (fromGame) closeModal(); else showTitle(); };
+  }
+  function showAbout(fromGame){
+    $('modal').innerHTML = '<div class="overlay"><div class="panel" style="max-width:470px"><h2>📖 关于《百脉一炉》</h2>' +
+      '<p class="small" style="line-height:1.85">灵机守恒的世界：人界 → 灵界 → 神界 → 仙界 → 归墟；九境 × 每境 10 级 = 90 级（炼气→筑基→金丹→元婴→化神→炼虚→合体→大乘→渡劫）。<br>你是五行杂灵根的沈渡：验脉受辱、退婚逐出，被没落的青芜宗收留；丹炉殿的破炉认主——炉解、炉铸、丹印、炉灰催生、人炉合一。炉子不凭空生能：灵机不会凭空来，也不会凭空走。</p>' +
+      '<p class="small" style="line-height:1.85">· 时间按天算（1 年 = 120 天）；每 10 天恢复 2 点精力🔋：普通行动 1 精力、Boss/道试/守城 2 精力，可「直接过这 10 天」或「⏩ 快进（按天）」。<br>· 25 章主线 + 59 段剧情（含序章/打脸/强敌压制/4 段同伴羁绊夜话）+ 三结局（续灯/断梯/共炉）。<br>· 纯原生 HTML/JS/JSON，无依赖、无联网；存档在本地浏览器。</p>' +
+      '<div class="bigbtns"><button class="btn gold" id="abOk">' + (fromGame ? '返回游戏' : '返回标题') + '</button></div></div></div>';
+    $('abOk').onclick = function(){ if (fromGame) closeModal(); else showTitle(); };
+  }
+  function showGameMenu(){
+    $('modal').innerHTML = '<div class="overlay"><div class="panel" style="max-width:430px"><h2>☰ 菜单</h2>' +
+      '<div class="menu-list">' +
+        '<button class="mbtn" id="mnSave"><b>💾 存档</b><span>手动保存到本机（自动存档默认也开着）</span></button>' +
+        '<button class="mbtn" id="mnLoad"><b>📂 读档</b><span>读取本机最近的存档</span></button>' +
+        '<button class="mbtn" id="mnSet"><b>⚙️ 设置</b><span>剧情文字速度 · 自动存档</span></button>' +
+        '<button class="mbtn" id="mnTitle"><b>🏠 返回标题</b><span>进度已自动保存，可在标题「继续修行」读回</span></button>' +
+        '<button class="mbtn" id="mnAbout"><b>📖 关于本作</b><span>世界观 · 玩法说明</span></button>' +
+      '</div>' +
+      '<div class="bigbtns"><button class="btn" id="mnClose">关闭</button></div></div></div>';
+    $('mnSave').onclick = function(){ try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch(e){} lastMsg = '已存档（本机）。'; closeModal(); render(); };
+    $('mnLoad').onclick = function(){ loadGame(); };
+    $('mnSet').onclick = function(){ showSettings(true); };
+    $('mnTitle').onclick = function(){ closeModal(); startOver(); };
+    $('mnAbout').onclick = function(){ showAbout(true); };
+    $('mnClose').onclick = closeModal;
+  }
+  function showStart(){
+    var hasSave = false; try { hasSave = !!localStorage.getItem(LS_KEY); } catch(e){}
+    rollLeft = 3; roll = null; doRoll();
+    $('modal').innerHTML = '<div class="overlay"><div class="panel" style="max-width:780px">' +
+      '<h2>⛰️ 百脉一炉</h2><p class="small"><b>废柴开局 · 神器认主 · 四界一墟</b>：天生五行杂灵根，被当众退婚、判为废籍；雨夜被没落的青芜宗收留，在丹炉殿捡到一口没人要的破炉——炉灵觉醒，竟是古称“八封炉”、民间误传的“老君八卦炉”！人炉合一，炼废料、铸灵宝、催灵草，从杂役弟子一路修到渡劫圆满。<b>九境 × 每境 10 级 = 90 级</b>（炼气→筑基→金丹→元婴→化神→炼虚→合体→大乘→渡劫）。</p>' +
+      '<div class="bigbtns" style="margin:12px 0">' +
+        '<button class="bigcard gold" id="sCanon"><b>🧙 正典 · 沈渡</b><span>剧情模式：五行杂灵根 → 退婚受辱 → 青芜宗杂役 → 丹炉殿破炉认主 → 人炉合一。25 章主线 + 一句一屏的剧情演出。</span></button>' +
+        '<button class="bigcard" id="sCustom"><b>🎲 沙盒 · 自建修士</b><span>抽出身 / 灵根 / 容量 / 体质（可重抽 3 次），同样被青芜宗收留、走同一条 25 章世界线。</span></button>' +
+      '</div>' +
+      '<div class="bigbtns" style="margin:0 0 8px">' +
+        (hasSave ? '<button class="btn" id="sLoad">📂 读取本地存档</button>' : '') +
+        '<button class="btn" id="sDemo">🎬 自动演示一局（只读，不动存档）</button>' +
+      '</div>' +
+      '<div id="rollArea"></div>' +
+      '<p class="small" style="margin-top:12px">📅 时间按<b>天</b>算：1 年 = 120 天（春夏秋冬每季 30 天）。每 10 天恢复 2 点<b>精力</b>🔋：普通行动耗 1 点、Boss/道试/守城耗 2 点；精力用完自动过去 10 天。觉得慢可随时「⏭ 直接过这 10 天」或「⏩ 快进」跳时间（只走时间，不白给修为）。<br>开局 Lv1（炼气一层）：只有采药与休整；跟着主线逐步解锁 修炼 → 历练/坊市 · 百炼炉（炉解/药圃）→ 炼丹·制符·炉铸炼器 → 淬体 → 洞府·灵田 → 宗门。<br>手机竖屏操作：顶部看状态；底部只留 5 个基础标签 🏠主页 / 🧬修士 / 🎒背包 / 📜任务 / 📖编年史；百炼炉、炼丹、坊市、功法、洞府、宗门、图鉴 都摆在主页的「🏘️ 百艺入口」里，已激活排前、未解锁显示 🔒 与条件。每章主线推进时弹出剧情对话（一句一屏，点画面换下一句），已看剧情可在「📖 编年史」回放。</p>' +
+      '</div></div>';
+    $('sCanon').onclick = function(){ st = Sim.newGame({mode:'story'}); afterNew(); };
+    $('sCustom').onclick = function(){ roll.name = '无名修士'; renderRoll(); };
+    if (hasSave) $('sLoad').onclick = function(){ loadGame(); };
+    $('sDemo').onclick = showDemo;
+  }
+  function showDemo(){
+    var tmp = Sim.newGame({ mode: 'story' });
+    var r = Sim.autoPlay(tmp, { ending: 'gonglu' });
+    var e = D.endings.endings.filter(function(x){ return x.id === tmp.ending; })[0] || { title: '演示', text: '' };
+    $('modal').innerHTML = '<div class="overlay"><div class="panel"><h2>🎬 自动演示（只读）</h2>' +
+      '<p class="small">这是“只看不玩”的演示：用一份临时存档自动从 Lv1 跑到 Lv90，不会修改你的当前存档。</p>' +
+      '<div class="report-grid"><span class="rp">步数 <b>' + r.steps + '</b></span><span class="rp">Lv<b>' + tmp.lv + '</b> ' + esc(Sim.lvl(tmp).stage) + '</span><span class="rp">历经 <b>' + fmtTime(tmp.totalXun) + '</b></span><span class="rp">战斗 <b>' + tmp.stats.fights + '</b> 场</span><span class="rp">破境 <b>' + tmp.stats.breaks + '</b> 次</span><span class="rp">剧情 <b>' + Object.keys(tmp.seenScenes || {}).length + '</b> 段</span></div>' +
+      '<p><b>' + esc(e.title) + '</b>：' + esc((e.text || '').slice(0, 140)) + '…</p>' +
+      '<div class="report-entries">' + tmp.log.slice(-8).map(function(l){ return '<div>[' + fmtDay(l.xun) + '] ' + esc(l.text.slice(0, 80)) + '</div>'; }).join('') + '</div>' +
+      '<div class="bigbtns"><button class="btn gold" id="dOk">关闭并返回</button></div></div></div>';
+    $('dOk').onclick = function(){ showStart(); };
+  }
+  function afterNew(){ endedDismissed = false; $('modal').innerHTML=''; Sim.checkQuests(st); tab='action'; lastTab=null; lastMsg=''; render(); pumpModal(); }
+  function startOver(){ st = null; lastMsg=''; lastTab=null; $('modal').innerHTML=''; showTitle(); }
+
+  // ================= 渲染入口 =================
+  var lastTab = null;
+  function render(){ if (!st) { showTitle(); return; } if (lastTab !== tab) { lastTab = tab; var paneEl = $('pane'); if (paneEl) paneEl.scrollTop = 0; } renderHUD(); renderTabs(); renderPane(); renderActionBar(); doAutoSave(); }
+  function renderHUD(){
+    var S = Sim.stats(st), L = Sim.lvl(st), ap = Sim.apOf(st), apMax = st.apMax || 2;
+    var h = '<div class="hud-top">' +
+      '<div class="havatar">🧑</div>' +
+      '<div class="hwho"><div class="hname">' + esc(st.name) + '</div><div class="htag">Lv' + st.lv + '/90 · ' + esc(L.stage) + '</div></div>' +
+      '<button class="apchip" id="apChip" title="精力（点我看说明）">🔋 精力 <b>' + ap + '</b>/' + apMax + '</button>' +
+      '<button class="hbtn menubtn" id="btnMenu" title="菜单">☰</button>' +
+      '</div>' +
+      '<div class="hud-exp"><div class="expbar"><i style="width:' + pct(st.exp, L.expNext || 1) + '%"></i></div><span class="expnum">修为 ' + (L.expNext ? Math.floor(st.exp) + ' / ' + L.expNext : '圆满') + '</span></div>' +
+      '<div class="hud-grid">' +
+      '<div class="hpill" title="气血"><span>❤️</span><b>' + st.hp + '</b>/' + S.hpMax + '</div>' +
+      '<div class="hpill" title="灵力"><span>✦</span><b>' + st.mp + '</b>/' + S.mpMax + '</div>' +
+      '<div class="hpill" title="承载负荷"><span>⚖️</span><b>' + Math.round(st.load / S.safeLoad * 100) + '%</b></div>' +
+      '<div class="hpill" title="丹毒"><span>☠️</span><b>' + st.toxin + '</b>/3</div>' +
+      '<div class="hpill" title="灵石"><span>◈</span><b>' + st.stones + '</b></div>' +
+      '<div class="hpill" title="年龄/寿元"><span>⏳</span><b>' + ageOf(st) + '</b>/' + st.lifespan + '岁</div>' +
+      '<div class="hpill wide" title="节气·灵潮"><span>🌿</span><b>' + esc(Sim.seasonName(st)) + ' · ' + esc(Sim.tideName(st)) + '</b><i>入道 ' + fmtTime(st.totalXun) + '</i></div>' +
+      '</div>';
+    $('hud').innerHTML = h;
+    $('btnMenu').onclick = showGameMenu;
+    var apChip = $('apChip'); if (apChip) apChip.onclick = showAPModal;
+  }
+  function showAPModal(){
+    var ap = Sim.apOf(st), apMax = st.apMax || 2;
+    $('modal').innerHTML = '<div class="overlay"><div class="panel" style="max-width:440px"><h2>🔋 精力（' + ap + ' / ' + apMax + '）</h2>' +
+      '<p>顶栏右上角的 🔋 是你这几天的<b>精力</b>（不是自动通关按钮；自动演示在开局面板，只读不改档）。</p>' +
+      '<p class="small" style="line-height:1.8">📅 <b>时间按天算：1 年 = 120 天</b>（春夏秋冬每季 30 天）。游戏每 10 天为一轮：每过 10 天，年龄 +1/12 岁，节气/灵潮/药圃生长/随机事件各结算一次；寿元按“岁”算。</p>' +
+      '<p class="small" style="line-height:1.8">· 每 10 天恢复 <b>' + apMax + ' 点精力</b>：用完自动过去 10 天并回满。<br>' +
+      '· 普通行动耗 <b>1 精力</b>：修炼、采药、淬体、历练、休整、炉解、炉铸、炼丹、制符、播种、撒灰、收获等。<br>' +
+      '· 重行动耗 <b>2 精力</b>：挑战 Boss、道试突破、守城战。<br>' +
+      '· 想跳时间：回「🏠 主页」→「🔋 行动安排」右上角：<b>⏭ 直接过这 10 天</b> = 不花剩余精力直接过 10 天；<b>⏩ 快进</b> = 连过 10 天 / 30 天 / 120 天(1年) / 360 天(3年)，只走时间，不白拿修为，遇抉择停下。</p>' +
+      '<div class="bigbtns"><button class="btn gold" id="apOk">知道了</button></div></div></div>';
+    $('apOk').onclick = closeModal;
+  }
+  function showSkipModal(){
+    $('modal').innerHTML = '<div class="overlay"><div class="panel" style="max-width:440px"><h2>⏩ 快进时间（按天数）</h2>' +
+      '<p class="small" style="line-height:1.8">快进 = 直接连续过若干天（每次过 10 天）：只推进时间（年龄增长、节气/灵潮/药圃/随机事件照常结算），<b>不会白给修为</b>；遇到<b>抉择事件</b>或<b>寿尽</b>会自动停下。<br>想长修为请点「修炼」；想回状态点「休整」；快进适合等药圃成熟、等事件、跳过不想点的回合。</p>' +
+      '<div class="bigbtns"><button class="btn" data-skip="1">过 10 天</button><button class="btn" data-skip="3">过 30 天（约 1 月）</button><button class="btn" data-skip="12">过 120 天（1 年）</button><button class="btn" data-skip="36">过 360 天（3 年）</button></div>' +
+      '<div class="bigbtns"><button class="btn" id="skCancel">取消</button></div></div></div>';
+    $('skCancel').onclick = closeModal;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-skip]'), function(el){ el.onclick = function(){ var n = +el.getAttribute('data-skip'); closeModal(); doAct(function(){ return Sim.skipXun(st, n); }); }; });
+  }
+  function meHtml(){
+    var S = Sim.stats(st), L = Sim.lvl(st);
+    var outc = ['凡炉','灵炉','玄炉','天炉·归元'][st.furnace.tier];
+    var html = '';
+    // ---- 境界进度（全 90 级 · 九境 · 每境 10 级） ----
+    var RL = D.realms.realms.filter(function(r){ return r.lvFrom > 0; });
+    var trNow = Sim.trialInfo(st);
+    var nextTxt = '';
+    if (trNow) nextTxt = '当前道试：' + trNow.trial.name + '（Lv' + trNow.trial.atLv + ' 进入' + (RL[RL.indexOf(trNow.realm) + 1] ? RL[RL.indexOf(trNow.realm) + 1].name : '终局') + '，破境物 ' + Sim.nameOf(trNow.trial.requireItem) + '）';
+    else { var nxt = RL.filter(function(r){ return r.trial && r.trial.atLv > st.lv; })[0]; if (nxt) nextTxt = '下一道试：' + nxt.trial.name + '（Lv' + nxt.trial.atLv + ' 进入' + (RL[RL.indexOf(nxt) + 1] ? RL[RL.indexOf(nxt) + 1].name : '终局') + ' · 第' + nxt.trial.chapter + '章）'; else nextTxt = '已至终局线'; }
+    html += '<div class="card"><h3>🏔️ 境界进度 <span class="small" style="font-weight:400">全 90 级 · 九境 · 每境 10 级</span></h3>' +
+      '<div class="kv"><span>当前</span><b>Lv' + st.lv + ' / 90 · ' + esc(L.stage) + '</b></div>' +
+      '<div class="progline"><i style="width:' + pct(st.lv, 90) + '%"></i></div>' +
+      '<div class="small">已修 ' + st.lv + ' / 90 级（距满级还差 ' + (90 - st.lv) + ' 级）｜ 累计修为 ' + Math.floor(st.stats.totalExp || 0) + ' ｜ 寿元 ' + ageOf(st) + '/' + st.lifespan + ' 岁</div>' +
+      '<div class="small" style="color:#f0d79a;margin-top:2px">' + esc(nextTxt) + '</div>' +
+      '<div class="realm-ladder">';
+    RL.forEach(function(r){
+      var state = st.lv > r.lvTo ? 'done' : (st.lv >= r.lvFrom ? 'cur' : 'todo');
+      html += '<div class="rl ' + state + '"><b>' + (state === 'done' ? '✓ ' : (state === 'cur' ? '▶ ' : '')) + esc(r.name) + '</b><span>Lv' + r.lvFrom + '–' + r.lvTo + '</span><i>寿元 ' + r.lifespan + '</i></div>';
+    });
+    html += '<div class="rl ' + (st.lv >= 90 ? 'cur' : 'todo') + '"><b>' + (st.lv >= 90 ? '▶ ' : '') + '🏁 终局</b><span>Lv90</span><i>三选一</i></div>';
+    html += '</div><div class="small" style="margin-top:4px">九境 = 炼气 → 筑基 → 金丹 → 元婴 → 化神 → 炼虚 → 合体 → 大乘 → 渡劫，每境 10 级（Lv1–90）。渡劫圆满即 Lv90，在归墟炉心 / 升仙台主台迎终局。<br>历法：1 年 = 120 天（四季各 30 天）；每过 10 天年龄 +1/12 岁，寿元按“岁”计。</div></div>';
+    html += '<div class="card"><h3>🧬 六维 · 体魄</h3>' +
+      '<div class="small">力 <b>'+S.atk.toFixed(1)+'</b> ｜ 御 '+S.def.toFixed(1)+' ｜ 载 '+S.zai.toFixed(1)+' ｜ 速 '+S.su.toFixed(1)+' ｜ 识 '+S.shi.toFixed(1)+' ｜ 灵防 '+S.lingDefN.toFixed(1)+'</div>' +
+      '<div class="small">筋骨 '+Math.round(st.body.筋骨)+' ｜ 经脉 '+Math.round(st.body.经脉)+' ｜ 丹田 '+Math.round(st.body.丹田)+' ｜ 神魂 '+Math.round(st.body.神魂)+'（标准 '+2*L.A+'，上限 '+Math.round(2*L.A*1.25)+'）</div>' +
+      '<div class="small">修速 <b style="color:var(--gold2)">'+Sim.cultivationRate(st).toFixed(1)+'</b> 修为/10 天 ｜ 悟性 '+Sim.wuValue(st)+'</div>' +
+      '<div class="small">灵根：'+esc(D.origins.rootGrades.filter(function(g){return g.id===st.rootGrade;})[0].name)+' · '+st.capacity+'容量</div>' +
+      '<div class="small" style="margin-top:4px">道心：护 <b>'+st.dao.护+'</b> ｜ 问 <b>'+st.dao.问+'</b> ｜ 容 <b>'+st.dao.容+'</b> ｜ 功德 '+st.karma.gongde+' · 业力 '+st.karma.ye+'</div>' +
+      '</div>';
+    var CAST = [
+      { name: st.name, role: '掌炉人 · 五行杂灵根', emoji: '🧑', on: true, bio: '青芜宗杂役弟子，八封炉认主。五气驳杂却能容冲突——别人炼纯，他炼“逆序”。' },
+      { name: '苏青梧', role: '丹霞谷丹修 · 丹心', emoji: '🧪', on: st.companions.indexOf('苏青梧') >= 0, bio: '高傲精准的丹修，师父柳观火失踪后借住青芜宗。信条：丹不是把人当药材。' },
+      { name: '白阿离', role: '白牙部猎手 · 归灵', emoji: '🏹', on: st.companions.indexOf('白阿离') >= 0, bio: '接赏金的猎手，带着吞金貂阿团。最讨厌被叫“没用的幼契者”。' },
+      { name: '桑禾', role: '青芜宗守灵人 · 赤檀', emoji: '🌾', on: st.companions.indexOf('桑禾') >= 0, bio: '末代守灵人。不想只守着祠堂哭，也不想把自己烧成灯芯。' },
+      { name: '谢观澜', role: '天工阁弃徒 · 观照识海', emoji: '🕶️', on: st.companions.indexOf('谢观澜') >= 0, bio: '双目被蚀所伤，以布遮眼，却看得清器物与人心。嘴毒、嗜茶、手很稳。' },
+      { name: '灰团', role: '炉灵 · 炉灰精怪', emoji: '🔥', on: Sim.isUnlocked(st, 'furnace'), bio: '失忆的炉灰精怪，爱吃丹渣，说话短促：“灵机不会凭空来，也不会凭空走。”' }
+    ];
+    html += '<div class="card"><h3>👥 同行者档案 <span class="small" style="font-weight:400">羁绊剧情随主线解锁，可在编年史回放</span></h3><div class="cast-grid">';
+    CAST.forEach(function(c){ html += '<div class="cast ' + (c.on ? '' : 'lock') + '"><div class="cav">' + c.emoji + '</div><div><b>' + esc(c.name) + '</b><span class="cr">' + esc(c.role) + (c.on ? '' : ' · 尚未同行') + '</span><span class="cb">' + esc(c.bio) + '</span></div></div>'; });
+    html += '</div></div>';
+    html += '<div class="card"><h3>🎒 收集 · 炉鼎</h3>' +
+      '<div class="small">🔥 '+outc+' 耐久 '+st.furnace.durability+'/'+st.furnace.maxDurability+' ｜ 源质 '+(st.furnace.sy||0)+' ｜ 八印 '+Sim.sealsOf(st).filter(function(x){return x.open;}).length+'/8'+(st.furnace.durability<50?' <span class="tag red">裂纹×0.7</span>':'')+'</div>' +
+      '<div class="small">👥 同伴 '+st.companions.length+'/4 '+esc(st.companions.join('、')||'—')+'</div>' +
+      '<div class="small">🐾 灵宠 '+st.pets.length+'/8 ｜ 🌈 奇焰 '+st.flames.length+'/11 ｜ 🌟 四灵 '+st.spirits.length+'/4 ｜ 📿 功法 '+st.techniques.length+'</div>' +
+      (st.spirits.length ? '<div style="margin-top:3px">'+st.spirits.map(function(s){ var sp=D.items_pets.spirits.filter(function(x){return x.id===s;})[0]; return '<span class="tag jade" title="'+esc(sp.desc)+'">'+esc(sp.name)+'</span>'; }).join('')+'</div>' : '') +
+      (st.flames.length ? '<div style="margin-top:2px">'+st.flames.map(function(f){ var fl=D.items_flames.flames.filter(function(x){return x.id===f;})[0]; return '<span class="tag gold" title="'+esc(fl.desc)+'">'+esc(fl.name)+'</span>'; }).join('')+'</div>' : '') +
+      (st.buff && (st.buff.cultTurns>0 || st.buff.atkNext>0) ? '<div class="small" style="color:#9fe3c8;margin-top:3px">增益：'+(st.buff.cultTurns>0?'修速+'+Math.round(st.buff.cultPct*100)+'%（'+(st.buff.cultTurns*10)+'天） ':'')+(st.buff.atkNext>0?'下场出力+'+Math.round(st.buff.atkNext*100)+'%':'')+'</div>' : '') +
+      (Sim.envOf(st).notes.length ? '<div class="small" style="color:#f0a99c;margin-top:3px">'+esc(Sim.envOf(st).notes.join('；'))+'</div>' : '') +
+      '</div>';
+    var unlocked = Sim.unlockedLocations(st).map(function(l){return l.id;});
+    html += '<div class="card"><h3>🗺️ 四界一墟 · 行路 <span class="small" style="font-weight:400">LvXX+ 为地点建议等级</span></h3><div class="small" style="margin-bottom:4px">标签 LvXX+ 是「建议到达等级」，不是等级上限；全程 Lv1→Lv90 共 90 级（每境 10 级）。</div>';
+    D.world.planes.forEach(function(pl){
+      html += '<div class="plane">'+PLANE_ICON[pl.id]+' '+esc(pl.fullName)+' <span class="small">'+esc(pl.chapters)+'</span></div>';
+      D.world.locations.filter(function(l){ return l.plane===pl.id; }).forEach(function(l){
+        var un = unlocked.indexOf(l.id)>=0;
+        html += '<div class="loc '+(l.id===st.loc?'cur':'')+' '+(un?'':'lock')+'" '+(un?'data-loc="'+l.id+'"':'')+' title="'+esc(l.desc)+'"><span>'+(LOC_ICON[l.id]||'📍')+' '+esc(l.name)+'</span><span class="small">Lv'+l.lvMin+'+</span></div>';
+      });
+    });
+    html += '</div><div class="small" style="margin-top:6px;color:#f0d79a">🏁 终局：Lv90 渡劫圆满 → 在归墟炉心 / 升仙台主台三选一（🕯️续灯 · 🪜断梯 · 🔥共炉）</div>';
+    return html;
+  }
+  function renderTabs(){
+    $('tabs').innerHTML = TABS.map(function(t){
+      var badge = (t[0] === 'quest' && st.endingReady && !st.ended) ? '🔴' : '';
+      return '<div class="tab ' + (tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '"><span class="ti">' + t[1] + '</span><span class="tl">' + t[2] + badge + '</span></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function(el){ el.onclick = function(){ tab = el.getAttribute('data-tab'); render(); }; });
+  }
+  function renderActionBar(){ $('actionbar').style.display = 'none'; }
+  function renderFeed(){
+    var cnt = $('feedCount'); if (cnt) cnt.textContent = '已过 ' + fmtTime(st.totalXun);
+    var box = $('feedbox'); if (!box) return;
+    box.innerHTML = st.log.slice(-6).reverse().map(function(l){
+      var cls = /【抉择】/.test(l.text) ? 'cv' : (/【/.test(l.text) ? 'q' : (/〔/.test(l.text) ? 'ev' : ''));
+      return '<div class="toast '+cls+'"><span class="t">'+fmtDay(l.xun)+'</span>'+esc(l.text.length>90 ? l.text.slice(0,90)+'…' : l.text)+'</div>';
+    }).join('');
+  }
+
+  // ================= 动作包装 / 弹窗链 =================
+  function closeModal(){ $('modal').innerHTML = ''; }
+  function snapshot(){ return { xun: st.totalXun, exp: (st.stats.totalExp || 0), stones: st.stones, logLen: st.log.length }; }
+  function doSimple(r){ if (r && r.msg) lastMsg = r.msg; render(); }
+  function doAct(fn, kind){
+    if (!st) return;
+    var snap = snapshot(); lastMsg = '';
+    var r = fn();
+    if (!r) { render(); return; }
+    if (r.lines) { render(); showBattle(r); return; }
+    if (kind === 'break') { render(); showBreak(r); return; }
+    if (r.msg) lastMsg = r.msg;
+    if (st.ended) { render(); showEnding(); return; }
+    if (st.pendingChoice) { render(); showChoice(); return; }
+    if (st.totalXun > snap.xun) { render(); showReport(snap); return; }
+    if (st.sceneQueue && st.sceneQueue.length) { render(); showScene(); return; }
+    render();
+  }
+  function pumpModal(){
+    if (!st) return false;
+    if (st.ended && !endedDismissed) { showEnding(); return true; }
+    if (st.pendingChoice) { showChoice(); return true; }
+    if (st.sceneQueue && st.sceneQueue.length) { showScene(); return true; }
+    return false;
+  }
+  function afterModal(){
+    closeModal();
+    if (pumpModal()) return;
+    render();
+  }
+  // ================= 剧情对话（小说式演出） =================
+  var curScene = null, curSceneIdx = 0, curSceneReplay = false;
+  function fillTpl(t){ return String(t==null?'':t).replace(/\{name\}/g, st ? st.name : ''); }
+  function showScene(){
+    if (!st.sceneQueue || !st.sceneQueue.length) return;
+    curScene = Sim.nextScene(st); curSceneReplay = false; curSceneIdx = 0; drawScene();
+  }
+  function showSceneReplay(id){
+    var s = null; D.story.scenes.forEach(function(x){ if (x.id === id) s = x; });
+    if (!s) return;
+    curScene = s; curSceneReplay = true; curSceneIdx = 0; drawScene();
+  }
+  var typeTimer = null, typingEl = null;
+  function finishTyping(){ if (typeTimer) { clearInterval(typeTimer); typeTimer = null; } if (typingEl) { typingEl.textContent = typingEl.getAttribute('data-full') || ''; typingEl = null; } }
+  function drawScene(){
+    var s = curScene; if (!s) return;
+    finishTyping();
+    var lines = s.lines, idx = Math.max(0, Math.min(curSceneIdx, lines.length - 1));
+    var L = lines[idx], txt = fillTpl(L.t);
+    var h = '<div class="overlay"><div class="panel story-panel">';
+    h += '<div class="story-head"><div class="st-eyebrow">' + (s.chapter ? ('第 ' + s.chapter + ' 章 · 剧情') : '序章 · 剧情') + '　' + (s.icon || '📖') + (curSceneReplay ? '　· 回放' : '') + '</div><h2>' + esc(s.title) + '</h2></div>';
+    h += '<div class="story-stage" id="storyStage"><div class="stage-box">';
+    if (!L.w || L.w === 'narr') h += '<div class="stage-narr" id="stageText" data-full="' + esc(txt) + '"></div>';
+    else {
+      var c = D.story.chars[L.w] || { name: L.w, emoji: '🙂' };
+      h += '<div class="stage-dlg' + (L.w === 'shen' ? ' me' : '') + '"><div class="sav">' + c.emoji + '</div><div class="sdw"><div class="sname">' + esc(c.name) + '</div><div class="stext" id="stageText" data-full="' + esc(txt) + '"></div></div></div>';
+    }
+    h += '</div></div>';
+    var isLast = idx >= lines.length - 1;
+    var btnTxt = curSceneReplay ? (isLast ? '关闭 ✕' : '下一句 ▸') : (isLast ? '结束剧情 ▶' : '下一句 ▸');
+    h += '<div class="story-foot"><span class="sprog">' + (idx + 1) + ' / ' + lines.length + ' 句' + (curSceneReplay ? ' · 回放' : '') + '　<span class="small">点画面换下一句</span></span><span class="nav">' +
+      (idx > 0 ? '<button class="btn" id="sPrev">◂ 上一句</button>' : '') +
+      (curSceneReplay && !isLast ? '<button class="btn" id="sClose">关闭</button>' : '') +
+      '<button class="btn gold" id="sNext">' + btnTxt + '</button></span></div>';
+    h += '</div></div>';
+    $('modal').innerHTML = h;
+    var tel = $('stageText');
+    if (tel) {
+      if (settings.speed > 0 && txt.length > 1) {
+        tel.textContent = ''; typingEl = tel; var ti = 0;
+        typeTimer = setInterval(function(){
+          if (!typingEl) { clearInterval(typeTimer); typeTimer = null; return; }
+          ti++; tel.textContent = txt.slice(0, ti);
+          if (ti >= txt.length) { clearInterval(typeTimer); typeTimer = null; typingEl = null; }
+        }, settings.speed);
+      } else tel.textContent = txt;
+    }
+    function nextLine(){
+      if (curSceneIdx < lines.length - 1) { curSceneIdx++; drawScene(); return; }
+      if (curSceneReplay) { curScene = null; curSceneReplay = false; closeModal(); return; }
+      curScene = null;
+      var nx = Sim.finishScene(st);
+      if (nx) { showScene(); return; }
+      afterModal();
+    }
+    $('sNext').onclick = function(e){ if (e && e.stopPropagation) e.stopPropagation(); finishTyping(); nextLine(); };
+    var stg = $('storyStage'); if (stg) stg.onclick = function(){ if (typingEl) { finishTyping(); return; } if (curSceneIdx < lines.length - 1) { curSceneIdx++; drawScene(); } };
+    var pb = $('sPrev'); if (pb) pb.onclick = function(e){ if (e && e.stopPropagation) e.stopPropagation(); finishTyping(); if (curSceneIdx > 0) { curSceneIdx--; drawScene(); } };
+    var cb = $('sClose'); if (cb) cb.onclick = function(e){ if (e && e.stopPropagation) e.stopPropagation(); finishTyping(); curScene = null; curSceneReplay = false; closeModal(); };
+  }
+  function lineHtml(l){
+    var cls = /破绽|克制|击穿|炉爆|炉录|炉天罩|炉解/.test(l) ? 'hl' : (/倒下|不敌|失败|爆体/.test(l) ? 'bad' : '');
+    return cls ? '<span class="'+cls+'">'+esc(l)+'</span>' : esc(l);
+  }
+  function showBattle(r){
+    var en = r.enemy ? Sim.nameOf(r.enemy) : '';
+    var eo = r.enemy && Sim.enemyOf ? Sim.enemyOf(r.enemy) : null;
+    var party = '<span class="ptag me">🧑 ' + esc(st.name) + '</span>';
+    var CEM = { '苏青梧': '🧪', '白阿离': '🏹', '桑禾': '🌾', '谢观澜': '🕶️' };
+    (st.companions || []).forEach(function(c){ party += '<span class="ptag">' + (CEM[c] || '👤') + ' ' + esc(c) + '</span>'; });
+    $('modal').innerHTML = '<div class="overlay"><div class="panel"><h2>'+(r.win ? '⚔️ 战斗胜利' : '💥 战斗结束')+'</h2>' +
+      '<div class="partybar">' + party + (eo ? '<span class="ptag foe">👹 ' + esc(eo.name) + ' Lv' + eo.lv + (eo.kind === 'boss' ? ' · Boss' : (eo.kind === 'hidden' ? ' · 隐藏' : '')) + '</span>' : '') + '</div>' +
+      '<p class="'+(r.win ? 'result-win' : 'result-lose')+'">'+(r.win ? '击败 ' + esc(en) + '（' + r.rounds + ' 回合）' : '不敌 ' + esc(en) + '（' + r.rounds + ' 回合）——倒地，中伤 20 天（不永久死亡）')+'</p>' +
+      '<div class="battlelog">'+ (r.lines || []).map(lineHtml).join('\n') +'</div>' +
+      '<div class="bigbtns"><button class="btn gold" id="mOk">继续 ▶</button></div></div></div>';
+    $('mOk').onclick = afterModal;
+  }
+  function showBreak(r){
+    $('modal').innerHTML = '<div class="overlay"><div class="panel"><h2>🌟 道试 · 突破</h2>' +
+      '<p class="'+(r.pass ? 'result-win' : 'result-lose')+'">'+(r.pass ? '✅ 突破成功！' : '❌ 突破失败（修为回落、轻伤 10 天，破境物已耗）')+'</p>' +
+      '<p>'+esc(r.msg)+'</p>' +
+      '<div class="bigbtns"><button class="btn gold" id="mOk">继续 ▶</button></div></div></div>';
+    $('mOk').onclick = afterModal;
+  }
+  function showReport(snap){
+    var entries = st.log.slice(snap.logLen);
+    var dx = (st.stats.totalExp || 0) - snap.exp;
+    var ds = st.stones - snap.stones;
+    var y = Math.floor(st.totalXun / 12);
+    var evs = entries.filter(function(l){ return /〔|【/.test(l.text); });
+    var others = entries.filter(function(l){ return !/〔|【/.test(l.text); });
+    var list = (others.slice(0, 4).concat(evs)).map(function(l){ return lineHtml(l.text); });
+    $('modal').innerHTML = '<div class="overlay"><div class="panel"><h2>🗓️ 入道 ' + fmtTime(st.totalXun) + ' · ' + esc(Sim.seasonName(st)) + ' · ' + esc(Sim.tideName(st)) + '</h2>' +
+      '<div class="report-grid"><span class="rp">📈 修为 <b>+' + dx + '</b></span><span class="rp">◈ 灵石 <b>' + (ds >= 0 ? '+' : '') + ds + '</b> → ' + st.stones + '</span><span class="rp">⏳ ' + ageOf(st) + ' / ' + st.lifespan + ' 岁</span><span class="rp">🔋 精力已回满</span></div>' +
+      '<div class="report-entries">' + (list.length ? list.join('\n') : '<span class="small">这 10 天风平浪静。</span>') + '</div>' +
+      '<div class="bigbtns"><button class="btn gold" id="mOk">继续 ▶</button></div></div></div>';
+    $('mOk').onclick = afterModal;
+  }
+  function showChoice(){
+    var c = st.pendingChoice; if (!c) return;
+    $('modal').innerHTML = '<div class="overlay"><div class="panel" style="border-color:#5a478c"><h2 style="color:#d3c2ff">❓ 抉择 · ' + esc(c.title) + '</h2>' +
+      '<p>' + esc(c.text) + '</p><div class="choicecard"><div class="opts">' +
+      c.options.map(function(o, i){ return '<button data-ch="' + i + '">' + esc(o.text) + '</button>'; }).join('') +
+      '</div></div><p class="small">选项会影响 道心三念（护 / 问 / 容）与 功德 / 业力；道心单极过高会让突破通过率 −5%。</p></div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ch]'), function(el){
+      el.onclick = function(){
+        var r = Sim.resolveChoice(st, +el.getAttribute('data-ch'));
+        lastMsg = r.msg || '';
+        closeModal();
+        if (pumpModal()) return;
+        render();
+      };
+    });
+  }
+  function showEnding(){
+    if (!st.ended) return;
+    var e = st.ending === 'zuohua' ? D.endings.zuohua : D.endings.endings.filter(function(x){ return x.id === st.ending; })[0];
+    $('modal').innerHTML = '<div class="overlay"><div class="panel"><h2>' + esc(e.title || ('结局 · ' + e.name)) + '</h2>' +
+      '<p>' + esc(e.text) + '</p><p class="small">' + esc(e.after || '') + '</p>' +
+      '<p class="small">一生：Lv' + st.lv + ' ' + esc(Sim.lvl(st).stage) + ' ｜ ' + ageOf(st) + ' / ' + st.lifespan + ' 岁 ｜ 历经 ' + fmtTime(st.totalXun) + ' ｜ 战斗 ' + st.stats.fights + ' 场 ｜ 破境 ' + st.stats.breaks + ' 次 ｜ 同伴 ' + st.companions.length + '/4 ｜ 四灵 ' + st.spirits.length + '/4</p>' +
+      '<div class="bigbtns"><button class="btn gold" id="eNew">🔄 重新开始</button><button class="btn jade" id="eNG">🧬 传承转世（新周目 · 继承功法与灵石）</button><button class="btn" id="eClose">留在此页</button></div></div></div>';
+    $('eNew').onclick = startOver;
+    $('eNG').onclick = function(){ st = Sim.newGamePlus(st); endedDismissed = false; tab = 'action'; lastMsg = '【传承】第 ' + st.ngPlus + ' 周目开始：带着前世的功法与灵石重新入道。'; closeModal(); render(); pumpModal(); };
+    $('eClose').onclick = function(){ endedDismissed = true; closeModal(); render(); };
+  }
+  function qObjective(q){
+    if (!q) return '';
+    if (q.type === 'go') return q.minActions ? ('在「' + Sim.location(q.loc).name + '」先行动满 ' + q.minActions + ' 次（已 ' + (st.actions || 0) + ' 次）') : ('前往「' + Sim.location(q.loc).name + '」' + (q.lvReq ? ' 且达到 Lv' + q.lvReq : '') + '（到达即完成）');
+    if (q.type === 'fight') { var en = Sim.enemyOf(q.target); if (q.target === 'e-shoucheng') return '在「' + Sim.location(q.loc).name + '」点击「⚔️ 守城战」（三波波次战，Lv' + en.lv + '）'; return '在「' + Sim.location(q.loc).name + '」点击「⚔️ 任务战斗」击败 ' + en.name + '（Lv' + en.lv + '）'; }
+    if (q.type === 'boss') { var eb = Sim.enemyOf(q.target); return '在「' + Sim.location(q.loc).name + '」击败 Boss：' + eb.name + '（Lv' + eb.lv + '，需 Lv' + (q.lvReq || 0) + '）'; }
+    if (q.type === 'item') return '持有并交付 ' + Sim.nameOf(q.target) + '×' + (q.qty || 1) + '（炼丹或坊市购买后自动交付）';
+    if (q.type === 'trial') return '把修为修满（修为条满），再点「🌟 道试突破」到 Lv' + q.target + '（备好破境物）';
+    return '';
+  }
+
+  // ================= 各标签页 =================
+  function hubHtml(){
+    var q = Sim.currentQuest(st);
+    var fc = Sim.isUnlocked(st, 'furnace');
+    var items = [
+      ['furnace', '🫕', '百炼炉', fc, Sim.furnaceTierName(st) + '·源质' + (st.furnace.sy || 0), '第1章·破炉'],
+      ['alchemy', '🧪', '炼丹', Sim.isUnlocked(st, 'alchemy'), '丹印已醒', '第3章解锁'],
+      ['market', '🏪', '坊市', Sim.isUnlocked(st, 'market'), '行脚商队', '第1章解锁'],
+      ['tech', '📿', '功法', Sim.isUnlocked(st, 'tech'), '已学' + st.techniques.length, '第3章解锁'],
+      ['abode', '🏠', '洞府', Sim.isUnlocked(st, 'abode'), '归庐 10 天', '第6章解锁'],
+      ['sect', '🏯', '宗门', st.sect.founded, Sim.sectRank(st).name, '第15章开山'],
+      ['codex', '🗂️', '图鉴', true, '731 条', ''],
+      ['quest', '📜', '任务', true, '第' + (q ? q.ch : 25) + '章', '']
+    ];
+    var open = items.filter(function(x){ return x[3]; });
+    var lock = items.filter(function(x){ return !x[3]; });
+    var h = '<div class="card hubcard"><h3>🏘️ 百艺入口 <span class="small" style="font-weight:400">已开启 ' + open.length + '/8 · 已激活排前</span></h3><div class="hub-grid">';
+    open.concat(lock).forEach(function(it){
+      var ok = it[3];
+      h += '<button class="hub ' + (ok ? '' : 'lock') + '" data-hub="' + it[0] + '"><span class="hi">' + (ok ? it[1] : '🔒') + '</span><b>' + esc(it[2]) + '</b><span class="hs">' + esc(ok ? it[4] : it[5]) + '</span></button>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+  function quickRowHtml(){
+    var q = Sim.currentQuest(st);
+    var ti = Sim.trialInfo(st);
+    return '<div class="quickrow">' +
+      '<button class="qbtn" data-quick="quest"><span class="qi">🎯</span><span>主线' + (q ? '·第' + q.ch + '章' : '') + '</span></button>' +
+      '<button class="qbtn" data-quick="activity"><span class="qi">🎪</span><span>本章活动</span></button>' +
+      '<button class="qbtn" data-quick="story"><span class="qi">🎬</span><span>剧情回放</span></button>' +
+      '<button class="qbtn' + (ti && ti.ready ? ' alert' : '') + '" data-quick="season"><span class="qi">🌿</span><span>' + esc(Sim.seasonName(st)) + '·' + esc(Sim.tideName(st)) + '</span>' + (ti && ti.ready ? '<i class="dot"></i>' : '') + '</button>' +
+      '</div>';
+  }
+  function showSeasonModal(){
+    var loc = Sim.location(st), env = Sim.envOf(st), ti = Sim.trialInfo(st), cq = Sim.currentQuest(st);
+    var h = '<div class="overlay"><div class="panel"><h2>🌿 时令 · 灵潮 · 当前活动</h2>' +
+      '<div class="kv"><span>节气 · 灵潮</span><b>' + esc(Sim.seasonName(st)) + ' · ' + esc(Sim.tideName(st)) + '（入道 ' + fmtTime(st.totalXun) + ' · 第 ' + Sim.yearOf(st) + ' 年）</b></div>' +
+      '<div class="kv"><span>所在</span><b>' + esc(loc.name) + ' · 灵机浓度 ' + loc.density + '</b></div>' +
+      '<div class="kv"><span>修速</span><b>' + Sim.cultivationRate(st).toFixed(1) + ' 修为/10 天</b></div>' +
+      (env.notes.length ? '<p class="small" style="color:#f0a99c">' + esc(env.notes.join('；')) + '</p>' : '') +
+      '<p class="small">🎪 本章活动：第 ' + (cq ? cq.ch : 25) + ' 章 · ' + esc(cq ? cq.chapterTitle : '终局') + ' —— ' + esc(cq ? cq.title : '三选一') + '</p>' +
+      (ti ? '<p class="small" style="color:' + (ti.ready ? '#8be0bd' : '#f0d79a') + '">🌟 道试「' + esc(ti.trial.name) + '」' + (ti.ready ? '已就绪：回主页点「道试突破」！' : '尚未修满，继续攒修为。') + '</p>' : '') +
+      '<div class="bigbtns"><button class="btn gold" id="qOk">知道了</button></div></div></div>';
+    $('modal').innerHTML = h; $('qOk').onclick = closeModal;
+  }
+  function renderPane(){
+    if (!st) return;
+    var p = $('pane');
+    renderPaneInner(p);
+    if (SUBS.indexOf(tab) >= 0) {
+      var bar = document.createElement('div');
+      bar.className = 'subbar';
+      bar.innerHTML = '<button class="btn" id="btnBack">← 返回主页</button><span class="subtitle">' + (SUBTITLE[tab] || '') + '</span>';
+      p.insertBefore(bar, p.firstChild);
+      $('btnBack').onclick = function(){ tab = 'action'; render(); };
+    }
+  }
+  function renderPaneInner(p){
+    if (!st) return;
+    var html = '';
+    // ---------- 🏠 主页（场景 + 百艺入口 + 本旬行动 + 最近消息） ----------
+    if (tab === 'action') {
+      var q = Sim.currentQuest(st), loc = Sim.location(st), pl = D.world.planes.filter(function(x){ return x.id === loc.plane; })[0];
+      var L = Sim.lvl(st), S = Sim.stats(st);
+      html += quickRowHtml();
+      html += '<div class="scene"><div class="sico">' + (LOC_ICON[loc.id] || '📍') + '</div><div style="min-width:0"><div class="stitle">' + esc(loc.name) + ' <span class="tag">' + PLANE_ICON[pl.id] + ' ' + esc(pl.name) + '</span>' + (q ? '<span class="tag gold">第' + q.ch + '章 · ' + esc(q.chapterTitle) + '</span>' : '') + '</div><div class="sdesc">' + esc(loc.desc) + '</div>' +
+        (q ? '<div class="questbar">🎯 目标：<b>' + esc(q.title) + '</b> —— ' + esc(qObjective(q)) + '<br><span class="qw">奖励：修为 +' + q.exp + (Sim.rewardText(q.reward) ? ' ｜ ' + esc(Sim.rewardText(q.reward)) : '') + '</span><div class="progline"><i style="width:' + pct(st.questIndex, D.quests.quests.length) + '%"></i></div><span class="small">主线进度 ' + st.questIndex + ' / ' + D.quests.quests.length + '</span></div>' : '<div class="questbar">✅ 主线已全部完成。' + (st.endingReady ? ' 请在「📜 任务」页选择结局。' : '') + '</div>') +
+        (lastMsg ? '<div class="small" style="color:#9fe3c8;margin-top:6px">▶ ' + esc(lastMsg) + '</div>' : '') +
+        '</div></div>';
+      html += hubHtml();
+      var acts = [];
+      function A(id, ico, name, cost, desc, disabled, reason, cls){ acts.push({ id: id, ico: ico, name: name, cost: cost, desc: desc, disabled: !!disabled, reason: disabled ? (reason || '不可用') : '', cls: cls || '' }); }
+      var full = L.expNext != null && st.exp >= L.expNext;
+      var ti = Sim.trialInfo(st);
+      var lkCult = !Sim.isUnlocked(st, 'cult'), lkQ = !Sim.isUnlocked(st, 'quench'), lkF = !Sim.isUnlocked(st, 'farm'), lkE = !Sim.isUnlocked(st, 'explore');
+      A('cult', '🧘', '修炼', '1 精力', lkCult ? '完成「验脉之辱」后解锁' : ('吐纳 10 天：修为 +' + Math.round(Sim.cultivationRate(st)) + (st.mode === 'story' && st.equip.main ? '（主修 ' + Sim.nameOf(st.equip.main) + '）' : '')), st.ended || lkCult || (full && ti && ti.ready), lkCult ? Sim.unlockHint(st, 'cult') : (full ? '修为已满，去道试突破' : (st.ended ? '此生已终' : '')));
+      A('quench', '🔥', '淬体', '1 精力 5◈', lkQ ? '炼体功法入门后解锁' : '筋骨/丹田成长，负荷回落', st.ended || lkQ || st.injury > 0 || st.load > S.safeLoad || st.stones < 5, lkQ ? Sim.unlockHint(st, 'quench') : (st.injury > 0 ? '有伤在身，先休整' : (st.load > S.safeLoad ? '负荷过高，先调息' : (st.stones < 5 ? '灵石不足（需 5）' : ''))));
+      A('gather', '🌿', '采药', '1 精力', '在本地采 1 份灵草（秋收 +1）', st.ended || !loc.herbs.length, '此处无药可采');
+      A('farm', '🌱', '灵田', '1 精力', lkF ? '获得洞府灵田后解锁（第 6 章）' : '收 青芜草×2、灵谷×2、回元灰×1', st.ended || lkF || loc.features.indexOf('farm') < 0, lkF ? Sim.unlockHint(st, 'farm') : '需在有灵田的洞府地点');
+      if (q && q.type === 'fight' && q.loc === st.loc) {
+        var en = Sim.enemyOf(q.target);
+        var isSiege = q.target === 'e-shoucheng';
+        A('qfight', isSiege ? '🏰' : '⚔️', isSiege ? '守城战' : '任务战斗', isSiege ? '2 精力' : '1 精力', (isSiege ? '三波波次战：' : '迎战 ') + en.name + ' Lv' + en.lv, st.ended || st.injury > 1 || st.hp < S.hpMax * 0.35, st.injury > 1 ? '伤势未愈' : (st.hp < S.hpMax * 0.35 ? '气血过低' : ''), 'quest');
+      }
+      if (q && q.type === 'boss') {
+        var eb = Sim.enemyOf(q.target);
+        A('boss', '👹', '挑战 Boss', '2 精力', eb.name + ' Lv' + eb.lv + '（强敌，备好回春丹）', st.ended || q.loc !== st.loc || (q.lvReq && st.lv < q.lvReq) || st.injury > 1 || st.hp < S.hpMax * 0.5, q.loc !== st.loc ? '需前往 ' + Sim.location(q.loc).name : ((q.lvReq && st.lv < q.lvReq) ? '需 Lv' + q.lvReq : (st.injury > 1 ? '伤势未愈' : '气血不足一半，先休整')), 'quest');
+      }
+      if (loc.hiddenBoss) {
+        var hb = loc.hiddenBoss;
+        var hdone = !!st.bossKilled[hb.id];
+        A('hidden', '🌀', '隐藏 Boss', '2 精力', hb.name + ' Lv' + hb.lv + (hdone ? '（已击败）' : ' → 掉隐藏源火'), st.ended || hdone || st.lv < hb.lv || st.injury > 1 || st.hp < S.hpMax * 0.5, hdone ? '已击败' : (st.lv < hb.lv ? '需 Lv' + hb.lv : '先休整满状态'));
+      }
+      A('explore', '🗡️', '历练', '1 精力', lkE ? '完成「丹炉殿的破炉」后解锁' : '与本地敌人战斗：经验/灵石/顺手采药', st.ended || lkE || !loc.enemies.length || st.injury > 1 || st.hp < S.hpMax * 0.35, lkE ? Sim.unlockHint(st, 'explore') : (!loc.enemies.length ? '此地无敌人' : (st.injury > 1 ? '伤势未愈' : (st.hp < S.hpMax * 0.35 ? '气血过低' : ''))));
+      A('rest', '🛏️', '休整', '1 精力', '回满气血/灵力，清负荷，疗伤 10 天', st.ended);
+      if (ti) A('break', '🌟', '道试突破', '2 精力', '道试「' + ti.trial.name + '」→ Lv' + ti.trial.atLv + '（备破境物：' + Sim.nameOf(ti.trial.requireItem) + '）', st.ended || !ti.ready, ti.ready ? '' : '修为未满（' + Math.floor(st.exp) + '/' + L.expNext + '）', ti.ready ? 'quest' : '');
+      html += '<div class="card"><div class="acthead"><h3>🔋 行动安排 <span class="small" style="font-weight:400">每 10 天 2 点精力</span></h3><button class="linkbtn" id="btnSkipXun">⏩ 快进</button><button class="linkbtn" id="btnEndXun"' + (st.ended ? ' disabled' : '') + '>⏭ 直接过这 10 天</button></div>' +
+        '<div class="small" style="margin:-2px 0 6px">每次行动耗 1 精力（Boss/道试/守城耗 2 点）；精力用完自动过去 10 天。不想用剩下的精力可点「⏭ 直接过这 10 天」；「⏩ 快进」按天数连过（只走时间，不白给修为，遇抉择停下）。</div>' +
+        '<div class="acts">' + acts.map(function(a){
+          return '<button class="act ' + a.cls + '" data-act="' + a.id + '" ' + (a.disabled ? 'disabled' : '') + ' title="' + esc(a.reason || a.desc) + '"><div class="ico">' + a.ico + '</div><div class="ab"><b>' + esc(a.name) + ' <span style="color:var(--gold);font-size:11px;font-weight:400">' + a.cost + '</span></b><span>' + esc(a.desc) + '</span>' + (a.reason ? '<em>' + esc(a.reason) + '</em>' : '') + '</div></button>';
+        }).join('') + '</div></div>';
+      html += '<div class="card"><h3>📜 最近消息 <span class="small" style="font-weight:400">完整经历见底部「📖 编年史」</span></h3>' + st.log.slice(-4).reverse().map(function(l){ var cls = /【抉择】/.test(l.text) ? 'cv' : (/【/.test(l.text) ? 'q' : (/〔/.test(l.text) ? 'ev' : '')); return '<div class="toast ' + cls + '"><span class="t">' + fmtDay(l.xun) + '</span>' + esc(l.text.length > 110 ? l.text.slice(0, 110) + '…' : l.text) + '</div>'; }).join('') + '</div>';
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-hub]'), function(el){ el.onclick = function(){ tab = el.getAttribute('data-hub'); render(); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function(el){ el.onclick = function(){ var k = el.getAttribute('data-quick'); if (k === 'season') { showSeasonModal(); return; } tab = (k === 'story') ? 'chronicle' : 'quest'; render(); }; });
+      $('btnEndXun').onclick = function(){ doAct(function(){ return Sim.endXun(st); }); };
+      $('btnSkipXun').onclick = showSkipModal;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function(el){
+        el.onclick = function(){
+          var k = el.getAttribute('data-act');
+          if (k === 'cult') doAct(function(){ return Sim.actCultivate(st); });
+          else if (k === 'quench') doAct(function(){ return Sim.actQuench(st); });
+          else if (k === 'gather') doAct(function(){ return Sim.actGather(st); });
+          else if (k === 'farm') doAct(function(){ return Sim.actFarm(st); });
+          else if (k === 'explore') doAct(function(){ return Sim.actExplore(st); });
+          else if (k === 'qfight') { var qq = Sim.currentQuest(st); doAct(function(){ return Sim.actFight(st, qq.target); }); }
+          else if (k === 'boss') doAct(function(){ return Sim.actBoss(st); });
+          else if (k === 'hidden') doAct(function(){ return Sim.actHiddenBoss(st); });
+          else if (k === 'rest') doAct(function(){ return Sim.actRest(st); });
+          else if (k === 'break') doAct(function(){ return Sim.breakthrough(st); }, 'break');
+        };
+      });
+      return;
+    }
+    // ---------- 🧬 修士（六维/收集/行路） ----------
+    if (tab === 'me') {
+      p.innerHTML = meHtml();
+      Array.prototype.forEach.call(document.querySelectorAll('[data-loc]'), function(el){ el.onclick = function(){ var r = Sim.moveTo(st, el.getAttribute('data-loc')); lastMsg = r.msg; if (r.ok) tab = 'action'; render(); }; });
+      return;
+    }
+    // ---------- 🫕 百炼炉（八印 / 炉解 / 炉铸炼器 / 药圃炉灰催生） ----------
+    if (tab === 'furnace') {
+      if (!Sim.isUnlocked(st, 'furnace')) { p.innerHTML = '<div class="card" style="border-color:#6b5527"><h3>🔒 百炼炉</h3><p class="small">' + esc(Sim.unlockHint(st, 'furnace')) + '<br>回「🏠 主页」跟随当前主线吧。</p></div>'; return; }
+      var F = D.furnace, tierDef = F.tiers[st.furnace.tier] || F.tiers[0], ashTotal = Sim.ashCount(st);
+      html += '<div class="scene" style="border-color:#6b5527"><div class="sico">🫕</div><div style="min-width:0;flex:1"><div class="stitle">百炼炉 · ' + esc(tierDef.name) + ' <span class="tag gold">丹品上限 ' + esc(tierDef.danCap) + '</span></div><div class="sdesc">' + esc(tierDef.desc) + '</div>' +
+        '<div class="small" style="margin-top:4px">炉壁耐久 <b>' + st.furnace.durability + '/' + st.furnace.maxDurability + '</b>' + (st.furnace.durability < 50 ? ' <span class="tag red">裂纹×0.7</span>' : '') + ' ｜ 源质 <b style="color:var(--gold2)">' + (st.furnace.sy || 0) + '</b> ｜ 回元灰 <b>' + ashTotal + '</b>　<button class="btn" data-fwarm ' + (st.furnace.durability >= st.furnace.maxDurability || st.stones < 5 ? 'disabled' : '') + '>🫖 温炉 1 精力 5◈</button></div>' +
+        '<div class="small">八印已亮 ' + Sim.sealsOf(st).filter(function(x){ return x.open; }).length + '/8 ｜ 源质来自炉解，炉灰来自丹渣与炉解——灵机守恒，不凭空生。</div></div></div>';
+      html += '<div class="card"><h3>🔯 炉盖八印 <span class="small" style="font-weight:400">“八卦是误传，八封才是真；百炼是日用，归元是本源”</span></h3><div class="seal-grid">';
+      Sim.sealsOf(st).forEach(function(s){
+        html += '<div class="seal ' + (s.open ? 'open' : '') + '"><b>' + s.icon + ' ' + esc(s.name) + (s.open ? ' ✓' : ' 🔒') + '</b><span class="se">' + esc(s.short) + '：' + esc(s.effect) + '</span><span class="su">' + (s.open ? '已解封' : '未解封 · ' + esc(s.unlock)) + '</span></div>';
+      });
+      html += '</div></div>';
+      // 炉解
+      if (!Sim.isUnlocked(st, 'lujie')) html += '<div class="card"><h3>🧩 炉解</h3><div class="small">' + esc(Sim.unlockHint(st, 'lujie')) + '</div></div>';
+      else {
+        html += '<div class="card"><h3>🧩 炉解 · 废料不废 <span class="small" style="font-weight:400">拆成源质 + 回元灰（有损耗）</span></h3><div class="hint" style="margin:0 0 6px">' + esc(F.lujie.label) + '。多余的灵草、丹药、灵符、符材都能入炉；极品及以上源质 +1。</div>';
+        var anyL = false;
+        Object.keys(st.inv).sort().forEach(function(k){
+          var parts = k.split('@'), id = parts[0], q = parts[1], n = st.inv[k];
+          var y = Sim.lujieYield(id, q); if (!y) return; anyL = true;
+          html += '<div class="rec"><div><b>' + esc(Sim.nameOf(id)) + '</b> <span class="tag">' + esc(q) + '品</span> ×' + n + '<div class="meta">→ 源质 +' + y.sy + (y.ash ? ' ｜ 回元灰 +' + y.ash : '') + '</div></div><button class="btn" data-lujie="' + esc(id) + '|' + esc(q) + '">炉解 1 精力</button></div>';
+        });
+        if (!anyL) html += '<div class="small">背包里暂时没有可炉解的物品。采些灵草/炼些丹再来。</div>';
+        html += '</div>';
+      }
+      // 药圃
+      if (!Sim.isUnlocked(st, 'plant')) html += '<div class="card"><h3>🌱 墙角药圃</h3><div class="small">' + esc(Sim.unlockHint(st, 'plant')) + '</div></div>';
+      else {
+        var G = F.garden, gd = Sim.gardenOf(st);
+        html += '<div class="card"><h3>🌱 墙角药圃 · 炉灰催生 <span class="small" style="font-weight:400">留种 → 成熟 → 撒回元灰（早熟 20 天/次、+1 产量，至多 2 次）→ 收获</span></h3><div class="hint" style="margin:0 0 6px">' + esc(G.label) + '。回元灰：' + G.ashKinds.map(function(id){ return esc(Sim.nameOf(id)) + '×' + Sim.countId(st, id); }).join(' / ') + '</div>';
+        gd.plots.forEach(function(pl, i){
+          html += '<div class="plot"><div class="ph"><b>第 ' + (i + 1) + ' 垄</b>';
+          if (!pl) {
+            html += '<span class="small">空</span></div>';
+            html += '<div class="row" style="margin-top:6px;align-items:center"><div style="flex:2"><select data-plotcrop="' + i + '" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1218;color:var(--ink)">';
+            var anyCrop = false;
+            G.crops.forEach(function(c){ if (st.lv < c.minLv) return; anyCrop = true; var have = Sim.countId(st, c.id); html += '<option value="' + c.id + '"' + (have > 0 ? '' : ' disabled') + '>' + esc(Sim.nameOf(c.id)) + '（' + (c.grow * 10) + '天/' + c.yield + '株 · 种株 ' + have + '）</option>'; });
+            html += '</select></div><button class="btn gold" data-plant="' + i + '">播种 1 精力</button></div>';
+            html += '<div class="small" style="margin-top:3px">' + (anyCrop ? '需留 1 株同种灵草作种（灰色=背包里没种株）；种下后每 10 天自然生长 10 天。' : '当前等级暂无可用作物。') + '</div>';
+          } else {
+            var cdef = Sim.gardenCropDef(pl.crop) || { grow: pl.total, yield: 0 };
+            var matured = pl.grow <= 0;
+            var pctG = matured ? 100 : Math.round((pl.total - pl.grow) / pl.total * 100);
+            html += '<span class="tag ' + (matured ? 'jade' : '') + '">' + (matured ? '成熟 ✓' : '生长中') + '</span></div>';
+            html += '<div class="pbar"><i style="width:' + pctG + '%"></i></div>';
+            html += '<div class="small">' + esc(Sim.nameOf(pl.crop)) + ' · ' + (matured ? '可收获' : '还需 ' + (pl.grow * 10) + ' 天（总 ' + (pl.total * 10) + ' 天）') + ' · 已施回元灰 ' + pl.ash + '/' + G.maxAsh + ' 次 · 预计收 ' + (cdef.yield + pl.ash) + ' 株（' + (pl.ash >= 2 ? '上' : '中') + '品）</div>';
+            html += '<div style="margin-top:6px">';
+            if (matured) html += '<button class="btn gold" data-harvest="' + i + '">收获 1 精力</button>';
+            else {
+              var ashDis = pl.ash >= G.maxAsh ? '灰已施满，再施烧根' : (ashTotal < 1 ? '没有回元灰（先炼丹/炉解攒灰）' : '');
+              html += '<button class="btn jade" data-ash="' + i + '"' + (ashDis ? ' disabled title="' + ashDis + '"' : '') + '>撒回元灰催生 1 精力（早熟 20 天 · +1 株）</button>';
+            }
+            html += '</div>';
+          }
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+      // 炉铸炼器
+      html += '<div class="card"><h3>⚒️ 炉铸 · 炼器 <span class="small" style="font-weight:400">源质 + 灵草 + 灵石 → 灵宝</span></h3>';
+      if (!Sim.isUnlocked(st, 'forge')) html += '<div class="small">' + esc(Sim.unlockHint(st, 'forge')) + '</div>';
+      else {
+        html += '<div class="hint" style="margin:0 0 6px">三材一引的简版：源质来自炉解，灵草来自采药/药圃，灵石为工费。铸成自动装备最优灵宝；已有同名灵宝不再重铸。</div><div class="gcards">';
+        D.items_forge.recipes.forEach(function(r){
+          var c = Sim.canForge(st, r.id);
+          var tre = D.items_treasures.treasures.filter(function(x){ return x.id === r.treasureId; })[0] || {};
+          var need = r.materials.map(function(m){ var h = Sim.countId(st, m[0]); return '<span class="' + (h >= m[1] ? 'ok' : 'no') + '">' + esc(Sim.nameOf(m[0])) + ' ' + h + '/' + m[1] + '</span>'; }).join('，');
+          var owned = st.treasures.indexOf(r.treasureId) >= 0;
+          html += '<div class="gcard"><div class="gh"><span class="gi">💎</span><b>' + esc(tre.name || r.name) + '</b> ' + (owned ? '<span class="tag">已有</span>' : '') + '</div><div class="gm">' + esc(tre.desc || '') + '<br>' + need + '<br>源质 ' + (st.furnace.sy || 0) + '/' + r.sy + ' ｜ 灵石 ' + r.stones + ' ｜ 需Lv' + r.minLv + (r.minFurnaceTier ? '·' + Sim.furnaceTierName(r.minFurnaceTier) : '') + '</div><button class="btn ' + (c.ok ? 'gold' : '') + '" data-forge="' + r.id + '"' + (c.ok ? '' : ' disabled title="' + esc(c.why) + '"') + '>炉铸 1 精力</button></div>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-fwarm]'), function(el){ el.onclick = function(){ doAct(function(){ return Sim.actWarmFurnace(st); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-lujie]'), function(el){ el.onclick = function(){ var a = el.getAttribute('data-lujie').split('|'); doAct(function(){ return Sim.actLujie(st, a[0], a[1]); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-forge]'), function(el){ el.onclick = function(){ doAct(function(){ return Sim.actForge(st, el.getAttribute('data-forge')); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-plant]'), function(el){ el.onclick = function(){ var i = +el.getAttribute('data-plant'); var sel = document.querySelector('[data-plotcrop="' + i + '"]'); if (!sel || !sel.value) return; doAct(function(){ return Sim.actPlant(st, i, sel.value); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ash]'), function(el){ el.onclick = function(){ var i = +el.getAttribute('data-ash'); doAct(function(){ return Sim.actAsh(st, i); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-harvest]'), function(el){ el.onclick = function(){ var i = +el.getAttribute('data-harvest'); doAct(function(){ return Sim.actHarvest(st, i); }); }; });
+      return;
+    }
+    // ---------- 🧪 炼丹（+制符） ----------
+    if (tab === 'alchemy') {
+      if (!Sim.isUnlocked(st, 'alchemy')) { p.innerHTML = '<div class="card" style="border-color:#6b5527"><h3>🔒 炼丹 · 制符</h3><p class="small">' + esc(Sim.unlockHint(st, 'alchemy')) + '<br>回「🏠 主页」跟随当前主线吧。</p></div>'; return; }
+      html += '<div class="hint">🧪 百炼炉丹印：有方有料且丹品 ≤ 炉品上限 → <b>必出极品</b>；每炉 1 精力 + 灵石 + 丹渣。当前炉阶：<b>' + ['凡炉（1–3 转）','灵炉（4–6 转）','玄炉（7–8 转）','天炉·归元（9 转）'][st.furnace.tier] + '</b>　灵石 ' + st.stones + '</div>';
+      html += '<div class="card"><h3>🧪 丹方 <span class="small" style="font-weight:400">丹印已醒：有方有料且丹品 ≤ 炉阶 → 必出极品</span></h3><div class="gcards">';
+      D.items_recipes.recipes.forEach(function(r){
+        var c = Sim.canCraft(st, r.id);
+        var need = r.ingredients.map(function(x){ var have = Sim.countId(st, x[0]); return '<span class="' + (have >= x[1] ? 'ok' : 'no') + '">' + esc(Sim.nameOf(x[0])) + ' ' + have + '/' + x[1] + '</span>'; }).join('，');
+        html += '<div class="gcard"><div class="gh"><span class="gi">' + itemIcon(r.pillId) + '</span><b>' + esc(Sim.nameOf(r.pillId)) + ' ×' + r.output + '</b></div><div class="gm"><span class="tag gold">极品保底</span> ' + esc(r.name) + '<br>' + need + '<br>灵石 ' + Sim.alchemyStoneCost(st, r) + ' ｜ 1 精力</div><button class="btn ' + (c.ok ? 'gold' : '') + '" data-craft="' + r.id + '" ' + (c.ok ? '' : 'disabled title="' + esc(c.why) + '"') + '>炼制 1 精力</button></div>';
+      });
+      html += '</div></div>';
+      html += '<div class="card"><h3>🪶 制符 <span class="small" style="font-weight:400">符纸/灵墨来自符室+谢观澜或坊市</span></h3><div class="hint" style="margin:0 0 6px">攻击/定身/金刚符在自动战斗中自动打出；清心符可在背包格子点开使用。</div><div class="gcards">';
+      D.fu.recipes.forEach(function(r){
+        var c = Sim.canFuCraft(st, r.id);
+        var need = r.ingredients.map(function(x){ var have = Sim.countId(st, x[0]); return '<span class="' + (have >= x[1] ? 'ok' : 'no') + '">' + esc(Sim.nameOf(x[0])) + ' ' + have + '/' + x[1] + '</span>'; }).join('，');
+        html += '<div class="gcard"><div class="gh"><span class="gi">' + itemIcon(r.fuId) + '</span><b>' + esc(Sim.nameOf(r.fuId)) + ' ×' + r.output + '</b></div><div class="gm">' + need + '<br>已有 ' + Sim.countId(st, r.fuId) + ' ｜ ' + esc(r.desc) + '</div><button class="btn ' + (c.ok ? 'gold' : '') + '" data-fucraft="' + r.id + '" ' + (c.ok ? '' : 'disabled title="' + esc(c.why) + '"') + '>制符 1 精力</button></div>';
+      });
+      html += '</div></div>';
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-craft]'), function(el){ el.onclick = function(){ doAct(function(){ return Sim.actAlchemy(st, el.getAttribute('data-craft')); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-fucraft]'), function(el){ el.onclick = function(){ doAct(function(){ return Sim.actFuCraft(st, el.getAttribute('data-fucraft')); }); }; });
+      return;
+    }
+    // ---------- 🏠 洞府 ----------
+    if (tab === 'abode') {
+      if (!Sim.isUnlocked(st, 'abode')) { p.innerHTML = '<div class="card" style="border-color:#6b5527"><h3>🔒 洞府归庐</h3><p class="small">' + esc(Sim.unlockHint(st, 'abode')) + '<br>回「🏠 主页」跟随当前主线吧。</p></div>'; return; }
+      var site = Sim.abodeSite(st), pv = Sim.abodePreview(st), AB = D.abode, Lv = st.abode.lv;
+      html += '<div class="hint">🏠 洞府归庐（每 10 天经营）：聚灵阵采灵机 → 灵田（节气/田力）→ 丹房/符室/淬体/育灵 → 天衡账本（储备/地脉健康/浊气）。</div>';
+      if (!site) html += '<div class="card" style="border-color:#6b3a33"><b>📍 当前位置没有洞府。</b><div class="small">请前往 青芜坞 / 丹霞城·歇云小院 / 玄溟灵都 / 旧鲸坞 / 清尘巷 / 浮光海 等有灵田之处。</div></div>';
+      html += '<div class="row" style="margin-bottom:8px"><div class="card"><h3>📒 天衡账本（预览）</h3>' +
+        '<div class="kv"><span>节气 · 灵潮</span><b>' + esc(Sim.seasonName(st)) + ' · ' + esc(Sim.tideName(st)) + '</b></div>' +
+        '<div class="kv"><span>聚灵阵采集</span><b>' + pv.gather + ' / 上限 ' + pv.gatherCap + '</b></div>' +
+        '<div class="kv"><span>维护 + 同伴口粮</span><b>−' + pv.upkeep + '</b></div>' +
+        '<div class="kv"><span>净储备</span><b style="color:' + (pv.net >= 0 ? '#8be0bd' : '#e08a7a') + '">' + (pv.net >= 0 ? '+' : '') + pv.net + ' 灵石/10 天</b></div>' +
+        '<div class="kv"><span>灵田</span><b>' + pv.plots + ' 块 → 灵谷×' + pv.harvest + ' + 作物</b></div>' +
+        '<div class="kv"><span>地脉健康 / 浊气 / 田力</span><b>' + st.abode.health + ' / ' + st.abode.turbidity + ' / ' + st.abode.fieldPower + '</b></div></div>' +
+        '<div class="card"><h3>🛠️ 这 10 天的安排</h3><div class="bigbtns" style="margin-top:0">' +
+        '<button class="btn gold" data-ab="run" ' + (site ? '' : 'disabled') + '>🏠 归庐 10 天 1 精力</button>' +
+        '<button class="btn" data-ab="purge">🧹 清浊（10◈ → 浊气−10）</button>' +
+        '<button class="btn" data-ab="weitan" ' + (site ? '' : 'disabled') + '>🫖 围炉夜话 1 精力（道心+1）</button></div>' +
+        '<div class="small" style="margin-top:8px">同伴驻守：苏青梧→丹房 · 桑禾→灵田 · 谢观澜→符室 · 白阿离→育灵（入队即生效）。</div>' +
+        (st.pets.length ? '<div class="small">🐾 ' + st.pets.map(function(id){ return esc(Sim.nameOf(id)) + ' 第' + (st.petLv[id] || 0) + '阶(' + (st.petGrowth[id] || 0) + '/3)'; }).join(' ｜ ') + '</div>' : '') +
+        '</div></div>';
+      html += '<h4 style="color:var(--gold);margin:8px 0 4px">🏗️ 设施（升级消耗灵石）</h4>';
+      AB.facilities.forEach(function(f){
+        var lv = Lv[f.id] || 0, max = f.maxLv, next = lv < max ? f.costs[lv] : null;
+        var can = site && lv < max && st.stones >= next;
+        html += '<div class="rec"><div><b>' + esc(f.name) + ' <span class="tag">' + (lv ? ('Lv' + lv) : '未建') + ' / ' + max + '</span></b><div class="meta">' + esc(f.desc) + (next != null ? '　下一级 ' + next + ' 灵石' : '　已满级') + '</div></div>' +
+          (next != null ? '<button class="btn ' + (can ? 'gold' : '') + '" data-upg="' + f.id + '" ' + (can ? '' : 'disabled') + '>升级</button>' : '') + '</div>';
+      });
+      html += '<h4 style="color:var(--gold);margin:10px 0 4px">🌾 灵田作物（两垄轮种）</h4><div class="row">';
+      for (var ci = 0; ci < 2; ci++) {
+        html += '<div><label class="small">第 ' + (ci + 1) + ' 垄</label><select data-crop="' + ci + '">';
+        AB.crops.forEach(function(c){ if (st.lv < c.minLv) return; html += '<option value="' + c.id + '" ' + (st.abode.crops[ci] === c.id ? 'selected' : '') + '>' + esc(c.name) + '（Lv' + c.minLv + '+）</option>'; });
+        html += '</select></div>';
+      }
+      html += '</div><h4 style="color:var(--gold);margin:10px 0 4px">🍚 灵食（厨房）</h4>';
+      D.foods.foods.forEach(function(fd){
+        var c = Sim.canCook(st, fd.id); var have = Sim.countId(st, fd.id);
+        var need = fd.materials.map(function(m){ var h = Sim.countId(st, m[0]); return '<span class="' + (h >= m[1] ? 'ok' : 'no') + '">' + esc(Sim.nameOf(m[0])) + ' ' + h + '/' + m[1] + '</span>'; }).join('，');
+        html += '<div class="rec"><div><b>' + esc(fd.name) + '</b>（有 ' + have + '）<div class="meta">' + need + ' ｜ ' + esc(fd.desc) + '</div></div><div>' +
+          '<button class="btn ' + (c.ok ? 'gold' : '') + '" data-cook="' + fd.id + '" ' + (c.ok ? '' : 'disabled title="' + esc(c.why) + '"') + '>制作 1 精力</button> ' +
+          (have > 0 ? '<button class="btn" data-food="' + fd.id + '">🍽️ 食用</button>' : '') + '</div></div>';
+      });
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ab]'), function(el){ el.onclick = function(){ var a = el.getAttribute('data-ab'); doAct(function(){ return a === 'run' ? Sim.actAbode(st) : (a === 'purge' ? Sim.actPurge(st) : Sim.actWeitan(st)); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-upg]'), function(el){ el.onclick = function(){ lastMsg = ''; var r = Sim.actUpgrade(st, el.getAttribute('data-upg')); lastMsg = r.msg; render(); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-crop]'), function(el){ el.onchange = function(){ var r = Sim.setCrop(st, +el.getAttribute('data-crop'), el.value); lastMsg = r.msg; render(); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cook]'), function(el){ el.onclick = function(){ doAct(function(){ return Sim.actCook(st, el.getAttribute('data-cook')); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-food]'), function(el){ el.onclick = function(){ doSimple(Sim.useFood(st, el.getAttribute('data-food'))); }; });
+      return;
+    }
+    // ---------- 🏯 宗门 ----------
+    if (tab === 'sect') {
+      if (!st.sect.founded) {
+        html += '<div class="card"><h3>🏯 百炉宗</h3><p class="small">尚未开宗。第 15 章「开山 · 百炉宗」后解锁宗门系统：阶位（炉庐→小宗→山门→大宗→万炉盟）、弟子、炉勋（贡献点）、公共账本、宗门任务、大比、守山战。</p></div>';
+        p.innerHTML = html; return;
+      }
+      var rk = Sim.sectRank(st);
+      html += '<div class="row" style="margin-bottom:8px"><div class="card"><h3>🏯 百炉宗 · ' + esc(rk.name) + '</h3>' +
+        '<div class="kv"><span>阶位</span><b>' + ['炉庐','小宗','山门','大宗'][st.sect.tier] + '（Lv81 后自动升大宗）</b></div>' +
+        '<div class="kv"><span>弟子</span><b>' + st.sect.disciples + ' / ' + rk.disciplesCap + '</b></div>' +
+        '<div class="kv"><span>炉勋（贡献点）</span><b>' + st.sect.gongxun + '</b></div>' +
+        '<div class="kv"><span>公共储备</span><b>' + st.sect.reserve + '</b></div>' +
+        '<div class="kv"><span>声望</span><b>' + st.sect.reputation + '</b></div>' +
+        '<div class="small">道统：“有脉无类，废料不废；以工换修，以炉养人”。</div></div>' +
+        '<div class="card"><h3>📜 宗门事务（各 1 精力）</h3><div class="bigbtns" style="margin-top:0">' +
+        '<button class="btn gold" data-sc="run">宗门 10 天</button><button class="btn" data-sc="recruit">收徒（' + rk.recruitCost + '◈）</button><button class="btn" data-sc="task">派遣任务</button><button class="btn" data-sc="tour">宗门大比</button><button class="btn" data-sc="defend">守山战</button>' +
+        '</div><div class="small" style="margin-top:6px">大比/守山战会进入自动战斗并弹出战报；输了不毁档（中伤 20 天）。</div></div></div>';
+      html += '<h4 style="color:var(--gold);margin:8px 0 4px">🎁 炉勋兑换</h4>';
+      D.sect.exchange.forEach(function(ex){
+        var can = st.sect.gongxun >= ex.cost;
+        html += '<div class="rec"><div><b>' + esc(ex.name) + '</b> <span class="meta">耗 ' + ex.cost + ' 炉勋</span></div><button class="btn ' + (can ? 'gold' : '') + '" data-exch="' + ex.id + '" ' + (can ? '' : 'disabled') + '>兑换</button></div>';
+      });
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-sc]'), function(el){ el.onclick = function(){ var a = el.getAttribute('data-sc'); doAct(function(){ return a === 'run' ? Sim.actSectRun(st) : (a === 'recruit' ? Sim.actSectRecruit(st) : (a === 'task' ? Sim.actSectTask(st) : (a === 'tour' ? Sim.actSectTournament(st) : Sim.actSectDefend(st)))); }); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-exch]'), function(el){ el.onclick = function(){ doSimple(Sim.actSectExchange(st, el.getAttribute('data-exch'))); }; });
+      return;
+    }
+    // ---------- 🏪 坊市 ----------
+    if (tab === 'market') {
+      if (!Sim.isUnlocked(st, 'market')) { p.innerHTML = '<div class="card" style="border-color:#6b5527"><h3>🔒 坊市</h3><p class="small">' + esc(Sim.unlockHint(st, 'market')) + '<br>回「🏠 主页」跟随当前主线吧。</p></div>'; return; }
+      var m = Sim.marketList(st); var maxT = Math.max(1, Math.min(9, Math.floor((st.lv + 5) / 6)));
+      html += '<div class="hint">🏪 行脚商队随行：任何地点可交易。灵石：<b>' + st.stones + '</b>（买卖不消耗精力）。只显示 Lv 可用的丹/草。</div>';
+      html += '<h4 style="color:var(--gold);margin:6px 0 4px">💊 丹药</h4><table><tr><th>丹药</th><th>转</th><th>类型</th><th>价</th><th></th></tr>';
+      m.pills.forEach(function(pl){ html += '<tr><td>' + esc(pl.name) + '</td><td>' + pl.tier + '</td><td>' + esc(pl.type) + '</td><td>' + pl.price + '</td><td><button class="btn" data-buy="pill|' + pl.id + '">买入</button></td></tr>'; });
+      html += '</table><h4 style="color:var(--gold);margin:10px 0 4px">🌿 灵草 / 灵材</h4><table><tr><th>名称</th><th>阶</th><th>价</th><th></th></tr>';
+      m.herbs.forEach(function(h){ html += '<tr><td>' + esc(h.name) + '</td><td>' + h.tier + '</td><td>' + h.price + '</td><td><button class="btn" data-buy="herb|' + h.id + '">买入</button></td></tr>'; });
+      html += '</table><h4 style="color:var(--gold);margin:10px 0 4px">🪶 符材</h4><table><tr><th>名称</th><th>价</th><th></th></tr>';
+      (m.mats || []).forEach(function(mt){ html += '<tr><td>' + esc(mt.name) + '（有 ' + Sim.countId(st, mt.id) + '）</td><td>' + mt.price + '</td><td><button class="btn" data-buy="mat|' + mt.id + '">买入</button></td></tr>'; });
+      html += '</table><h4 style="color:var(--gold);margin:10px 0 4px">💎 灵宝</h4><table><tr><th>名称</th><th>价</th><th></th></tr>';
+      m.treasures.forEach(function(t){ html += '<tr><td>' + esc(t.name) + (st.treasures.indexOf(t.id) >= 0 ? ' <span class="tag">已有</span>' : '') + '</td><td>' + t.price + '</td><td><button class="btn" data-buy="treasure|' + t.id + '">买入</button></td></tr>'; });
+      html += '</table><h4 style="color:var(--gold);margin:10px 0 4px">💰 卖出（背包）</h4><table><tr><th>物品</th><th>品质</th><th>数量</th><th></th></tr>';
+      Object.keys(st.inv).sort().forEach(function(k){
+        var parts = k.split('@'), id = parts[0], q2 = parts[1], n2 = st.inv[k];
+        var isP = id.indexOf('DAN-') === 0, isH = id.indexOf('CAO-') === 0;
+        if (!isP && !isH) return;
+        html += '<tr><td>' + esc(Sim.nameOf(id)) + '</td><td>' + q2 + '</td><td>' + n2 + '</td><td><button class="btn" data-sell="' + (isP ? 'pill' : 'herb') + '|' + id + '">卖出 1</button></td></tr>';
+      });
+      html += '</table>';
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-buy]'), function(el){ el.onclick = function(){ var a = el.getAttribute('data-buy').split('|'); doSimple(Sim.buy(st, a[0], a[1], '中')); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-sell]'), function(el){ el.onclick = function(){ var a = el.getAttribute('data-sell').split('|'); doSimple(Sim.sell(st, a[0], a[1])); }; });
+      return;
+    }
+    // ---------- 🎒 背包 ----------
+    if (tab === 'bag') {
+      html += '<div class="hint">🎒 行囊 · 点格子看详情与使用（破境物在道试时自动消耗；攻击/定身/金刚符在战斗中使用）。</div>';
+      var cats = ['全部', '丹药', '灵草', '回元灰', '灵符', '其他'];
+      html += '<div class="chips">' + cats.map(function(c){ return '<button class="chip ' + (bagFilter === c ? 'on' : '') + '" data-bagcat="' + c + '">' + c + '</button>'; }).join('') + '</div>';
+      var catOrder = { '丹药': 0, '灵草': 1, '回元灰': 2, '灵符': 3, '其他': 4 };
+      var keys = Object.keys(st.inv).sort(function(a, b){
+        var ca = itemCat(a.split('@')[0]), cb = itemCat(b.split('@')[0]);
+        var d = (catOrder[ca] || 9) - (catOrder[cb] || 9);
+        if (d) return d;
+        return a < b ? -1 : 1;
+      });
+      var showKeys = keys.filter(function(k){ var id = k.split('@')[0]; return bagFilter === '全部' || itemCat(id) === bagFilter; });
+      html += '<div class="card"><h3>🎒 行囊 <span class="small" style="font-weight:400">' + keys.length + ' 格有物 · 正在显示 ' + showKeys.length + ' 格</span></h3>';
+      if (!showKeys.length) html += '<div class="small">这一类还是空的。</div>';
+      else {
+        var cells = Math.max(12, Math.ceil(showKeys.length / 4) * 4);
+        html += '<div class="inv-grid">';
+        for (var ci = 0; ci < cells; ci++) {
+          if (ci < showKeys.length) {
+            var kk = showKeys[ci], pp = kk.split('@'), iid = pp[0], qq = pp[1], nn = st.inv[kk];
+            html += '<button class="inv ' + (QCLS[qq] || '') + '" data-item="' + esc(kk) + '"><span class="iq">' + esc(qq) + '</span><span class="ii">' + itemIcon(iid) + '</span><span class="in">' + esc(Sim.nameOf(iid)) + '</span><span class="ic">×' + nn + '</span></button>';
+          } else html += '<div class="inv empty"></div>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-bagcat]'), function(el){ el.onclick = function(){ bagFilter = el.getAttribute('data-bagcat'); render(); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-item]'), function(el){ el.onclick = function(){ showItemModal(el.getAttribute('data-item')); }; });
+      return;
+    }
+    // ---------- 📿 功法·灵宝 ----------
+    if (tab === 'tech') {
+      if (!Sim.isUnlocked(st, 'tech')) { p.innerHTML = '<div class="card" style="border-color:#6b5527"><h3>🔒 功法 · 灵宝</h3><p class="small">' + esc(Sim.unlockHint(st, 'tech')) + '<br>回「🏠 主页」跟随当前主线吧。</p></div>'; return; }
+      html += '<div class="hint">📿 主修心法决定修速；炼体功提升淬体收益；术法决定战斗倍率/属性；灵宝提供加成。切换免费。</div>';
+      html += '<div class="rec"><div>主修 <b>' + esc(st.equip.main ? Sim.nameOf(st.equip.main) : '—') + '</b> ｜ 炼体 <b>' + esc(st.equip.body ? Sim.nameOf(st.equip.body) : '—') + '</b> ｜ 术法 <b>' + esc(st.equip.art ? Sim.nameOf(st.equip.art) : '—') + '</b> ｜ 灵宝 <b>' + esc(st.equip.treasure ? Sim.nameOf(st.equip.treasure) : '—') + '</b></div><button class="btn gold" id="autoEq">⚡ 一键最优装备</button></div>';
+      html += '<h4 style="color:var(--gold);margin:8px 0 4px">已学功法 / 术法</h4><table><tr><th>名称</th><th>类别</th><th>数值</th><th>说明</th><th></th></tr>';
+      st.techniques.forEach(function(id){
+        var t = D.items_techniques.techniques.filter(function(x){ return x.id === id; })[0]; if (!t) return;
+        var kind = t.kind === 'main' ? '心法' : (t.kind === 'body' ? '炼体功' : '术法');
+        var val = t.kind === 'main' ? ('转化 ×' + t.coef + (t.unify ? '（调和杂脉）' : '')) : (t.kind === 'body' ? ('淬体 +' + Math.round(t.quenchBonus * 100) + '%') : ('倍率 ×' + t.mult + ' · 耗灵 ' + t.mpCost + ' · ' + t.element));
+        var slot = t.kind === 'main' ? 'main' : (t.kind === 'body' ? 'body' : 'art');
+        html += '<tr><td>' + esc(t.name) + '</td><td>' + kind + '</td><td>' + esc(val) + '</td><td class="small">' + esc(t.desc || '') + '</td><td><button class="btn" data-eq="' + slot + '|' + id + '">装备</button></td></tr>';
+      });
+      html += '</table><h4 style="color:var(--gold);margin:10px 0 4px">💎 灵宝（已获得 ' + st.treasures.length + '）</h4><table><tr><th>名称</th><th>效果</th><th></th></tr>';
+      st.treasures.forEach(function(id){ var t = D.items_treasures.treasures.filter(function(x){ return x.id === id; })[0]; if (!t) return; html += '<tr><td>' + esc(t.name) + '</td><td class="small">' + esc(t.desc || '') + '</td><td><button class="btn" data-eq="treasure|' + id + '">装备</button></td></tr>'; });
+      html += '</table>';
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-eq]'), function(el){ el.onclick = function(){ var a = el.getAttribute('data-eq').split('|'); doSimple(Sim.equip(st, a[0], a[1])); }; });
+      $('autoEq').onclick = function(){ Sim.autoEquipBest(st); lastMsg = '已自动装备最优功法/术法/灵宝。'; render(); };
+      return;
+    }
+    // ---------- 📜 任务 ----------
+    if (tab === 'quest') {
+      var q = Sim.currentQuest(st);
+      html += '<div class="hint">📜 主线进度：第 <b>' + (q ? q.ch : 25) + '</b> / 25 章 · 已完成 ' + st.questIndex + ' / ' + D.quests.quests.length + ' 步</div>';
+      if (st.endingReady && !st.ended) {
+        html += '<div class="rec" style="border-color:#6b5527"><div><b style="color:var(--gold2)">终局已开启</b><div class="meta">四灵归位：' + (st.spirits.length >= 4 ? '✔' : '✘') + ' ｜ 四同伴：' + ['苏青梧','白阿离','谢观澜','桑禾'].filter(function(c){ return st.companions.indexOf(c) >= 0; }).join('、') + '</div></div><div class="bigbtns" style="margin:0"><button class="btn" data-end="xudeng">🕯️ 续灯</button><button class="btn" data-end="duanti">🪜 断梯</button><button class="btn gold" data-end="gonglu" ' + (Sim.endingAvailable(st, 'gonglu') ? '' : 'disabled') + '>🔥 共炉（真结局）</button></div></div>';
+      }
+      if (q) {
+        html += '<div class="card" style="background:#141a22"><h3>第 ' + q.ch + ' 章 · ' + esc(q.chapterTitle) + ' <span class="tag gold">' + esc(q.plane) + '</span></h3><div style="color:var(--gold2);margin:4px 0 6px;font-size:15px">' + esc(q.title) + '</div><p style="line-height:1.75;margin:6px 0">' + esc(q.story) + '</p><div class="small">🎯 ' + esc(qObjective(q)) + '</div><div class="small">🎁 修为 +' + q.exp + (Sim.rewardText(q.reward) ? '；' + esc(Sim.rewardText(q.reward)) : '') + '</div></div>';
+      } else html += '<div class="card"><b>主线全部完成。</b><div class="small">' + (st.ended ? '此生已终。' : (st.endingReady ? '请在页顶选择结局。' : '')) + '</div></div>';
+      html += '<h4 style="color:var(--gold);margin:10px 0 4px">📮 支线委托（交付背包里的物品换灵石）</h4>';
+      D.quests.sideQuests.forEach(function(s){
+        var have = Sim.countId(st, s.need[0]), done = !!st.sideDone[s.id];
+        html += '<div class="rec"><div>' + esc(s.title) + ' <span class="meta">需 ' + esc(Sim.nameOf(s.need[0])) + '×' + s.need[1] + '（有 ' + have + '）→ ' + s.stones + ' 灵石</span></div><button class="btn" data-side="' + s.id + '" ' + (done || have < s.need[1] ? 'disabled' : '') + '>' + (done ? '已完成' : '交付') + '</button></div>';
+      });
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-side]'), function(el){ el.onclick = function(){ doSimple(Sim.actSideQuest(st, el.getAttribute('data-side'))); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-end]'), function(el){ el.onclick = function(){ var r = Sim.chooseEnding(st, el.getAttribute('data-end')); lastMsg = r.msg || ''; if (st.ended) showEnding(); else render(); }; });
+      return;
+    }
+    // ---------- 📖 编年史 ----------
+    if (tab === 'chronicle') {
+      html += '<div class="hint">📖 修真编年史：本世全部经历按年收录（最近的在前）。历法：1 年 = 120 天；每条左侧「第 N 天」= 入道以来第 N 天。第 1 年 = 入道之年（' + (st.mode === 'story' ? 15 : (D.origins.sandboxAge || 14)) + ' 岁）。</div>';
+      var seenSc = D.story.scenes.filter(function(s){ return st.seenScenes && st.seenScenes[s.id]; });
+      html += '<div class="card" style="border-color:#4a3d22"><h3>📖 剧情回放 <span class="small" style="font-weight:400">已解锁 ' + seenSc.length + ' / ' + D.story.scenes.length + '（点开即可当小说读）</span></h3>';
+      if (seenSc.length) html += '<div class="bigbtns" style="margin-top:2px">' + seenSc.map(function(s){ return '<button class="btn" data-story="' + s.id + '">' + (s.icon || '📖') + ' ' + (s.chapter ? ('第' + s.chapter + '章 · ') : '序章 · ') + esc(s.title) + '</button>'; }).join('') + '</div>';
+      else html += '<div class="small">尚未经历剧情。跟随主线推进即可解锁；已看过的剧情会收在这里，可反复当小说读。</div>';
+      html += '</div>';
+      var groups = {};
+      st.log.forEach(function(l){ var y = Math.floor(l.xun / 12); if (!groups[y]) groups[y] = []; groups[y].push(l); });
+      var ys = Object.keys(groups).map(Number).sort(function(a, b){ return b - a; });
+      ys.forEach(function(y){
+        html += '<div class="chron-year">—— 第 ' + (y + 1) + ' 年（' + (y === 0 ? '入道首年' : ('约 ' + ((st.mode === 'story' ? 15 : (D.origins.sandboxAge || 14)) + y) + ' 岁')) + ' · 共 ' + groups[y].length + ' 条） ——</div>';
+        groups[y].slice().reverse().forEach(function(l){
+          var cls = /【抉择】/.test(l.text) ? 'cv' : (/【/.test(l.text) ? 'q' : (/〔/.test(l.text) ? 'ev' : ''));
+          html += '<div class="chron-line ' + cls + '"><span class="small" style="margin-right:4px">第 ' + (l.xun * 10) + ' 天</span>' + esc(l.text) + '</div>';
+        });
+      });
+      p.innerHTML = html;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-story]'), function(el){ el.onclick = function(){ showSceneReplay(el.getAttribute('data-story')); }; });
+      return;
+    }
+    // ---------- 🗂️ 图鉴 ----------
+    if (tab === 'codex') {
+      html += '<div class="hint">🗂️ 图鉴（v0.6 全库 731 条）：按类别筛选或搜索名称。当前显示前 120 条。</div><div class="row" style="margin-bottom:8px"><select id="cxPre" style="max-width:200px"><option value="">全部类别</option></select><input id="cxQ" placeholder="搜索名称 / 编号 / 简介…" style="flex:1"></div><div id="cxTable"></div>';
+      p.innerHTML = html;
+      var preSel = $('cxPre');
+      Object.keys(D.compendium.counts).forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = k + '（' + D.compendium.counts[k] + '）'; preSel.appendChild(o); });
+      var drawCodex = function(){
+        var cat = preSel.value, qq = ($('cxQ').value || '').trim();
+        var list = D.compendium.items.filter(function(it){ if (cat && it.category !== cat) return false; if (qq && (it.id + it.name + it.raw.join('')).indexOf(qq) < 0) return false; return true; });
+        var rows = list.slice(0, 120).map(function(it){ return '<tr><td>' + esc(it.id) + '</td><td>' + esc(it.name) + (it.canon ? ' ★' : '') + '</td><td>' + esc(it.category) + '</td><td class="small">' + esc(it.raw.slice(0, 3).join(' ｜ ')) + '</td></tr>'; }).join('');
+        $('cxTable').innerHTML = '<div class="small" style="margin-bottom:4px">匹配 ' + list.length + ' 条</div><table><tr><th>编号</th><th>名称</th><th>类别</th><th>内容</th></tr>' + rows + '</table>';
+      };
+      preSel.onchange = drawCodex; $('cxQ').oninput = drawCodex; drawCodex();
+      return;
+    }
+  }
+
+  // ================= 存读档 & 启动 =================
+  function saveGame(){ if (!st) return; try { localStorage.setItem(LS_KEY, JSON.stringify(st)); lastMsg = '已存档（浏览器本地存储）。'; render(); } catch(e){ alert('存档失败：' + e); } }
+  function loadGame(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) { lastMsg = '没有找到存档。'; if (!st) showTitle(); else render(); return; }
+      st = JSON.parse(raw); st = Sim.migrate(st);
+      endedDismissed = false; lastMsg = '已读档。'; tab = 'action'; lastTab = null; closeModal(); render(); pumpModal();
+    } catch(e){ alert('读档失败：' + e); }
+  }
+  // ================= 背景粒子（灵机光点 + 炉火余烬） =================
+  (function initFx(){
+    var cv = document.getElementById('fxCanvas'); if (!cv) return;
+    var ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
+    var W = 0, H = 0, pts = [];
+    function resize(){ W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    var N = Math.min(46, Math.max(24, Math.round(window.innerWidth / 26)));
+    for (var i = 0; i < N; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, vy: -(0.15 + Math.random() * 0.45), vx: (Math.random() - 0.5) * 0.25, a: 0.22 + Math.random() * 0.5, ph: Math.random() * 6.28, gold: Math.random() < 0.45 });
+    function tick(t) {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i]; p.y += p.vy; p.x += p.vx + Math.sin(t / 1400 + p.ph) * 0.12;
+        if (p.y < -10) { p.y = H + 8; p.x = Math.random() * W; }
+        if (p.x < -10) p.x = W + 8; if (p.x > W + 10) p.x = -8;
+        var tw = 0.55 + 0.45 * Math.sin(t / 700 + p.ph);
+        var col = p.gold ? '230,179,85' : '76,201,160';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+        ctx.fillStyle = 'rgba(' + col + ',' + (p.a * tw).toFixed(3) + ')';
+        ctx.shadowColor = 'rgba(' + col + ',0.8)'; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+  window.__simState = function(){ return st; };
+  showBoot();
+})();
+</script>
+</body>
+</html>

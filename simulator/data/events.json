@@ -1,0 +1,46 @@
+{
+ "meta": { "name": "百脉一炉 · 旬末事件池（确定性：按旬数轮转，不掷骰）", "version": "1.0", "source": "v0.7 §5.2 分档 + v0.8 示例池", "note": "tier: small=小事件 / opportunity=机会 / friction=摩擦 / risk=风险·奇遇；effect: stones 灵石当量、expPct=当前升级所需修为的百分比、items=物品、toxin 丹毒、loadPct=安全承载百分比" },
+ "tiers": [
+  { "id": "small", "name": "小事件", "range": "36-65" },
+  { "id": "opportunity", "name": "机会事件", "range": "66-82" },
+  { "id": "friction", "name": "摩擦事件", "range": "83-93" },
+  { "id": "risk", "name": "风险 / 奇遇", "range": "94-100" }
+ ],
+ "events": [
+  { "id": "ev-01", "tier": "small", "title": "阿团偷吃灵谷", "text": "阿团叼走了半袋灵谷，还理直气壮地蹲在米缸上打了个嗝。", "effect": { "stones": -2 } },
+  { "id": "ev-02", "tier": "small", "title": "邻院来借灵墨", "text": "邻院的老书生来借灵墨，还了一瓶灵泉水。", "effect": { "items": [["CAO-075", 1]] } },
+  { "id": "ev-03", "tier": "small", "title": "雨后灵田生异草", "text": "一夜春雨，墙角冒出一丛露芽草，叶尖还挂着水珠。", "effect": { "items": [["CAO-004", 1]] } },
+  { "id": "ev-04", "tier": "small", "title": "围炉夜话", "text": "炉中庐里煮了一锅灵谷粥，四个人把明天的难处说成了笑话。", "effect": { "expPct": 3 } },
+  { "id": "ev-05", "tier": "small", "title": "老符师指点", "text": "祝翁随手递给你一株青芜草：“符纸裁歪了，草可不能浪费。”", "effect": { "items": [["CAO-001", 1]] } },
+  { "id": "ev-06", "tier": "small", "title": "灵宠叼回旧物", "text": "灵宠从河滩叼回来一枚还能用的旧灵石。", "effect": { "stones": 4 } },
+  { "id": "ev-07", "tier": "small", "title": "集市淘到便宜草药", "text": "收摊前最后一筐回春花，摊主半卖半送。", "effect": { "items": [["CAO-002", 1]] } },
+  { "id": "ev-08", "tier": "small", "title": "灶火安稳", "text": "灶火不旺不弱，正适合温一炉丹、读半卷经。", "effect": { "expPct": 2 } },
+
+  { "id": "ev-09", "tier": "opportunity", "title": "邻山散修求丹", "text": "邻山散修在院外徘徊，愿以灵石换一炉回春丹。", "effect": { "stones": 8 } },
+  { "id": "ev-10", "tier": "opportunity", "title": "丹霞谷下订单", "text": "丹霞谷外务堂下了张小单：十枚回春丹，按市价结算。", "effect": { "stones": 12, "expPct": 2 } },
+  { "id": "ev-11", "tier": "opportunity", "title": "坊市有人出手旧器", "text": "你低价收了件旧器，炉解后拆出几块能用的灵材。", "effect": { "stones": 6 } },
+  { "id": "ev-12", "tier": "opportunity", "title": "古洞残页", "text": "路过一处半塌的古洞，捡到半页清泉苔和几句吐纳口诀。", "effect": { "items": [["CAO-006", 1]], "expPct": 3 } },
+  { "id": "ev-13", "tier": "opportunity", "title": "百草盟评鉴邀请", "text": "百草盟寄来评鉴会的请柬，随信附了一小袋车马费。", "effect": { "stones": 6 } },
+  { "id": "ev-14", "tier": "opportunity", "title": "灵泉边采药", "text": "灵泉边的露芽草长得正好，你采了两株。", "effect": { "items": [["CAO-004", 2]] } },
+  { "id": "ev-15", "tier": "opportunity", "title": "老算盘的让利", "text": "老算盘拨了半天算珠，说这单他不抽成。", "effect": { "stones": 10 } },
+  { "id": "ev-16", "tier": "opportunity", "title": "商队捎来灵界药材", "text": "跑灵界的商队捎来几株宁神花，品相不错。", "effect": { "items": [["CAO-009", 1]], "stones": 4 } },
+
+  { "id": "ev-17", "tier": "friction", "title": "天序院税吏上门", "text": "税吏翻着账簿，把“清收”两个字念得特别慢。破财免灾。", "effect": { "stones": -8 } },
+  { "id": "ev-18", "tier": "friction", "title": "同行压价", "text": "对面药铺挂出低价牌子，你只得让出一截利润。", "effect": { "stones": -5 } },
+  { "id": "ev-19", "tier": "friction", "title": "蚀鼠进田", "text": "几只蚀鼠在田埂上打了洞，啃坏了一小片灵草。", "effect": { "stones": -4 } },
+  { "id": "ev-20", "tier": "friction", "title": "灵脉渗浊", "text": "灵脉里渗出一点浊气，清了两天，沾了少许丹毒。", "effect": { "stones": -3, "toxin": 0.2 } },
+  { "id": "ev-21", "tier": "friction", "title": "灵药被偷", "text": "晾在后院的灵药少了一角，只剩半串脚印。", "effect": { "stones": -6 } },
+  { "id": "ev-22", "tier": "friction", "title": "山路塌方", "text": "去邻镇的山路塌了半段，只好绕行、打点了些盘缠。", "effect": { "stones": -5 } },
+  { "id": "ev-23", "tier": "friction", "title": "旧伤复发", "text": "阴雨天，旧伤隐隐作痛，丹毒也趁机冒了点头。", "effect": { "toxin": 0.3 } },
+  { "id": "ev-24", "tier": "friction", "title": "符室受潮", "text": "符纸受潮卷了边，只能损掉一批材料重来。", "effect": { "stones": -4 } },
+
+  { "id": "ev-25", "tier": "risk", "title": "蚀雾漫过田埂", "text": "蚀雾擦着田埂漫过去，守了一夜，损失不小。", "effect": { "stones": -10, "toxin": 0.3 } },
+  { "id": "ev-26", "tier": "risk", "title": "仇家寻来", "text": "旧日仇家堵在门口，最后是“破财消灾”四个字打发走的。", "effect": { "stones": -12 } },
+  { "id": "ev-27", "tier": "risk", "title": "地脉裂缝现古碑", "text": "地脉缝里露出一角旧碑，碑上的纹路你看了半宿，悟了点东西。", "effect": { "stones": -8, "expPct": 4 } },
+  { "id": "ev-28", "tier": "risk", "title": "小规模蚀潮", "text": "小股蚀潮被击退；战斗里对“灵机怎么流转”忽然通透了一层。", "effect": { "stones": -6, "expPct": 5 } },
+  { "id": "ev-29", "tier": "risk", "title": "过路老乞翁求一碗灵谷饭", "text": "你给了老乞翁一碗热饭。老人临走时在门上画了一道你看不懂的纹。", "effect": { "stones": -2, "expPct": 6 } },
+  { "id": "ev-30", "tier": "risk", "title": "废器堆里翻出好东西", "text": "废器堆里居然翻出一截淬骨藤和几块灵石。", "effect": { "stones": 10, "items": [["CAO-014", 1]] } },
+  { "id": "ev-31", "tier": "risk", "title": "古碑残纹", "text": "你在识海里反复描摹那几道残纹，修为竟自然而然涨了一截。", "effect": { "expPct": 8 } },
+  { "id": "ev-32", "tier": "risk", "title": "强敌拦路", "text": "一位过路的凶人拦路索财；破财之后，你在生死之间摸到了破绽的门道。", "effect": { "stones": -15, "expPct": 6 } }
+ ]
+}

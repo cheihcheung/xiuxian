@@ -1,0 +1,5 @@
+# 本地运行期文件（不入库）
+simulator/save.json
+*.log
+.DS_Store
+Thumbs.db

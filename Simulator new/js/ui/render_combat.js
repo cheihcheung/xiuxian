@@ -84,6 +84,12 @@ BMYL.RenderCombat = function (app) {
         <button class="skill-btn furnace" data-cact="furnace_shield" ${c.shieldUsesLeft <= 0 ? "disabled" : ""}>
           <strong>护印·炉天罩</strong><small>全队护盾 · 载+20</small>
         </button>
+        <button class="skill-btn furnace" data-cact="fusion_fire" ${(Math.max((app.state.flames || []).length, (app.state.fusedFlames || []).length) < 2 || c.furnaceFire < 2) ? "disabled" : ""} style="border-color:rgba(240,141,77,0.75);">
+          <strong>八卦融火印</strong><small>${Math.max((app.state.flames || []).length, (app.state.fusedFlames || []).length)}色融火 · 耗2火</small>
+        </button>
+        <button class="skill-btn coop" data-cact="domain_strike" ${(!app.state.spiritAttack || !app.state.spiritAttack.huafanDone) ? "disabled" : ""} style="border-color:rgba(123,227,190,0.68);">
+          <strong>${app.state.spiritAttack && app.state.spiritAttack.huafanDone ? (app.state.spiritAttack.domain === "life" ? "生之意境" : app.state.spiritAttack.domain === "flame" ? "炉火焚念" : "惊神破妄") : "意境·未悟道"}</strong><small>精神攻击无视甲</small>
+        </button>
         <button class="skill-btn coop" data-cact="extreme_spirit" ${(!app.state.spiritAttack || !app.state.spiritAttack.extremeUnlocked || c.extremeUsed) ? "disabled" : ""} style="border-color:rgba(196,132,255,0.65);">
           <strong>极境神识</strong><small>${app.state.level >= 41 ? "后期道域易反噬" : "无视护甲·保命1次"}</small>
         </button>

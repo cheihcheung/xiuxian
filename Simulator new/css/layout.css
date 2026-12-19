@@ -1,4 +1,4 @@
-﻿/* 《炉天问道》v2.0 布局：电脑宽屏大气舞台 × 手机竖屏三行零溢出自适应 × 无裁切 hover */
+/* 《炉天问道》v2.0 布局：电脑宽屏大气舞台 × 手机竖屏三行零溢出自适应 × 无裁切 hover */
 #fx-canvas {
   position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
 }

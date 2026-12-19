@@ -20,10 +20,14 @@ BMYL.Catalog = {
     "CAO-073": { id: "CAO-073", name: "赤檀叶", cat: "herb", tier: 3, eq: 10, price: 15, elem: "木", desc: "青芜坞古赤檀落叶，泡茶安神，灵祠亲和。" },
     "CAO-075": { id: "CAO-075", name: "灵泉水", cat: "mat", tier: 1, eq: 1.0, price: 1, elem: "水", desc: "常用炼丹媒材。" },
 
-    // 灵材 / 回元灰
+    // 灵材 / 回元灰 / 兽核内丹（斗罗年份制）
     "CAI-001": { id: "CAI-001", name: "炉材·粗灵铁", cat: "mat", tier: 1, eq: 2.0, price: 3, elem: "金", desc: "修补炉壁与锻造器胚的基础灵材。" },
     "CAI-010": { id: "CAI-010", name: "残韵灵屑", cat: "mat", tier: 2, eq: 4.0, price: 6, elem: "蚀", desc: "炉解战斗残韵所得，可用于炉铸与温炉。" },
-    "HUI-01": { id: "HUI-01", name: "回元灰", cat: "ash", tier: 1, eq: 2.0, price: 0, elem: "土", desc: "丹渣/秸秆/炉壁灰腐熟而成。施于灵田增产提质，生灰则会烧根。" },
+    "HUI-01": { id: "HUI-01", name: "太清炉灰", cat: "ash", tier: 1, eq: 2.0, price: 0, elem: "土", desc: "丹渣/秸秆/炉壁灰腐熟而成。施于灵田早熟增产，连施3次过燥烧根。" },
+    "CORE-10":    { id: "CORE-10",    name: "十年兽核",     cat: "core", tier: 1, eq: 5,   price: 10,  age: 10,     elem: "土", desc: "一阶幼兽内丹：入炉药效×1.0，丹毒略高。" },
+    "CORE-100":   { id: "CORE-100",   name: "百年凶兽内丹", cat: "core", tier: 2, eq: 14,  price: 26,  age: 100,    elem: "火", desc: "筑基凶兽内丹：入炉药效×1.35，丹毒降至×0.6。" },
+    "CORE-1000":  { id: "CORE-1000",  name: "千年灵兽内丹", cat: "core", tier: 3, eq: 36,  price: 68,  age: 1000,   elem: "雷", desc: "金丹/元婴内丹：入炉药效×1.8，丹毒×0.4，可引丹雷！" },
+    "CORE-10000": { id: "CORE-10000", name: "万年神兽内丹", cat: "core", tier: 5, eq: 120, price: 240, age: 10000,  elem: "净", desc: "极稀万年兽核：药效×2.6、丹毒×0.15，必引五色丹雷！" },
 
     // 丹药（丹印保底极品）
     "DAN-001": { id: "DAN-001", name: "青芜回春丹", cat: "pill", tier: 1, eq: 4, price: 12, sellCap: 3, elem: "木", effect: { hpPct: 0.4, clearInjury: 1, toxin: 0.4 }, recipe: { "CAO-001": 1, "CAO-002": 1, "CAO-075": 1 }, desc: "回复40%气血，清1轻度异常（极品丹毒+0.4）。" },
@@ -69,13 +73,13 @@ BMYL.Catalog = {
 
   // 《焰谱图录》上卷七奇焰 + 下卷五源火
   FLAMES: [
-    { id: "HY-01", name: "栖梧焰", kind: "奇焰·玄阶", elem: "木火", ch: 1, desc: "苏青梧初始奇焰，温和控火、灼烧挂印。" },
-    { id: "HY-02", name: "赤铜焰", kind: "奇焰·灵→玄", elem: "火金", ch: 7, desc: "地火窟熔甲破防，适合炼器与破甲流。" },
-    { id: "HY-03", name: "寒溟焰", kind: "奇焰·玄阶", elem: "水冰", ch: 12, desc: "浮光海寒眼冻结净蚀，稳丹降温。" },
-    { id: "HY-04", name: "紫电炎", kind: "奇焰·玄阶", elem: "雷", ch: 8, desc: "荒骨原雷暴夜诞，提速暴击破绽。" },
-    { id: "HY-05", name: "赭皇焰", kind: "奇焰·天阶", elem: "土", ch: 16, desc: "神荒熔核护盾反伤，与护印绝配。" },
-    { id: "HY-06", name: "归墟冷焰", kind: "奇焰·天阶", elem: "蚀幽", ch: 18, desc: "柳观火残焰，净化业火与冷终结。" },
-    { id: "HY-07", name: "太初源焰", kind: "奇焰·劫阶", elem: "归元", ch: 23, desc: "七焰调和，万炉同燃分火核心。" },
+    { id: "HY-01", name: "栖梧焰", kind: "奇焰·玄阶", elem: "木火", ch: 1, spiritName: "栖梧火雀灵", desc: "苏青梧初始奇焰，温和控火、灼烧挂印。" },
+    { id: "HY-02", name: "赤铜焰", kind: "奇焰·灵→玄", elem: "火金", ch: 7, spiritName: "赤铜火童", desc: "地火窟熔甲破防，适合炼器与破甲流。" },
+    { id: "HY-03", name: "寒溟焰", kind: "奇焰·玄阶", elem: "水冰", ch: 12, spiritName: "寒溟水狐灵", desc: "浮光海寒眼冻结净蚀，稳丹降温。" },
+    { id: "HY-04", name: "紫电炎", kind: "奇焰·玄阶", elem: "雷", ch: 8, spiritName: "雷豹火灵", desc: "荒骨原雷暴夜诞，提速暴击破绽。" },
+    { id: "HY-05", name: "赭皇焰", kind: "奇焰·天阶", elem: "土", ch: 16, spiritName: "岩铠火灵", desc: "神荒熔核护盾反伤，与护印绝配。" },
+    { id: "HY-06", name: "归墟冷焰", kind: "奇焰·天阶", elem: "蚀幽", ch: 18, spiritName: "幽灯火灵", desc: "柳观火残焰，净化业火与冷终结。" },
+    { id: "HY-07", name: "太初源焰", kind: "奇焰·劫阶", elem: "归元", ch: 23, spiritName: "太初火莲灵", desc: "七焰调和，万炉同燃分火核心。" },
     { id: "HY-08", name: "三昧真火", kind: "源火·人火", elem: "心火", ch: 7, desc: "不占奇焰槽！焚丹毒、净心魔、稳九转。" },
     { id: "HY-09", name: "南明离火", kind: "源火·天火（隐藏）", elem: "离火", ch: 16, desc: "朱明残巢，令栖梧焰进阶南明栖梧焰。" },
     { id: "HY-10", name: "太阳真火", kind: "源火·日火（隐藏）", elem: "至阳", ch: 22, desc: "日炉残室，极高爆发破防灼烧。" },

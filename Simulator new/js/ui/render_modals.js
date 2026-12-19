@@ -1,4 +1,4 @@
-﻿/* 卷轴弹窗集合 v2.0：☰菜单 / 设置 / 4列格子化背包 / 九境90级修士卡 / 精力说明 / 快进 / 剧情回放 / 结局 */
+/* 卷轴弹窗集合 v2.0：☰菜单 / 设置 / 4列格子化背包 / 九境90级修士卡 / 精力说明 / 快进 / 剧情回放 / 结局 */
 window.BMYL = window.BMYL || {};
 
 BMYL.RenderModals = {
@@ -116,6 +116,117 @@ BMYL.RenderModals = {
     }));
   },
 
+  // 丹师公会认证（精神力定品！）
+  openAlchemistGuild(app) {
+    const s = app.state;
+    this.open(`
+      <div class="modal-head"><h3>🏛️ 丹师公会 · 当前 ${s.alchemistRank ? `${s.alchemistRank}品` : "未认证"}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-sub);">炼丹师品阶由<strong>精神力（神魂）</strong>硬性定品！当前神魂：<strong>${s.body.神魂}</strong>。</p>
+        <div class="card-grid-2">
+          ${BMYL.Constants.ALCHEMIST_RANKS.map(r => {
+            const done = (s.alchemistRank || 0) >= r.rank;
+            const locked = r.rank > (s.alchemistRank || 0) + 1;
+            return `<div class="craft-card" style="opacity:${locked ? 0.55 : 1};">
+              <strong>${r.name} <span class="tag-pill gold">${r.stonesFee}灵石</span></strong>
+              <small>${r.desc}</small>
+              <div class="craft-foot">
+                <small>需神魂 ≥ ${r.spiritReq}</small>
+                <button class="jade-btn sm primary" data-cert="${r.rank}" ${(done || locked) ? "disabled" : ""}>${done ? "已证" : "认证"}</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`, true);
+    document.querySelectorAll("[data-cert]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.certifyAlchemist(s, +b.dataset.cert);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openAlchemistGuild(app);
+    }));
+  },
+
+  // 限级历练秘境谷（严格等级门禁！）
+  openSecretValleys(app) {
+    const s = app.state;
+    this.open(`
+      <div class="modal-head"><h3>⛰️ 限级秘境谷 · 当前 Lv${s.level}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-sub);">严格遵循修仙门禁，超阶禁止入内！产出对应年份<strong>兽核内丹</strong>与稀有灵草。</p>
+        <div class="card-grid-2">
+          ${BMYL.Constants.SECRET_VALLEYS.map(v => {
+            const inRange = s.level >= v.minLv && s.level <= v.maxLv;
+            return `<div class="craft-card" style="opacity:${inRange ? 1 : 0.55};">
+              <strong>${v.name} <span class="tag-pill ${inRange ? "jade" : "red"}">Lv${v.minLv}–${v.maxLv}</span></strong>
+              <small>${v.desc}</small>
+              <div class="craft-foot">
+                <small>入谷 ${v.costStones} 灵石</small>
+                <button class="jade-btn sm primary" data-valley="${v.id}" ${!inRange ? "disabled" : ""}>${inRange ? "进谷" : "禁入"}</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`, true);
+    document.querySelectorAll("[data-valley]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.enterSecretValley(s, b.dataset.valley);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+      if (res.combat) { this.close(); app.startCombat(res.combat, {}); }
+      else this.openSecretValleys(app);
+    }));
+  },
+
+  // 丹灵小满道德抉择弹窗
+  openXiaomanChoice(app) {
+    this.open(`
+      <div class="modal-head"><h3>✦ 抉择 · 九转丹灵小满</h3></div>
+      <div class="modal-body">
+        <div class="modal-story-text">地火窟底，九转孕灵丹化形的小姑娘怯生生抱住炉沿。老君挑眉看你：“救还是吞？全凭你自己的道心。”</div>
+        <div class="modal-choices">
+          <button class="event-choice-btn" data-xm="save"><strong>护下小满 · 留驻丹房</strong><small>功德+12 · 道心·护+1 · 清空丹毒 · 降丹渣稳九转</small></button>
+          <button class="event-choice-btn" data-xm="devour"><strong>强吞九转丹核</strong><small>丹田承载+18 · 神魂+8 · 业力+15 · 永失丹灵</small></button>
+        </div>
+      </div>`);
+    document.querySelectorAll("[data-xm]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.resolveXiaoman(app.state, b.dataset.xm);
+      this.close(); app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    }));
+  },
+
+  // 多色丹雷互动弹窗
+  openPillThunder(app, info) {
+    this.open(`
+      <div class="modal-head"><h3>⚡ ${info.colors}色丹雷降临！</h3></div>
+      <div class="modal-body">
+        <div class="modal-story-text">炼成无瑕【${info.pillName}】引动苍穹 <strong>${info.colors} 色丹雷</strong>！整座山门震动，你打算如何应对？</div>
+        <div class="modal-choices">
+          <button class="event-choice-btn" data-th="tank"><strong>肉身硬扛丹雷！</strong><small>损气血 · 额外多得1枚无瑕丹 + 悟性+2 + 声望暴涨</small></button>
+          <button class="event-choice-btn" data-th="absorb"><strong>祭太清八卦炉吞雷淬壁</strong><small>无伤 · 炉壁耐久+${10 + info.colors * 4} · 源质+${15 + info.colors * 8}</small></button>
+          <button class="event-choice-btn" data-th="abandon"><strong>弃丹避雷保安全</strong><small>失1枚成丹 · 平安无伤</small></button>
+        </div>
+      </div>`);
+    document.querySelectorAll("[data-th]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.resolvePillThunder(app.state, b.dataset.th, info.pillId, info.pillName, info.colors);
+      this.close(); app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    }));
+  },
+
+  // 元婴圆满「化凡悟道」凝意境弹窗（破化神必考！）
+  openHuafanModal(app) {
+    this.open(`
+      <div class="modal-head"><h3>◈ 化凡悟道 · 放下极境凝意境</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="modal-story-text">丹药堆不出化神，前期极境神识戾气反而堵死心境！封存修为下山走一遭红尘，择一道路凝出你的<strong>本命精神意境</strong>：</div>
+        <div class="modal-choices">
+          ${BMYL.Constants.HUAFAN_DOMAINS.map(d =>
+            `<button class="event-choice-btn" data-dom="${d.key}"><strong>${d.name}（${d.role}）</strong><small>${d.desc}</small></button>`
+          ).join("")}
+        </div>
+      </div>`);
+    document.querySelectorAll("[data-dom]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.completeHuafan(app.state, b.dataset.dom);
+      this.close(); app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    }));
+  },
+
+  // 丹霞学院/拍卖会快捷说明保留
   openSimpleScroll(app, title, text) {
     this.open(`
       <div class="modal-head"><h3>${title}</h3><button class="modal-close" data-close-modal>×</button></div>
@@ -379,6 +490,11 @@ BMYL.RenderModals = {
       </div>`);
     document.getElementById("btn-confirm-trial").addEventListener("click", () => {
       const res = BMYL.Turn.attemptTrial(s, trialKey);
+      if (res.needHuafan) {
+        this.openHuafanModal(app);
+        app.toast(res.msg, "bad");
+        return;
+      }
       this.close(); app.toast(res.msg, res.passed ? "good" : "bad"); app.renderAll();
     });
   },

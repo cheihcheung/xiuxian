@@ -46,6 +46,8 @@ BMYL.RenderScenes = {
             ${chObj.endingGate && !needBoss ? `<button class="jade-btn primary sm" id="btn-quest-ending">终局抉择</button>` : ""}
             ${canFinish ? `<button class="jade-btn primary sm" id="btn-quest-next">推进下章</button>` : ""}
             ${s.pact && s.pact.active && !s.pact.resolved && (s.items[s.pact.targetItem] || 0) >= s.pact.targetQty ? `<button class="jade-btn jade sm" id="btn-quest-pact">立即交丹</button>` : ""}
+            ${chObj.branch === "xiaoman" && s.xiaoman === "unknown" ? `<button class="jade-btn jade sm" id="btn-quest-xiaoman">丹灵抉择</button>` : ""}
+            ${chObj.trialKey === "huashen" && (!s.spiritAttack || !s.spiritAttack.huafanDone) ? `<button class="jade-btn primary sm" id="btn-quest-huafan">化凡悟道</button>` : ""}
             <button class="jade-btn sm" id="btn-quest-replay">剧情回放</button>
           </div>
         </div>`;
@@ -77,6 +79,8 @@ BMYL.RenderScenes = {
       { key: "forge",   label: "炉铸炼器", icon: "repair",  unlocked: BMYL.State.isUnlocked(s, "forge"), sub: "源质锻造", act: () => { app.furnaceTab = "forge"; app.switchScene("furnace"); } },
       { key: "estate",  label: "归庐洞府", icon: "estate",  unlocked: BMYL.State.isUnlocked(s, "estate"), sub: "天衡/香火", act: () => app.switchScene("estate") },
       { key: "auction", label: "坊市拍卖", icon: "wish",    unlocked: true, sub: "捡漏/寄售", act: () => BMYL.RenderModals.openAuction(app) },
+      { key: "valley",  label: "秘境谷",   icon: "compass", unlocked: s.level >= 1, sub: "限级历练", act: () => BMYL.RenderModals.openSecretValleys(app) },
+      { key: "guild",   label: "丹师公会", icon: "medal",   unlocked: true, sub: `${s.alchemistRank ? `${s.alchemistRank}品丹师` : "未认证"}`, act: () => BMYL.RenderModals.openAlchemistGuild(app) },
       { key: "map",     label: "四界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
       { key: "party",   label: "众灵道侣", icon: "party",   unlocked: true, sub: `出战${Math.min(5, 1 + s.companions.length)}/5`, act: () => app.switchScene("party") }
     ];
@@ -132,6 +136,8 @@ BMYL.RenderScenes = {
     document.getElementById("btn-quest-ending")?.addEventListener("click", () => BMYL.RenderModals.openEndingChoice(app));
     document.getElementById("btn-quest-replay")?.addEventListener("click", () => BMYL.RenderModals.openReplayMenu(app));
     document.getElementById("btn-quest-pact")?.addEventListener("click", () => BMYL.RenderModals.openPactChoice(app));
+    document.getElementById("btn-quest-xiaoman")?.addEventListener("click", () => BMYL.RenderModals.openXiaomanChoice(app));
+    document.getElementById("btn-quest-huafan")?.addEventListener("click", () => BMYL.RenderModals.openHuafanModal(app));
     document.getElementById("btn-quest-next")?.addEventListener("click", () => {
       const res = BMYL.Turn.advanceChapter(s);
       if (res.ok) {
@@ -171,8 +177,17 @@ BMYL.RenderScenes = {
     let bodyHtml = "";
     if (tab === "dan") {
       const pills = Object.values(BMYL.Catalog.items).filter(it => it.cat === "pill" && it.recipe);
+      const cores = ["CORE-10", "CORE-100", "CORE-1000", "CORE-10000"].filter(cid => (s.items[cid] || 0) > 0);
+      const selCore = app.selectedCoreId && (s.items[app.selectedCoreId] || 0) > 0 ? app.selectedCoreId : "";
       bodyHtml = `
-        <div class="cycle-ribbon">丹印必极：≤ ${fTier.maxPillTier} 转有方有料成丹100%，丹渣化回元灰</div>
+        <div class="cycle-ribbon">丹印必极：≤ ${fTier.maxPillTier} 转成丹100%｜可选<strong>兽核内丹</strong>入炉加料（千年+引丹雷！）</div>
+        <div class="filter-pills" style="margin-bottom:6px;">
+          <button class="filter-pill ${!selCore ? "active" : ""}" data-pick-core="">不用内丹</button>
+          ${cores.map(cid => {
+            const ci = BMYL.Catalog.items[cid];
+            return `<button class="filter-pill ${selCore === cid ? "active" : ""}" data-pick-core="${cid}">${ci.name}×${s.items[cid]}</button>`;
+          }).join("")}
+        </div>
         <div class="card-grid-2">
           ${pills.map(p => {
             const recStr = Object.entries(p.recipe).map(([id, q]) => `${BMYL.Catalog.items[id].name}×${q}(${s.items[id] || 0})`).join(" ");
@@ -225,6 +240,24 @@ BMYL.RenderScenes = {
               <div class="craft-foot">
                 <small>${done ? "已铸成" : "未铸"}</small>
                 <button class="jade-btn sm primary" data-forge="${r.id}" ${done ? "disabled" : ""}>${done ? "已成" : "炉铸"}</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    } else if (tab === "flames") {
+      const stage = BMYL.Constants.EVOLVE_STAGES.slice().reverse().find(st => (s.fusedFlames || []).length >= st.minFlames) || BMYL.Constants.EVOLVE_STAGES[0];
+      bodyHtml = `
+        <div class="cycle-ribbon">主修功法：<strong>${stage.grade} · ${stage.name}</strong>（转化率 ${stage.conv}×）｜已融 ${(s.fusedFlames || []).length} 道火</div>
+        <div class="card-grid-2">
+          ${BMYL.Catalog.FLAMES.filter(f => f.id !== "HY-12").map(f => {
+            const owned = s.flames.includes(f.id);
+            const fused = (s.fusedFlames || []).includes(f.id);
+            return `<div class="craft-card" style="opacity:${owned ? 1 : 0.48};">
+              <strong>${f.name} <span class="tag-pill ember">${f.kind}</span></strong>
+              <small>${f.spiritName ? `化形：${f.spiritName} · ` : ""}${f.desc}</small>
+              <div class="craft-foot">
+                <small>${fused ? "已融主修" : owned ? "已收服" : `Ch${f.ch}线索`}</small>
+                <button class="jade-btn sm primary" data-fuse-flame="${f.id}" ${(!owned || fused) ? "disabled" : ""}>${fused ? "已融" : "融火进化"}</button>
               </div>
             </div>`;
           }).join("")}
@@ -285,6 +318,7 @@ BMYL.RenderScenes = {
         <div class="furnace-panel">
           <div class="panel-tabs">
             <button class="panel-tab ${tab === "dan" ? "active" : ""}" data-ftab="dan">炼丹</button>
+            <button class="panel-tab ${tab === "flames" ? "active" : ""}" data-ftab="flames">异火</button>
             <button class="panel-tab ${tab === "recast" ? "active" : ""}" data-ftab="recast">重铸</button>
             <button class="panel-tab ${tab === "garden" ? "active" : ""}" data-ftab="garden">药圃</button>
             <button class="panel-tab ${tab === "forge" ? "active" : ""}" data-ftab="forge">炉铸</button>
@@ -300,9 +334,18 @@ BMYL.RenderScenes = {
       const sl = BMYL.Constants.EIGHT_SEALS.find(x => x.key === b.dataset.sealInfo);
       if (sl) BMYL.RenderModals.openSimpleScroll(app, sl.name, `${s.furnace.seals.includes(sl.key) ? "已开启" : `封印中（第${sl.unlockCh}章）`}\n\n${sl.desc}`);
     }));
-    host.querySelectorAll("[data-brew]").forEach(b => b.addEventListener("click", () => {
-      const res = BMYL.Turn.brewPill(s, b.dataset.brew);
+    host.querySelectorAll("[data-pick-core]").forEach(b => b.addEventListener("click", () => {
+      app.selectedCoreId = b.dataset.pickCore || "";
+      this.furnace(app);
+    }));
+    host.querySelectorAll("[data-fuse-flame]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.fuseFlameIntoTech(s, b.dataset.fuseFlame);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    }));
+    host.querySelectorAll("[data-brew]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.brewPill(s, b.dataset.brew, app.selectedCoreId || null);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+      if (res.thunder) BMYL.RenderModals.openPillThunder(app, res.thunder);
     }));
     host.querySelectorAll("[data-plant]").forEach(b => b.addEventListener("click", () => {
       const [idx, cid] = b.dataset.plant.split(":");

@@ -131,8 +131,16 @@ BMYL.State = (function () {
       // 卷一核心：30天交丹之约（实时倒计时 + 双抉择）
       pact: { active: false, name: "三十日交丹之约", daysLeft: 30, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null },
 
-      // 极境神识 & 精神力意境
-      spiritAttack: { extremeUnlocked: false, domain: null, extremeWarnCount: 0 },
+      // 极境神识 & 精神力意境（卷二化凡悟道后凝成 domain）
+      spiritAttack: { extremeUnlocked: false, domain: null, extremeWarnCount: 0, huafanDone: false },
+
+      // 吞火进化主修已融化的火焰列表 & 丹师公会品阶（精神力定品）
+      fusedFlames: [],
+      alchemistRank: 0,
+      valleyRuns: {},
+
+      // 丹霞学院丹道大比状态
+      danCompDone: false,
 
       // 炉影重铸防套娃标记（itemId -> true）
       recastMarks: {},
@@ -285,7 +293,12 @@ BMYL.State = (function () {
     if (typeof s.reputation !== "number") s.reputation = 0;
     if (!s.laojun) s.laojun = { awake: s.chapter >= 2, soul: s.chapter >= 2 ? 80 : 0, soulMax: 100, sleeping: false, bodyParts: { root: false, bone: false, pill: false } };
     if (!s.pact) s.pact = { active: false, name: "三十日交丹之约", daysLeft: 30, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null };
-    if (!s.spiritAttack) s.spiritAttack = { extremeUnlocked: false, domain: null, extremeWarnCount: 0 };
+    if (!s.spiritAttack) s.spiritAttack = { extremeUnlocked: false, domain: null, extremeWarnCount: 0, huafanDone: false };
+    if (typeof s.spiritAttack.huafanDone !== "boolean") s.spiritAttack.huafanDone = false;
+    if (!Array.isArray(s.fusedFlames)) s.fusedFlames = [];
+    if (typeof s.alchemistRank !== "number") s.alchemistRank = 0;
+    if (!s.valleyRuns) s.valleyRuns = {};
+    if (typeof s.danCompDone !== "boolean") s.danCompDone = false;
     if (!s.recastMarks) s.recastMarks = {};
     if (typeof s.furnace.insideWorld !== "boolean") s.furnace.insideWorld = false;
     if (!s.furnace.recast) s.furnace.recast = { itemId: null, daysLeft: 0, totalDays: 0, qtyOut: 0 };

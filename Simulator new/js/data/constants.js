@@ -1,4 +1,4 @@
-﻿/* 《炉天问道》v3.0 常数表：四界24境×10层=240级 · 天道主宰 · 品级×品阶 · 老君魂力 · 香火 */
+/* 《炉天问道》v3.0 常数表：四界24境×10层=240级 · 天道主宰 · 品级×品阶 · 老君魂力 · 香火 */
 window.BMYL = window.BMYL || {};
 
 BMYL.Constants = {
@@ -68,7 +68,42 @@ BMYL.Constants = {
     { id: "lot_iron_box", name: "锈蚀青铜残片", price: 18, exposure: 12, hint: "【老君低语】别嫌丑！这是兜率宫炉纹边角，拍下源质大赚！", reward: { ess: 26, wallAdd: 12, items: { "CAO-017": 1 } }, isTrap: false },
     { id: "lot_jade_pill", name: "极品·青芜回春丹（拍）", price: 16, exposure: 10, hint: "药铺罕见无瑕丹纹，丹毒极低，适合备战交丹或自保。", reward: { items: { "DAN-001": 2 } }, isTrap: false },
     { id: "lot_old_manual", name: "残缺《控火札记》", price: 24, exposure: 15, hint: "【老君暗喜】虽残缺，但精神力控火之法颇有门道！", reward: { body: { 神魂: 6 }, insight: 2 }, isTrap: false },
-    { id: "lot_stealth_fu", name: "隐息遁影符×2", price: 12, exposure: -15, hint: "散场防黑吃黑必备，可压低财露盯梢。", reward: { items: { "FU-023": 2 }, exposureAdd: -18 }, isTrap: false }
+    { id: "lot_stealth_fu", name: "隐息遁影符×2", price: 12, exposure: -15, hint: "散场防黑吃黑必备，可压低财露盯梢。", reward: { items: { "FU-023": 2 }, exposureAdd: -18 }, isTrap: false },
+    { id: "lot_core_1000", name: "千年灵兽内丹", price: 58, exposure: 22, hint: "【老君双眼放光】金丹/元婴破境极佳辅材，入炉可引丹雷！", reward: { items: { "CORE-1000": 1 } }, isTrap: false }
+  ],
+
+  // 吞火进化主修：《太清融焰诀》→《太清炉天混沌经》（06 号圣经）
+  EVOLVE_STAGES: [
+    { minFlames: 0, name: "《太清融焰诀·残》", grade: "凡品", conv: 0.72, desc: "未融奇焰，仅能催动凡火。" },
+    { minFlames: 1, name: "《太清融焰诀·灵焰》", grade: "灵品", conv: 0.88, desc: "吞入首道奇焰，丹火提纯。" },
+    { minFlames: 2, name: "《太清融焰诀·玄交》", grade: "玄品", conv: 1.08, desc: "解锁战斗杀招【八卦融火印·双色】！" },
+    { minFlames: 3, name: "《太清融焰诀·地焚》", grade: "地品", conv: 1.26, desc: "三火交织，反哺肉身防爆体。" },
+    { minFlames: 5, name: "《太清融焰诀·天炉》", grade: "天品", conv: 1.45, desc: "五火归心，大幅压制丹雷与业火。" },
+    { minFlames: 7, name: "《太清炉天混沌经》", grade: "仙/神品", conv: 1.72, desc: "万火臣服，重塑天道根基！" }
+  ],
+
+  // 丹师公会品阶认证（精神力定品！06 号圣经）
+  ALCHEMIST_RANKS: [
+    { rank: 1, name: "一品丹徒", spiritReq: 18, stonesFee: 8,  rep: 10, desc: "解锁炼丹声望与药铺95折。" },
+    { rank: 2, name: "二品丹师", spiritReq: 30, stonesFee: 16, rep: 20, desc: "可参加丹霞百草评鉴会初赛。" },
+    { rank: 3, name: "三品丹师", spiritReq: 46, stonesFee: 30, rep: 35, desc: "炼制三转极品丹概率提升，拍卖寄售+15%。" },
+    { rank: 4, name: "四品丹宗", spiritReq: 68, stonesFee: 55, rep: 55, desc: "可引动三色丹雷，九州闻名！" },
+    { rank: 5, name: "五品丹王", spiritReq: 96, stonesFee: 90, rep: 85, desc: "丹霞谷长老见之亦须客气三分。" }
+  ],
+
+  // 限级历练秘境谷（03 号圣经：严格门禁，超阶禁入！）
+  SECRET_VALLEYS: [
+    { id: "v_baicao", name: "百草幽谷", minLv: 1,  maxLv: 10, costStones: 5,  coreDrop: "CORE-10",   herbDrop: "CAO-002", desc: "仅限炼气 1–10 层进入。产百年青芜草与十年兽核。" },
+    { id: "v_yundan", name: "陨丹古墟", minLv: 11, maxLv: 20, costStones: 14, coreDrop: "CORE-100",  herbDrop: "CAO-017", desc: "仅限筑基 11–20 层进入。古代废丹堆与百年内丹宝库！" },
+    { id: "v_leiyuan",name: "雷渊秘境", minLv: 21, maxLv: 30, costStones: 28, coreDrop: "CORE-1000", herbDrop: "CAO-018", desc: "仅限金丹 21–30 层进入。产雷击木与千年雷兽内丹！" },
+    { id: "v_xianzhong",name:"仙冢秘境",minLv: 31, maxLv: 50, costStones: 55, coreDrop: "CORE-1000", herbDrop: "CAO-025", desc: "仅限元婴~化神 31–50 层进入。上古飞升失败者遗宝。" }
+  ],
+
+  // 化凡悟道可选意境（05 号圣经：破化神必考！意境 = 精神攻击！）
+  HUAFAN_DOMAINS: [
+    { key: "life",  name: "生之意境", role: "悬壶济世", desc: "悟自凡间医馆救死扶伤：团队回春+20%，削弱敌方回血，丹药极品率UP！" },
+    { key: "flame", name: "炉火焚念", role: "凡间铁匠", desc: "悟自日夜锤炼凡铁护村：火焰/融火伤害+25%，灼烧敌人神魂！" },
+    { key: "pierce",name: "惊神破妄", role: "孤灯雕木", desc: "悟自看透世间生老病死：精神攻击无视护甲+30%，极易打断敌方蓄力！" }
   ],
 
   // 历法格式化（需求 13：绝不用“旬”，统一按天/年显示）

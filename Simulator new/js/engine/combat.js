@@ -222,6 +222,44 @@ BMYL.Combat = (function () {
       c.log.unshift(`护印·三足炉天展开！全队获护盾 ${val}（负荷+20）。`);
       fxEvents.push({ text: `炉天罩 +${val}`, cls: "shield", side: "ally" });
       BMYL.Audio.shield();
+    } else if (actionType === "fusion_fire") {
+      // 06 号圣经：多火融合爆发杀招「八卦融火印」（极吃精神力，弱神魂会炸手反噬！）
+      const fireCount = Math.max((s.flames || []).length, (s.fusedFlames || []).length);
+      if (fireCount < 2 || c.furnaceFire < 2) return fxEvents;
+      c.furnaceFire -= 2;
+      const needSpirit = 24 + fireCount * 10;
+      const backfire = (s.body.神魂 || 20) < needSpirit && Math.random() < 0.35;
+      if (backfire) {
+        const selfDmg = Math.max(8, Math.round(actor.hpMax * 0.16));
+        actor.hp = Math.max(1, actor.hp - selfDmg);
+        c.log.unshift(`精神力控火不稳！【八卦融火印】炸开反噬自身 -${selfDmg}！`);
+        fxEvents.push({ text: `融火反噬 -${selfDmg}`, cls: "bad", side: "ally" });
+      } else {
+        const mul = 1.6 + fireCount * 0.65;
+        const dmg = Math.round((actor.atk + (s.body.神魂 || 20) * 1.2) * mul * ((s.spiritAttack && s.spiritAttack.domain === "flame") ? 1.25 : 1.0));
+        c.enemies.forEach(e => {
+          if (e.hp <= 0 || e.isSuppressor) return;
+          e.hp = Math.max(0, e.hp - dmg);
+          e.breakCur = Math.min(e.breakMax, e.breakCur + 2);
+          fxEvents.push({ text: `${fireCount}色融火 -${dmg}!`, cls: "crit", side: "enemy" });
+        });
+        c.log.unshift(`【八卦融火印·${fireCount}色】轰然炸裂！全屏灼烧重创 ${dmg}！`);
+      }
+      BMYL.Audio.breakthrough();
+    } else if (actionType === "domain_strike") {
+      // 05 号圣经：化凡悟道意境 = 无视护甲精神攻击！
+      if (!s.spiritAttack || !s.spiritAttack.huafanDone) return fxEvents;
+      const dom = s.spiritAttack.domain;
+      const dmg = Math.round((s.body.神魂 || 30) * (dom === "pierce" ? 3.2 : 2.3));
+      if (!target.isSuppressor) target.hp = Math.max(0, target.hp - dmg);
+      target.breakCur = Math.min(target.breakMax, target.breakCur + (dom === "pierce" ? 3 : 2));
+      if (target.breakCur >= target.breakMax) { target.brokenTurns = 1; target.breakCur = 0; }
+      if (dom === "life") {
+        c.allies.forEach(a => { if (!a.dead) a.hp = Math.min(a.hpMax, a.hp + Math.round(a.hpMax * 0.14)); });
+      }
+      c.log.unshift(`【${dom === "life" ? "生之意境" : dom === "flame" ? "炉火焚念" : "惊神破妄"}】直击 ${target.name} 识海 ${dmg}！`);
+      fxEvents.push({ text: `意境 -${dmg}`, cls: "crit", side: "enemy" });
+      BMYL.Audio.hit(true);
     } else if (actionType === "extreme_spirit") {
       if (c.extremeUsed) return fxEvents;
       c.extremeUsed = true;

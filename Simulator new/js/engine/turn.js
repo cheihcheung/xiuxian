@@ -505,13 +505,146 @@ BMYL.Turn = (function () {
     const info = BMYL.Catalog.items[pillId];
     if (!info || (s.items[pillId] || 0) < 1) return { ok: false, msg: `需至少 1 枚【${info ? info.name : pillId}】！` };
     s.items[pillId] -= 1;
-    const gain = Math.max(8, Math.round((info.eq || 6) * 2.6));
+    const rankMul = (s.alchemistRank || 0) >= 3 ? 1.15 : 1.0;
+    const gain = Math.max(8, Math.round((info.eq || 6) * 2.6 * rankMul));
     s.stones += gain;
     s.exposure = Math.min(100, (s.exposure || 0) + 16);
     BMYL.State.addLog(s, `拍卖寄售极品【${info.name}】成交！灵石+${gain}，财露+16。`, "epic");
     const ambush = (s.exposure || 0) >= 60 && Math.random() < 0.42;
     BMYL.State.save(s);
     return { ok: true, msg: `寄售成交 +${gain} 灵石！（财露+16）`, ambush };
+  }
+
+  // 吞火进化主修功法（06 号圣经）
+  function fuseFlameIntoTech(s, flameId) {
+    if (!s.flames.includes(flameId)) return { ok: false, msg: "尚未收服此奇焰/源火。" };
+    if (s.fusedFlames.includes(flameId)) return { ok: false, msg: "此焰已融入主修功法！" };
+    const fObj = BMYL.Catalog.FLAMES.find(x => x.id === flameId);
+    const needBody = 20 + s.fusedFlames.length * 16;
+    if (s.body.筋骨 < needBody) return { ok: false, msg: `炼体不足（需筋骨 ≥ ${needBody}），强融恐被火毒焚脉！` };
+    s.fusedFlames.push(flameId);
+    const count = s.fusedFlames.length;
+    const stage = BMYL.Constants.EVOLVE_STAGES.slice().reverse().find(st => count >= st.minFlames) || BMYL.Constants.EVOLVE_STAGES[0];
+    s.techName = stage.name;
+    s.techConv = stage.conv;
+    s.body.筋骨 += 4;
+    s.body.神魂 += 3;
+    s.exp += 60 + count * 80;
+    checkAutoLevelUp(s);
+    BMYL.Audio.breakthrough();
+    const msg = `成功融炼【${fObj ? fObj.name : flameId}】！主修进化为 ${stage.grade}·${stage.name}（转化率 ${stage.conv}×）！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg, stage };
+  }
+
+  // 丹师公会认证（精神力定品！）
+  function certifyAlchemist(s, targetRank) {
+    const def = BMYL.Constants.ALCHEMIST_RANKS.find(r => r.rank === targetRank);
+    if (!def) return { ok: false, msg: "无此丹师品阶。" };
+    if ((s.alchemistRank || 0) >= targetRank) return { ok: false, msg: "已获此品阶认证。" };
+    if (targetRank > (s.alchemistRank || 0) + 1) return { ok: false, msg: "请先通过上一品阶认证。" };
+    if ((s.body.神魂 || 0) < def.spiritReq) return { ok: false, msg: `精神力（神魂）不足！需 ≥ ${def.spiritReq}（当前 ${s.body.神魂}）。` };
+    if (s.stones < def.stonesFee) return { ok: false, msg: `认证费不足（需 ${def.stonesFee} 灵石）。` };
+    s.stones -= def.stonesFee;
+    s.alchemistRank = targetRank;
+    s.reputation = (s.reputation || 0) + def.rep;
+    s.exposure = Math.min(100, (s.exposure || 0) + 8);
+    BMYL.Audio.breakthrough();
+    const msg = `丹师公会认证通过！晋升【${def.name}】（声望+${def.rep}，财露+8）！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  // 限级秘境谷探索（严格门禁，超阶禁入！）
+  function enterSecretValley(s, valleyId) {
+    const v = BMYL.Constants.SECRET_VALLEYS.find(x => x.id === valleyId);
+    if (!v) return { ok: false, msg: "未知秘境谷。" };
+    if (s.level < v.minLv || s.level > v.maxLv) {
+      return { ok: false, msg: `门禁阻拦！【${v.name}】仅限 Lv${v.minLv}–${v.maxLv} 修士进入（当前 Lv${s.level}）。` };
+    }
+    if (s.stones < v.costStones) return { ok: false, msg: `入谷费不足（需 ${v.costStones} 灵石）。` };
+    s.stones -= v.costStones;
+    s.items[v.coreDrop] = (s.items[v.coreDrop] || 0) + 1;
+    s.items[v.herbDrop] = (s.items[v.herbDrop] || 0) + 2;
+    s.valleyRuns[valleyId] = (s.valleyRuns[valleyId] || 0) + 1;
+    const coreInfo = BMYL.Catalog.items[v.coreDrop];
+    const herbInfo = BMYL.Catalog.items[v.herbDrop];
+    s.exp += 60 + s.level * 12;
+    checkAutoLevelUp(s);
+    const msg = `探秘【${v.name}】归来！获 ${coreInfo ? coreInfo.name : v.coreDrop}×1、${herbInfo ? herbInfo.name : v.herbDrop}×2！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg, combat: Math.random() < 0.55 ? BMYL.Enemies.makeExploreEncounter(BMYL.Constants.LOCATIONS[0], Math.max(v.minLv, s.level)) : null };
+  }
+
+  // 丹灵小满道德抉择（卷二第 7 章）
+  function resolveXiaoman(s, choice) {
+    if (s.xiaoman !== "unknown") return { ok: false, msg: "小满之事已定。" };
+    if (choice === "save") {
+      s.xiaoman = "saved";
+      s.karma.merit += 12;
+      s.daoHeart.护 = +(s.daoHeart.护 + 1.0).toFixed(1);
+      s.status.pillToxin = 0;
+      if (!s.pets.includes("LT-01")) s.pets.push("LT-01");
+      BMYL.State.addLog(s, "护下丹灵小满！她留守丹房清丹毒稳九转，功德+12，道心·护+1！", "epic");
+      BMYL.State.recordChronicle(s, "抉择", "地火窟护住九转孕灵丹化形之丹灵小满，丹心不灭。");
+      BMYL.State.save(s);
+      return { ok: true, msg: "小满笑着抱住炉沿！全队丹毒清零，丹房驻守+1！" };
+    }
+    s.xiaoman = "devoured";
+    s.karma.debt += 15;
+    s.body.丹田 += 18;
+    s.body.神魂 += 8;
+    s.daoHeart.问 = +(s.daoHeart.问 + 0.5).toFixed(1);
+    BMYL.State.addLog(s, "强吞九转丹核……丹田+18、神魂+8，却永失丹灵小满，业力+15！", "warn");
+    BMYL.State.recordChronicle(s, "抉择", "吞噬九转丹核换取巨额承载，苏青梧沉默许久。");
+    BMYL.State.save(s);
+    return { ok: true, msg: "丹田暴涨+18！但业力+15，丹灵小满已消散。" };
+  }
+
+  // 多色丹雷互动结算（06 号圣经）
+  function resolvePillThunder(s, choice, pillId, pillName, colors) {
+    const st = BMYL.Math.calcStats(s);
+    if (choice === "tank") {
+      const dmg = Math.max(10, Math.round(st.hpMax * Math.min(0.45, 0.12 + colors * 0.06)));
+      s.hp = Math.max(1, s.hp - dmg);
+      s.items[pillId] = (s.items[pillId] || 0) + 1;
+      s.insightBonus = Math.min(20, (s.insightBonus || 0) + 2);
+      s.reputation = (s.reputation || 0) + colors * 8;
+      BMYL.State.addLog(s, `硬扛 ${colors} 色丹雷！气血-${dmg}，多得无瑕【${pillName}】×1、悟性+2！`, "epic");
+      BMYL.State.save(s);
+      return { ok: true, msg: `硬扛成功！获额外【${pillName}】×1、声望+${colors * 8}！` };
+    }
+    if (choice === "absorb") {
+      const wallGain = 10 + colors * 4;
+      s.furnace.wall = Math.min(s.furnace.wallMax, s.furnace.wall + wallGain);
+      s.ess += 15 + colors * 8;
+      BMYL.State.addLog(s, `引八卦炉吞噬 ${colors} 色丹雷淬壁！炉壁+${wallGain}、源质+${15 + colors * 8}！`, "epic");
+      BMYL.State.save(s);
+      return { ok: true, msg: `炉壁淬炼+${wallGain}，源质+${15 + colors * 8}！` };
+    }
+    s.items[pillId] = Math.max(0, (s.items[pillId] || 0) - 1);
+    BMYL.State.addLog(s, `放弃一枚【${pillName}】避开丹雷，平安无事。`, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg: "弃丹避雷，全身而退。" };
+  }
+
+  // 元婴圆满「化凡悟道」凝意境（05 号圣经：破化神必考！放下偏门极境！）
+  function completeHuafan(s, domainKey) {
+    const def = BMYL.Constants.HUAFAN_DOMAINS.find(d => d.key === domainKey);
+    if (!def) return { ok: false, msg: "未知意境。" };
+    s.spiritAttack.huafanDone = true;
+    s.spiritAttack.domain = domainKey;
+    s.status.heartDemon = 0;
+    s.body.神魂 += 16;
+    s.insightBonus = Math.min(20, (s.insightBonus || 0) + 4);
+    BMYL.Audio.breakthrough();
+    BMYL.State.addLog(s, `化凡悟道圆满！放下偏门极境戾气，凝成【${def.name}】（心魔清零、神魂+16）！`, "epic");
+    BMYL.State.recordChronicle(s, "悟道", `封存修为历练红尘${def.role}，悟出「${def.name}」，化神门槛洞开！`);
+    BMYL.State.save(s);
+    return { ok: true, msg: `凝成【${def.name}】！现在可以突破化神了！` };
   }
 
   function nurtureSectSpirit(s) {
@@ -527,7 +660,7 @@ BMYL.Turn = (function () {
     return { ok: true, msg: `护山祭灵升至 ${s.sect.spiritLv} 阶！香火反哺倍率升至 ${BMYL.Math.getIncenseMul(s)}×！` };
   }
 
-  function brewPill(s, pillId) {
+  function brewPill(s, pillId, useCoreId = null) {
     const pill = BMYL.Catalog.items[pillId];
     if (!pill || pill.cat !== "pill" || !pill.recipe) return { ok: false, msg: "无此丹方。" };
     const fTier = BMYL.Constants.FURNACE_TIERS.find(t => t.key === s.furnace.tierKey) || BMYL.Constants.FURNACE_TIERS[0];
@@ -535,21 +668,32 @@ BMYL.Turn = (function () {
     for (const [matId, qty] of Object.entries(pill.recipe)) {
       if ((s.items[matId] || 0) < qty) return { ok: false, msg: `缺材：${BMYL.Catalog.items[matId].name}×${qty}` };
     }
+    let coreObj = null;
+    if (useCoreId && (s.items[useCoreId] || 0) >= 1) {
+      coreObj = BMYL.Catalog.items[useCoreId];
+      s.items[useCoreId] -= 1;
+    }
     for (const [matId, qty] of Object.entries(pill.recipe)) s.items[matId] -= qty;
     const hasDan = s.furnace.seals.includes("dan");
-    // 精神力决定极品率与防炸炉！
     const spiritLvBonus = (s.body.神魂 || 20) >= pill.tier * 12 ? 1 : 0;
-    const qtyOut = hasDan ? (2 + (spiritLvBonus && Math.random() < 0.25 ? 1 : 0)) : 1;
+    const coreBonus = coreObj ? (coreObj.age >= 10000 ? 3 : coreObj.age >= 1000 ? 2 : 1) : 0;
+    const qtyOut = (hasDan ? (2 + (spiritLvBonus && Math.random() < 0.25 ? 1 : 0)) : 1) + coreBonus;
     s.items[pillId] = (s.items[pillId] || 0) + qtyOut;
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
-    s.estate.turbidity = +(s.estate.turbidity + 0.5).toFixed(1);
-    s.exp += 18 + pill.tier * 14;
+    s.estate.turbidity = +(s.estate.turbidity + (s.xiaoman === "saved" ? 0.25 : 0.5)).toFixed(1);
+    s.exp += 18 + pill.tier * 14 + coreBonus * 25;
     checkAutoLevelUp(s);
     BMYL.Audio.alchemy();
     const gradeLabel = hasDan ? "极品丹纹(低毒)" : "中级常丹";
-    const msg = `丹印成丹！得${gradeLabel}【${pill.name}】×${qtyOut}，丹渣化太清炉灰+1。`;
+    const msg = `丹印成丹！得${gradeLabel}【${pill.name}】×${qtyOut}${coreObj ? `（融入${coreObj.name}！）` : ""}，丹渣化太清炉灰+1。`;
     BMYL.State.addLog(s, msg, "good");
-    return { ok: true, msg };
+    // 4转以上或千年+兽核炼丹触发多色丹雷！
+    let thunder = null;
+    if (pill.tier >= 4 || (coreObj && coreObj.age >= 1000)) {
+      const colors = (coreObj && coreObj.age >= 10000) ? 5 : (pill.tier >= 6 || (coreObj && coreObj.age >= 1000)) ? 3 : 1;
+      thunder = { pillId, pillName: pill.name, colors };
+    }
+    return { ok: true, msg, thunder };
   }
 
   function salvageItem(s, itemId) {
@@ -605,6 +749,10 @@ BMYL.Turn = (function () {
   function attemptTrial(s, trialKey) {
     const trial = BMYL.Story.TRIALS[trialKey];
     if (!trial) return { ok: false, msg: "无此道试。" };
+    // 05 号圣经：破化神必先完成「化凡悟道」凝意境！
+    if (trialKey === "huashen" && (!s.spiritAttack || !s.spiritAttack.huafanDone)) {
+      return { ok: false, needHuafan: true, msg: "心境未满！欲破化神，须先完成【化凡悟道】凝出意境！" };
+    }
     const hasPill = (s.items[trial.pill] || 0) > 0;
     const rate = s.mode === "canon" ? 100 : Math.min(99, 55 + (hasPill ? 30 : 0) + s.companions.length * 4);
     const roll = Math.floor(Math.random() * 100) + 1;
@@ -720,6 +868,7 @@ BMYL.Turn = (function () {
     applyEffect, checkAutoLevelUp, performAction, advanceDays,
     plantCrop, fertilizePlot, harvestPlot, forgeItem,
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
+    fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter
   };
 })();

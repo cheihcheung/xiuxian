@@ -28,7 +28,11 @@ BMYL.Catalog = {
     // 灵材 / 回元灰 / 兽核内丹（斗罗年份制）
     "CAI-001": { id: "CAI-001", name: "炉材·粗灵铁", cat: "mat", tier: 1, eq: 2.0, price: 3, elem: "金", desc: "修补炉壁与锻造器胚的基础灵材。" },
     "CAI-010": { id: "CAI-010", name: "残韵灵屑", cat: "mat", tier: 2, eq: 4.0, price: 6, elem: "蚀", desc: "炉解战斗残韵所得，可用于炉铸与温炉。" },
-    "HUI-01": { id: "HUI-01", name: "太清炉灰", cat: "ash", tier: 1, eq: 2.0, price: 0, elem: "土", desc: "丹渣/秸秆/炉壁灰腐熟而成。施于灵田早熟增产，连施3次过燥烧根。" },
+    "HUI-01": { id: "HUI-01", name: "太清炉灰·药渣灰", cat: "ash", tier: 1, eq: 2.0, price: 3, elem: "木", desc: "丹渣腐熟而成，适配草木灵药催熟提质（连施3次过燥烧根）。" },
+    "HUI-02": { id: "HUI-02", name: "太清炉灰·炉壁灰", cat: "ash", tier: 2, eq: 4.0, price: 6, elem: "火", desc: "温炉剥落火性炉灰，大幅提升年份积累速度。" },
+    "HUI-03": { id: "HUI-03", name: "太清炉灰·矿渣灰", cat: "ash", tier: 2, eq: 4.0, price: 6, elem: "金", desc: "炉解废铁边角料，提升药材产量与抗蚀性。" },
+    "HUI-04": { id: "HUI-04", name: "太清炉灰·兽骨灰", cat: "ash", tier: 2, eq: 5.0, price: 8, elem: "土", desc: "凶兽骨灰肥田，稳固药圃田力不易板结。" },
+    "HUI-05": { id: "HUI-05", name: "太清炉灰·净蚀灰", cat: "ash", tier: 3, eq: 10.0, price: 15, elem: "净", desc: "净蚀残灰，化解浊气、五庄观治活人参果树神灰！" },
     "CORE-10":    { id: "CORE-10",    name: "十年兽核",     cat: "core", tier: 1, eq: 5,   price: 10,  age: 10,     elem: "土", desc: "一阶幼兽内丹：入炉药效×1.0，丹毒略高。" },
     "CORE-100":   { id: "CORE-100",   name: "百年凶兽内丹", cat: "core", tier: 2, eq: 14,  price: 26,  age: 100,    elem: "火", desc: "筑基凶兽内丹：入炉药效×1.35，丹毒降至×0.6。" },
     "CORE-1000":  { id: "CORE-1000",  name: "千年灵兽内丹", cat: "core", tier: 3, eq: 36,  price: 68,  age: 1000,   elem: "雷", desc: "金丹/元婴内丹：入炉药效×1.8，丹毒×0.4，可引丹雷！" },

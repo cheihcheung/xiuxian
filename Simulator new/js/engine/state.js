@@ -112,11 +112,18 @@ BMYL.State = (function () {
       // 逐步解锁（需求 05：开局只开采药与休整！）
       unlocks: ["herb", "rest"],
 
-      // 墙角药圃 2 垄（需求 07：炉灰催熟）
-      garden: [
-        { cropId: null, daysLeft: 0, totalDays: 0, ashCount: 0, dead: false },
-        { cropId: null, daysLeft: 0, totalDays: 0, ashCount: 0, dead: false }
-      ],
+      // 多槽药圃（共 12 垄，开局启 2 垄，可随灵石与洞府逐步扩建；支持真实年份养成！）
+      gardenUnlocked: 2,
+      garden: Array.from({ length: 12 }, () => ({ cropId: null, daysLeft: 0, totalDays: 0, ashCount: 0, years: 0, dead: false })),
+
+      // 宗门 / 家族具名弟子系统（招收/月俸/分工/派遣进限级秘境谷/忠诚叛逃）
+      disciples: [],
+
+      // 实时多轮拍卖竞价会话
+      auctionBid: null,
+
+      // 定时妖潮 / 劫修攻山
+      nextWaveDay: 360,
 
       // 主线与剧情队列
       chapter: 1,
@@ -318,6 +325,12 @@ BMYL.State = (function () {
     if (typeof s.lifeSpeed !== "number") s.lifeSpeed = 1;
     if (!Array.isArray(s.unlockedRecipes)) s.unlockedRecipes = ["DAN-001", "DAN-002", "FU-001", "ZH-01"];
     if (!Array.isArray(s.activeFormations)) s.activeFormations = [];
+    if (typeof s.gardenUnlocked !== "number") s.gardenUnlocked = Math.max(2, (s.garden || []).length);
+    if (!Array.isArray(s.garden)) s.garden = [];
+    while (s.garden.length < 12) s.garden.push({ cropId: null, daysLeft: 0, totalDays: 0, ashCount: 0, years: 0, dead: false });
+    s.garden.forEach(p => { if (typeof p.years !== "number") p.years = 0; });
+    if (!Array.isArray(s.disciples)) s.disciples = [];
+    if (typeof s.nextWaveDay !== "number") s.nextWaveDay = 360;
     if (typeof s.sect.incense !== "number") s.sect.incense = 0;
     if (typeof s.sect.spiritLv !== "number") s.sect.spiritLv = 1;
     if (!s.sect.role) s.sect.role = "杂役";

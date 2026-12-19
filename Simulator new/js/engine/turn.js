@@ -214,12 +214,79 @@ BMYL.Turn = (function () {
       const dayInYear = s.time.totalDays % 120;
       s.time.seasonIdx = Math.floor(dayInYear / 30) % 4;
 
-      // 墙角药圃生长
+      // 多槽药圃生长 + 成熟后留地继续攒【年份】（10年/百年/千年药材！）
       s.garden.forEach(plot => {
-        if (plot.cropId && !plot.dead && plot.daysLeft > 0) {
+        if (!plot.cropId || plot.dead) return;
+        if (plot.daysLeft > 0) {
           plot.daysLeft = Math.max(0, plot.daysLeft - 10);
+        } else {
+          plot.years = +((plot.years || 0) + 1).toFixed(1);
         }
       });
+
+      // 每 30 天（一季/月）结算具名弟子产出、月俸、忠诚与秘境谷归来！
+      if (s.time.totalDays % 30 === 0 && s.disciples && s.disciples.length > 0) {
+        let totalStipend = 0;
+        const alive = [];
+        s.disciples.forEach(d => {
+          totalStipend += d.stipend || 2;
+          if (d.dispatch && d.dispatch.daysLeft > 0) {
+            d.dispatch.daysLeft = Math.max(0, d.dispatch.daysLeft - 30);
+            if (d.dispatch.daysLeft <= 0) {
+              const v = BMYL.Constants.SECRET_VALLEYS.find(x => x.id === d.dispatch.valleyId);
+              if (v) {
+                if (Math.random() < 0.85) {
+                  s.items[v.coreDrop] = (s.items[v.coreDrop] || 0) + 1;
+                  s.items[v.herbDrop] = (s.items[v.herbDrop] || 0) + 2;
+                  if (s.sect) s.sect.incense = (s.sect.incense || 0) + 35;
+                  d.lv = Math.min(240, (d.lv || 1) + 1);
+                  d.loyalty = Math.min(100, (d.loyalty || 70) + 6);
+                  BMYL.State.addLog(s, `弟子【${d.name}】自 ${v.name} 平安归来！献上内丹×1、灵草×2、香火+35！`, "epic");
+                } else {
+                  d.loyalty = Math.max(20, (d.loyalty || 70) - 8);
+                  BMYL.State.addLog(s, `弟子【${d.name}】于 ${v.name} 负伤空手而回，需休养。`, "warn");
+                }
+              }
+              d.dispatch = null;
+            }
+          } else if (d.role === "herb") {
+            s.items["CAO-001"] = (s.items["CAO-001"] || 0) + 1;
+            if (s.sect) s.sect.incense = (s.sect.incense || 0) + 8;
+          } else if (d.role === "dan") {
+            s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
+            if (s.sect) s.sect.incense = (s.sect.incense || 0) + 10;
+          } else if (d.role === "guard") {
+            if (s.sect) s.sect.incense = (s.sect.incense || 0) + 12;
+          } else {
+            if (s.sect) s.sect.incense = (s.sect.incense || 0) + 6;
+          }
+          alive.push(d);
+        });
+        if (s.stones >= totalStipend) {
+          s.stones -= totalStipend;
+        } else {
+          s.stones = 0;
+          const kept = [];
+          alive.forEach(d => {
+            d.loyalty = Math.max(0, (d.loyalty || 70) - 20);
+            if (d.loyalty <= 0) {
+              BMYL.State.addLog(s, `拖欠月俸！弟子【${d.name}】失望叛离山门！`, "warn");
+            } else kept.push(d);
+          });
+          s.disciples = kept;
+        }
+      }
+
+      // 定时妖潮 / 劫修攻山警报（开宗后每 360 天一次！）
+      if (s.sect && s.sect.unlocked && s.time.totalDays >= (s.nextWaveDay || 360)) {
+        s.nextWaveDay = s.time.totalDays + 360;
+        const loc = BMYL.Constants.LOCATIONS.find(l => l.id === s.location) || BMYL.Constants.LOCATIONS[0];
+        s.ap = s.apMax;
+        if (s.sect) s.sect.incense = (s.sect.incense || 0) + 60;
+        BMYL.State.addLog(s, "护山大阵鸣警！妖潮劫修袭扰山门，迎战护宗！", "warn");
+        BMYL.State.save(s);
+        return { ok: true, followup: { kind: "combat", mobs: BMYL.Enemies.makeExploreEncounter(loc, Math.max(2, s.level)), meta: { isBeastWave: true } } };
+      }
 
       // 炉影重铸（倍化提纯）进度推进
       if (s.furnace.recast && s.furnace.recast.itemId) {
@@ -347,8 +414,22 @@ BMYL.Turn = (function () {
     return enc;
   }
 
-  // 墙角药圃：播种 / 撒回元灰早熟 / 收获
+  // 12 垄多槽药圃：扩建 / 播种 / 五性炉灰催熟（早熟+年份加速）/ 年份收获
+  function unlockGardenPlot(s) {
+    if ((s.gardenUnlocked || 2) >= 12) return { ok: false, msg: "药圃已扩建至满阶 12 垄！" };
+    const cost = 20 * (s.gardenUnlocked || 2);
+    if (s.stones < cost) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（扩建需 ${cost}）。` };
+    s.stones -= cost;
+    s.gardenUnlocked = (s.gardenUnlocked || 2) + 1;
+    BMYL.Audio.seal();
+    const msg = `药圃扩建成功！当前可用 ${s.gardenUnlocked}/12 垄！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
   function plantCrop(s, plotIdx, cropId) {
+    if (plotIdx >= (s.gardenUnlocked || 2)) return { ok: false, msg: "此垄尚未扩建开垦。" };
     const plot = s.garden[plotIdx];
     const crop = BMYL.Constants.GARDEN_CROPS.find(c => c.id === cropId);
     if (!plot || !crop) return { ok: false, msg: "作物无效。" };
@@ -358,37 +439,45 @@ BMYL.Turn = (function () {
     plot.daysLeft = crop.growDays;
     plot.totalDays = crop.growDays;
     plot.ashCount = 0;
+    plot.years = 0;
     plot.dead = false;
     BMYL.Audio.click();
-    return { ok: true, msg: `药圃 ${plotIdx + 1} 垄播下【${crop.name}】，需 ${crop.growDays} 天成熟。` };
+    return { ok: true, msg: `药圃 ${plotIdx + 1} 垄播下【${crop.name}】，需 ${crop.growDays} 天成熟（成熟后留地可继续攒年份！）。` };
   }
 
-  function fertilizePlot(s, plotIdx) {
+  function fertilizePlot(s, plotIdx, ashId = "HUI-01") {
     const plot = s.garden[plotIdx];
     if (!plot || !plot.cropId || plot.dead) return { ok: false, msg: "此垄无可施肥作物。" };
-    if ((s.items["HUI-01"] || 0) < 1) return { ok: false, msg: "缺【回元灰】！" };
-    s.items["HUI-01"] -= 1;
+    const ash = BMYL.Catalog.items[ashId];
+    if (!ash || (s.items[ashId] || 0) < 1) return { ok: false, msg: `缺【${ash ? ash.name : ashId}】！` };
+    s.items[ashId] -= 1;
     plot.ashCount += 1;
-    if (plot.ashCount >= 3) {
+    if (plot.ashCount >= 3 && ashId !== "HUI-04" && ashId !== "HUI-05") {
       plot.dead = true;
       BMYL.Audio.fail();
-      return { ok: false, msg: "连撒 3 次灰过燥烧根！作物枯死，请重播。" };
+      return { ok: false, msg: "连撒 3 次燥灰过猛烧根！作物枯死（兽骨灰/净蚀灰可护根）。" };
     }
-    plot.daysLeft = Math.max(0, plot.daysLeft - 20);
+    if (ashId === "HUI-02") { plot.years = +( (plot.years || 0) + 15 ).toFixed(1); }
+    else if (ashId === "HUI-05") { plot.ashCount = Math.max(0, plot.ashCount - 1); }
+    plot.daysLeft = Math.max(0, plot.daysLeft - (ashId === "HUI-03" ? 10 : 20));
     BMYL.Audio.alchemy();
-    return { ok: true, msg: `撒入回元灰！早熟 20 天且收获产量+1（已施 ${plot.ashCount}/2 次，第3次烧根）。` };
+    const extra = ashId === "HUI-02" ? "，年份暴涨+15年" : ashId === "HUI-05" ? "，净蚀护根不燥" : "";
+    return { ok: true, msg: `撒入【${ash.name}】！早熟催生${extra}（当前 ${plot.ashCount}/2 次）。` };
   }
 
   function harvestPlot(s, plotIdx) {
     const plot = s.garden[plotIdx];
     if (!plot || !plot.cropId || plot.dead || plot.daysLeft > 0) return { ok: false, msg: "尚未成熟。" };
     const crop = BMYL.Constants.GARDEN_CROPS.find(c => c.id === plot.cropId);
-    const qty = crop.baseYield + plot.ashCount;
+    const yrs = Math.floor(plot.years || 0);
+    const yearMul = yrs >= 1000 ? 4 : yrs >= 100 ? 3 : yrs >= 10 ? 2 : 1;
+    const qty = (crop.baseYield + plot.ashCount) * yearMul;
     s.items[crop.id] = (s.items[crop.id] || 0) + qty;
-    plot.cropId = null; plot.ashCount = 0; plot.daysLeft = 0; plot.totalDays = 0;
-    s.exp += 20;
+    if (yrs >= 10) s.ess += yearMul * 8;
+    plot.cropId = null; plot.ashCount = 0; plot.daysLeft = 0; plot.totalDays = 0; plot.years = 0;
+    s.exp += 20 * yearMul;
     BMYL.Audio.heal();
-    return { ok: true, msg: `喜获【${crop.name}】×${qty}！修为+20。` };
+    return { ok: true, msg: `喜获${yrs >= 10 ? `${yrs}年` : ""}【${crop.name}】×${qty}！修为+${20 * yearMul}。` };
   }
 
   // 实时生命线心跳（一进游戏就会真实流逝寿元，啥也不干到 100 岁力竭坐化！）
@@ -600,6 +689,106 @@ BMYL.Turn = (function () {
     BMYL.State.addLog(s, `交丹不足，忍痛赔出灵石 ${pay} 勉强保住山门，记下这笔账！`, "warn");
     BMYL.State.save(s);
     return { ok: true, msg: `赔灵石 ${pay} 保住山门，卧薪尝胆！` };
+  }
+
+  // 多轮实时竞价拍卖会（NPC 抬价 + 加价 / 抢拍 / 放弃 + 散场黑吃黑！）
+  function startAuctionBid(s, lotId) {
+    const lot = BMYL.Constants.AUCTION_LOTS.find(x => x.id === lotId);
+    if (!lot) return { ok: false, msg: "无此拍品。" };
+    const rival = BMYL.Constants.AUCTION_RIVALS[Math.floor(Math.random() * BMYL.Constants.AUCTION_RIVALS.length)];
+    s.auctionBid = { lotId: lot.id, name: lot.name, curPrice: Math.max(5, Math.round(lot.price * 0.85)), round: 1, maxRounds: 3, rival, playerHigh: false };
+    BMYL.Audio.click();
+    return { ok: true, msg: `【${lot.name}】起拍价 ${s.auctionBid.curPrice}！${rival} 正虎视眈眈。` };
+  }
+
+  function raiseAuctionBid(s, extraPct = 0.2) {
+    const bid = s.auctionBid;
+    if (!bid) return { ok: false, msg: "当前无进行中的竞拍。" };
+    const nextPrice = Math.max(bid.curPrice + 2, Math.round(bid.curPrice * (1 + extraPct)));
+    const curName = BMYL.Constants.getCurrencyName(s.level);
+    if (s.stones < nextPrice) return { ok: false, msg: `${curName}不足（需 ${nextPrice}）！` };
+    bid.curPrice = nextPrice;
+    bid.playerHigh = true;
+    // NPC 抬价判定
+    if (bid.round < bid.maxRounds && Math.random() < 0.65) {
+      const rivalRaise = Math.max(2, Math.round(bid.curPrice * 0.14));
+      bid.curPrice += rivalRaise;
+      bid.round += 1;
+      bid.playerHigh = false;
+      BMYL.State.save(s);
+      return { ok: true, done: false, msg: `${bid.rival} 冷笑加价至 ${bid.curPrice} ${curName}！（第 ${bid.round}/${bid.maxRounds} 轮）` };
+    }
+    // 落槌成交！
+    const lot = BMYL.Constants.AUCTION_LOTS.find(x => x.id === bid.lotId);
+    s.stones -= nextPrice;
+    const notes = lot ? applyEffect(s, lot.reward) : [];
+    if (lot && lot.exposure > 0) s.exposure = Math.min(100, (s.exposure || 0) + lot.exposure);
+    const wonName = bid.name;
+    s.auctionBid = null;
+    const ambush = !s.furnace.insideWorld && (s.exposure || 0) >= 55 && Math.random() < 0.45;
+    BMYL.Audio.seal();
+    BMYL.State.addLog(s, `拍卖落槌！${nextPrice} ${curName} 拍得【${wonName}】！${notes.join("，")}`, "epic");
+    BMYL.State.save(s);
+    return { ok: true, done: true, ambush, msg: `恭喜拍得【${wonName}】（-${nextPrice}${curName}）！` };
+  }
+
+  function cancelAuctionBid(s) {
+    s.auctionBid = null;
+    return { ok: true, msg: "已放弃本轮竞拍。" };
+  }
+
+  // 宗门 / 家族具名弟子管理（招收/改岗/派遣限级秘境谷30天历练）
+  function recruitDisciple(s) {
+    if (!s.sect || !s.sect.unlocked) return { ok: false, msg: "须先开山立宗（或卷三万炉宗开启后）方可招收弟子！" };
+    if ((s.disciples || []).length >= 12) return { ok: false, msg: "当前具名弟子槽位已满（12/12）。" };
+    const cost = 18;
+    if (s.stones < cost) return { ok: false, msg: `招徒盘缠不足（需 ${cost}）。` };
+    s.stones -= cost;
+    const sn = BMYL.Constants.DISCIPLE_SURNAMES;
+    const gn = BMYL.Constants.DISCIPLE_GIVEN;
+    const name = sn[Math.floor(Math.random() * sn.length)] + gn[Math.floor(Math.random() * gn.length)];
+    const roots = ["五行杂脉", "三灵根", "双灵根", "火木灵根", "金土灵根"];
+    const d = {
+      id: "D_" + Date.now().toString(36) + Math.floor(Math.random() * 99),
+      name,
+      root: roots[Math.floor(Math.random() * roots.length)],
+      lv: Math.max(1, Math.min(s.level, Math.round(1 + Math.random() * 8))),
+      role: "herb",
+      loyalty: 75 + Math.floor(Math.random() * 20),
+      stipend: 2,
+      dispatch: null
+    };
+    s.disciples.push(d);
+    BMYL.Audio.click();
+    const msg = `收录具名弟子【${d.name}】（${d.root} · Lv${d.lv}），每30天月俸 ${d.stipend}。`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function setDiscipleRole(s, discId, roleKey) {
+    const d = (s.disciples || []).find(x => x.id === discId);
+    if (!d) return { ok: false, msg: "未找到弟子。" };
+    if (d.dispatch) return { ok: false, msg: "弟子正在秘境谷历练中！" };
+    d.role = roleKey;
+    BMYL.State.save(s);
+    return { ok: true, msg: `已安排【${d.name}】负责${(BMYL.Constants.DISCIPLE_ROLES.find(r => r.key === roleKey) || {}).name || roleKey}。` };
+  }
+
+  function dispatchDisciple(s, discId, valleyId) {
+    const d = (s.disciples || []).find(x => x.id === discId);
+    const v = BMYL.Constants.SECRET_VALLEYS.find(x => x.id === valleyId);
+    if (!d || !v) return { ok: false, msg: "参数无效。" };
+    if (d.dispatch) return { ok: false, msg: "弟子已在历练中。" };
+    if (d.lv < v.minLv || d.lv > v.maxLv) return { ok: false, msg: `弟子 Lv${d.lv} 不符合 ${v.name}(Lv${v.minLv}–${v.maxLv}) 门禁！` };
+    if (s.stones < v.costStones) return { ok: false, msg: `派遣路费不足（需 ${v.costStones}）。` };
+    s.stones -= v.costStones;
+    d.dispatch = { valleyId, daysLeft: 30 };
+    BMYL.Audio.click();
+    const msg = `已派遣【${d.name}】进入【${v.name}】历练，30 天后携内丹与灵草归来！`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg };
   }
 
   function buyAuctionLot(s, lotId) {
@@ -877,8 +1066,9 @@ BMYL.Turn = (function () {
     const essGain = Math.max(1, Math.round(info.eq * 0.78 * bonus));
     s.ess += essGain;
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
+    if (info.cat === "mat") s.items["HUI-03"] = (s.items["HUI-03"] || 0) + 1;
     BMYL.Audio.hit(false);
-    const msg = `炉解【${info.name}】→ 道源+${essGain}，回元灰+1。`;
+    const msg = `炉解【${info.name}】→ 道源+${essGain}，太清炉灰+1${info.cat === "mat" ? "、矿渣灰+1" : ""}。`;
     BMYL.State.addLog(s, msg, "good");
     return { ok: true, msg };
   }
@@ -891,8 +1081,9 @@ BMYL.Turn = (function () {
     s.items["CAI-001"] -= 2; s.stones -= 1;
     s.furnace.wall = Math.min(cap, s.furnace.wall + fTier.warmGain);
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
+    s.items["HUI-02"] = (s.items["HUI-02"] || 0) + 1;
     BMYL.Audio.shield();
-    return { ok: true, msg: `温炉完毕，炉壁升至 ${s.furnace.wall}/${fTier.maxWall}。` };
+    return { ok: true, msg: `温炉完毕，炉壁升至 ${s.furnace.wall}/${fTier.maxWall}，得【太清炉灰·炉壁灰】+1。` };
   }
 
   function useItem(s, itemId) {
@@ -1078,9 +1269,11 @@ BMYL.Turn = (function () {
 
   return {
     applyEffect, checkAutoLevelUp, performAction, advanceDays, tickLife,
-    plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
+    unlockGardenPlot, plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
     buyAndLearnScroll, craftTalisman, deployFormation,
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
+    startAuctionBid, raiseAuctionBid, cancelAuctionBid,
+    recruitDisciple, setDiscipleRole, dispatchDisciple,
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter

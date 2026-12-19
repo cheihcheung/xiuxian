@@ -67,6 +67,17 @@ BMYL.Constants = {
     4: { days: 30, wallCost: 6, soulCost: 12, label: "玄品重铸（提纯+1）" }
   },
 
+  // 具名弟子姓氏/名字池（《聚宝仙盆》式家族/宗门养成）
+  DISCIPLE_SURNAMES: ["陈", "林", "王", "张", "苏", "陆", "韩", "周", "叶", "赵", "柳", "顾", "许", "沈"],
+  DISCIPLE_GIVEN: ["明", "安", "青", "平", "念", "尘", "松", "羽", "澈", "宁", "禾", "锋", "岩", "汐"],
+  DISCIPLE_ROLES: [
+    { key: "idle",   name: "静修", desc: "自行吐纳涨境与少量香火" },
+    { key: "herb",   name: "采药", desc: "每30天产出青芜草/回春花" },
+    { key: "dan",    name: "司丹", desc: "每30天产药渣灰与少量丹药" },
+    { key: "guard",  name: "守山", desc: "妖潮攻山减伤+提升宗门安稳" }
+  ],
+  AUCTION_RIVALS: ["丹霞外门执事", "黑市老鬼", "天序院采买使", "百草盟少主", "散修豪客"],
+
   // 拍卖会拍品池（03 号圣经：寄售高价/老君暗指捡漏/黑吃黑伏笔）
   AUCTION_LOTS: [
     { id: "lot_iron_box", name: "锈蚀青铜残片", price: 18, exposure: 12, hint: "【老君低语】别嫌丑！这是兜率宫炉纹边角，拍下道源大赚！", reward: { ess: 26, wallAdd: 12, items: { "CAO-017": 1 } }, isTrap: false },

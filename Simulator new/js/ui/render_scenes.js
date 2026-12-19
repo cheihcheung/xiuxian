@@ -209,13 +209,27 @@ BMYL.RenderScenes = {
           }).join("")}
         </div>`;
     } else if (tab === "garden") {
+      const unlockedN = s.gardenUnlocked || 2;
+      const ashList = ["HUI-01", "HUI-02", "HUI-03", "HUI-04", "HUI-05"].filter(id => (s.items[id] || 0) > 0);
+      const selAsh = app.selectedAshId && (s.items[app.selectedAshId] || 0) > 0 ? app.selectedAshId : "HUI-01";
+      const curName = BMYL.Constants.getCurrencyName(s.level);
       bodyHtml = `
-        <div class="cycle-ribbon">墙角药圃：留 1 份作种｜撒<strong>回元灰</strong>早熟 20 天且产量+1（至多2次，第3次烧根！）</div>
-        <div class="card-grid-2">
-          ${s.garden.map((plot, idx) => {
+        <div class="cycle-ribbon" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span>多槽药圃 <strong>${unlockedN}/12 垄</strong>｜成熟留地可继续攒<strong>年份(10/100/1000年倍增!)</strong></span>
+          ${unlockedN < 12 ? `<button class="jade-btn sm primary" id="btn-expand-garden">扩建(${20 * unlockedN}${curName})</button>` : ""}
+        </div>
+        <div class="filter-pills" style="margin-bottom:6px;">
+          ${ashList.length ? ashList.map(id => {
+            const ai = BMYL.Catalog.items[id];
+            return `<button class="filter-pill ${selAsh === id ? "active" : ""}" data-pick-ash="${id}">${ai.name.replace("太清炉灰·","")}×${s.items[id]}</button>`;
+          }).join("") : `<small style="color:var(--text-dim);">暂无炉灰，炼丹/温炉/炉解可得五性太清炉灰</small>`}
+        </div>
+        <div class="card-grid-2" style="max-height:260px;overflow-y:auto;">
+          ${s.garden.slice(0, unlockedN).map((plot, idx) => {
             const crop = plot.cropId ? BMYL.Constants.GARDEN_CROPS.find(c => c.id === plot.cropId) : null;
+            const yrs = Math.floor(plot.years || 0);
             return `<div class="craft-card">
-              <strong>药圃第 ${idx + 1} 垄 ${crop ? `<span class="tag-pill jade">${crop.name}</span>` : ""}</strong>
+              <strong>第 ${idx + 1} 垄 ${crop ? `<span class="tag-pill jade">${crop.name}</span>` : ""} ${yrs >= 1 ? `<span class="tag-pill gold">${yrs}年</span>` : ""}</strong>
               ${!crop
                 ? `<small>空置中。选择作物播下：</small>
                    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
@@ -223,9 +237,9 @@ BMYL.RenderScenes = {
                    </div>`
                 : plot.dead
                   ? `<small style="color:var(--cinnabar-bright);">过燥烧根已枯死！</small><button class="jade-btn sm" data-clear-plot="${idx}">铲除重播</button>`
-                  : `<small>还需 ${plot.daysLeft} 天（总 ${plot.totalDays} 天）｜ 已撒灰 ${plot.ashCount}/2 次</small>
+                  : `<small>${plot.daysLeft > 0 ? `还需 ${plot.daysLeft} 天` : `已成熟（攒年份中：${yrs}年）`}｜ 撒灰 ${plot.ashCount}/2 次</small>
                      <div class="craft-foot">
-                       <button class="jade-btn sm" data-fert="${idx}" ${(s.items["HUI-01"] || 0) < 1 ? "disabled" : ""}>撒灰(-20天)</button>
+                       <button class="jade-btn sm" data-fert="${idx}" ${(s.items[selAsh] || 0) < 1 ? "disabled" : ""}>施灰</button>
                        <button class="jade-btn sm primary" data-harv="${idx}" ${plot.daysLeft > 0 ? "disabled" : ""}>收获</button>
                      </div>`}
             </div>`;
@@ -409,8 +423,15 @@ BMYL.RenderScenes = {
       const res = BMYL.Turn.plantCrop(s, +idx, cid);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
     }));
+    document.getElementById("btn-expand-garden")?.addEventListener("click", () => {
+      const res = BMYL.Turn.unlockGardenPlot(s);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    });
+    host.querySelectorAll("[data-pick-ash]").forEach(b => b.addEventListener("click", () => {
+      app.selectedAshId = b.dataset.pickAsh; this.furnace(app);
+    }));
     host.querySelectorAll("[data-fert]").forEach(b => b.addEventListener("click", () => {
-      const res = BMYL.Turn.fertilizePlot(s, +b.dataset.fert);
+      const res = BMYL.Turn.fertilizePlot(s, +b.dataset.fert, app.selectedAshId || "HUI-01");
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
     }));
     host.querySelectorAll("[data-harv]").forEach(b => b.addEventListener("click", () => {
@@ -458,11 +479,25 @@ BMYL.RenderScenes = {
         </div>
         ${s.sect.unlocked ? `<div class="item-card-row" style="margin-bottom:8px;">
           <div><strong>护山祭灵 ${s.sect.spiritLv || 1} 阶 · 香火愿力 ${s.sect.incense || 0} · 职位【${s.sect.role || "杂役"}】</strong><small>耗太清炉灰×2 + 灵石×${15 * (s.sect.spiritLv || 1)} 供奉祭灵；香火达标可晋升宗门职位提高分成！</small></div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="jade-btn sm" id="btn-recruit-disc">招收弟子(18)</button>
             <button class="jade-btn sm" id="btn-promote-role">晋升职位</button>
             <button class="jade-btn sm primary" id="btn-nurture-spirit">供奉祭灵</button>
           </div>
-        </div>` : ""}
+        </div>
+        ${(s.disciples || []).length ? `<div class="card-grid-2" style="margin-bottom:8px;">
+          ${s.disciples.map(d => {
+            const vMatch = BMYL.Constants.SECRET_VALLEYS.find(v => d.lv >= v.minLv && d.lv <= v.maxLv);
+            return `<div class="craft-card">
+              <strong>${d.name} <span class="tag-pill gold">Lv${d.lv}</span> <span class="tag-pill jade">忠${d.loyalty}</span></strong>
+              <small>${d.root} · 月俸 ${d.stipend} · ${d.dispatch ? `历练中(剩${d.dispatch.daysLeft}天)` : `当前：${(BMYL.Constants.DISCIPLE_ROLES.find(r => r.key === d.role) || {}).name || d.role}`}</small>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+                ${!d.dispatch ? BMYL.Constants.DISCIPLE_ROLES.map(r => `<button class="jade-btn sm ${d.role === r.key ? "primary" : ""}" data-drole="${d.id}:${r.key}">${r.name}</button>`).join("") : ""}
+                ${!d.dispatch && vMatch ? `<button class="jade-btn sm jade" data-ddisp="${d.id}:${vMatch.id}">派${vMatch.name.slice(0,2)}</button>` : ""}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>` : `<div class="cycle-ribbon" style="margin-bottom:8px;">暂无具名弟子。点击「招收弟子」可安排采药/司丹/守山，或派去限级秘境谷 30 天历练带回兽核！</div>`}` : ""}
         <div class="facility-grid">
           ${BMYL.Constants.FACILITIES.map(f => {
             const lv = s.estate.facilities[f.key] || 0;
@@ -479,6 +514,20 @@ BMYL.RenderScenes = {
           }).join("")}
         </div>
       </div>`;
+    document.getElementById("btn-recruit-disc")?.addEventListener("click", () => {
+      const res = BMYL.Turn.recruitDisciple(s);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    });
+    host.querySelectorAll("[data-drole]").forEach(b => b.addEventListener("click", () => {
+      const [id, role] = b.dataset.drole.split(":");
+      const res = BMYL.Turn.setDiscipleRole(s, id, role);
+      app.toast(res.msg, res.ok ? "good" : "bad"); this.estate(app);
+    }));
+    host.querySelectorAll("[data-ddisp]").forEach(b => b.addEventListener("click", () => {
+      const [id, vid] = b.dataset.ddisp.split(":");
+      const res = BMYL.Turn.dispatchDisciple(s, id, vid);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    }));
     document.getElementById("btn-promote-role")?.addEventListener("click", () => {
       const res = BMYL.Turn.promoteSectRole(s);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();

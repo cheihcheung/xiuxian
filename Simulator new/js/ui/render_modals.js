@@ -72,26 +72,43 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 四界拍卖行（寄售高价/老君暗指捡漏/黑吃黑伏笔）
+  // 四界拍卖行（寄售高价 / 多轮竞价博弈 / 老君暗指捡漏 / 黑吃黑伏笔）
   openAuction(app) {
     const s = app.state;
+    const curName = BMYL.Constants.getCurrencyName(s.level);
     const canSellDan = (s.items["DAN-001"] || 0) >= 1;
+    const bid = s.auctionBid;
+    const bidPanel = bid ? `
+      <div class="item-card-row" style="border-color:var(--gold-bright);background:rgba(90,56,18,0.28);">
+        <div>
+          <strong>竞拍中：【${bid.name}】（第 ${bid.round}/${bid.maxRounds} 轮）</strong>
+          <small>当前价 <strong style="color:var(--gold-bright);">${bid.curPrice} ${curName}</strong>｜对手：${bid.rival}</small>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="jade-btn sm" id="btn-bid-cancel">放弃</button>
+          <button class="jade-btn sm primary" id="btn-bid-raise">加价竞拍</button>
+        </div>
+      </div>` : "";
     this.open(`
-      <div class="modal-head"><h3>🏛️ 坊市拍卖行 · 财露 ${s.exposure || 0}%</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>🏛️ 坊市拍卖行 · ${curName} ${s.stones} · 财露 ${s.exposure || 0}%</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <div class="item-card-row" style="border-color:var(--gold-bright);">
-          <div><strong>寄售极品·青芜回春丹</strong><small>比药铺贵数倍（约+16灵石），但财露+16（过高散场触发黑吃黑！）</small></div>
+        ${bidPanel}
+        <div class="item-card-row" style="border-color:rgba(230,179,85,0.5);">
+          <div><strong>寄售极品·青芜回春丹</strong><small>比药铺贵数倍，但财露+16（过高散场触发黑吃黑！）</small></div>
           <button class="jade-btn sm primary" id="btn-auc-sell" ${canSellDan ? "" : "disabled"}>寄售×1</button>
         </div>
-        <strong style="color:var(--gold-bright);font-size:13px;">◈ 本期压轴拍品（老君暗中留意）</strong>
+        <strong style="color:var(--gold-bright);font-size:13px;">◈ 本期压轴拍品（可开多轮竞价）</strong>
         <div class="card-grid-2">
           ${BMYL.Constants.AUCTION_LOTS.map(l => `
             <div class="craft-card">
-              <strong>${l.name} <span class="tag-pill gold">${l.price}灵石</span></strong>
+              <strong>${l.name} <span class="tag-pill gold">参考${l.price}${curName}</span></strong>
               <small>${l.hint}</small>
               <div class="craft-foot">
                 <small style="color:${l.exposure > 0 ? "var(--ember)" : "var(--jade-bright)"};">财露${l.exposure >= 0 ? "+" : ""}${l.exposure}</small>
-                <button class="jade-btn sm primary" data-buy-lot="${l.id}" ${s.stones < l.price ? "disabled" : ""}>竞拍</button>
+                <div style="display:flex;gap:4px;">
+                  <button class="jade-btn sm" data-bid-start="${l.id}" ${bid ? "disabled" : ""}>竞价</button>
+                  <button class="jade-btn sm primary" data-buy-lot="${l.id}" ${(s.stones < l.price || bid) ? "disabled" : ""}>一口价</button>
+                </div>
               </div>
             </div>`).join("")}
         </div>
@@ -104,6 +121,18 @@ BMYL.RenderModals = {
         app.startCombat(BMYL.Enemies.makeExploreEncounter(loc, Math.max(2, s.level)), { isAmbush: true });
       }
     };
+    document.getElementById("btn-bid-raise")?.addEventListener("click", () => {
+      const res = BMYL.Turn.raiseAuctionBid(s, 0.2);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+      if (res.done && res.ambush) checkAmbush(true); else this.openAuction(app);
+    });
+    document.getElementById("btn-bid-cancel")?.addEventListener("click", () => {
+      BMYL.Turn.cancelAuctionBid(s); this.openAuction(app);
+    });
+    document.querySelectorAll("[data-bid-start]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.startAuctionBid(s, b.dataset.bidStart);
+      app.toast(res.msg, res.ok ? "good" : "bad"); this.openAuction(app);
+    }));
     document.getElementById("btn-auc-sell")?.addEventListener("click", () => {
       const res = BMYL.Turn.consignPillAuction(s, "DAN-001");
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();

@@ -737,6 +737,31 @@ BMYL.Turn = (function () {
     return { ok: true, msg: "已放弃本轮竞拍。" };
   }
 
+  // 推进五位道侣/挚友 4 阶段独立情缘/羁绊支线（完成后反哺终战与团队！）
+  function advanceCompanionQuest(s, compId) {
+    const q = (BMYL.CompanionQuests || {})[compId];
+    if (!q) return { ok: false, msg: "无此同行者支线。" };
+    if (!s.companions.includes(compId)) return { ok: false, msg: `【${q.name}】尚未入队。` };
+    if (!s.compStage) s.compStage = {};
+    const cur = s.compStage[compId] || 0;
+    const next = q.stages[cur];
+    if (!next) return { ok: false, msg: `【${q.name}】四阶段支线已全部圆满！` };
+    if (s.level < next.minLv) return { ok: false, msg: `须达到 Lv${next.minLv} 方可开启第 ${next.stage} 阶段【${next.title}】。` };
+    const curName = BMYL.Constants.getCurrencyName(s.level);
+    if (s.stones < next.costStones) return { ok: false, msg: `${curName}不足（需 ${next.costStones}）。` };
+    s.stones -= next.costStones;
+    s.compStage[compId] = cur + 1;
+    const notes = applyEffect(s, next.reward);
+    if (next.reward && next.reward.flames) {
+      next.reward.flames.forEach(fid => { if (!s.flames.includes(fid)) s.flames.push(fid); });
+    }
+    BMYL.Audio.breakthrough();
+    BMYL.State.addLog(s, `【${q.name}】支线 ${next.stage}/4「${next.title}」完成！${notes.join("，")}`, "epic");
+    BMYL.State.recordChronicle(s, "情缘", `${q.name}支线·${next.title}：${next.text}`);
+    BMYL.State.save(s);
+    return { ok: true, stage: next, msg: `完成【${q.name} · ${next.title}】（${cur + 1}/4）！` };
+  }
+
   // 宗门 / 家族具名弟子管理（招收/改岗/派遣限级秘境谷30天历练）
   function recruitDisciple(s) {
     if (!s.sect || !s.sect.unlocked) return { ok: false, msg: "须先开山立宗（或卷三万炉宗开启后）方可招收弟子！" };
@@ -1273,7 +1298,7 @@ BMYL.Turn = (function () {
     buyAndLearnScroll, craftTalisman, deployFormation,
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
     startAuctionBid, raiseAuctionBid, cancelAuctionBid,
-    recruitDisciple, setDiscipleRole, dispatchDisciple,
+    recruitDisciple, setDiscipleRole, dispatchDisciple, advanceCompanionQuest,
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter

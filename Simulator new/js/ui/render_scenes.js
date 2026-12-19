@@ -582,19 +582,26 @@ BMYL.RenderScenes = {
           <div class="th-metric"><small>功德</small><strong>${s.karma.merit.toFixed(1)}</strong></div>
           <div class="th-metric"><small>业力</small><strong>${s.karma.debt.toFixed(1)}</strong></div>
         </div>
-        <h3 style="font-family:var(--font-title);color:var(--gold-bright);">◈ 同行伙伴（可点羁绊夜话）</h3>
+        <h3 style="font-family:var(--font-title);color:var(--gold-bright);">◈ 同行道侣与挚友（夜话 + 4阶段独立情缘/羁绊支线）</h3>
         <div class="party-grid">
           ${BMYL.Story.COMPANIONS.map(c => {
             const joined = s.companions.includes(c.id);
-            return `<div class="party-card" style="opacity:${joined ? 1 : 0.48};">
+            const q = (BMYL.CompanionQuests || {})[c.id];
+            const stg = (s.compStage && s.compStage[c.id]) || 0;
+            const nextStg = q && q.stages[stg];
+            const curName = BMYL.Constants.getCurrencyName(s.level);
+            return `<div class="party-card" style="opacity:${joined ? 1 : 0.52};">
               <div class="party-card-head">
                 <div class="comp-avatar">${BMYL.Icons.avatar(c.id, c.color)}</div>
-                <div><strong>${c.name}</strong><div style="font-size:10px;color:var(--text-sub);">${c.title}</div></div>
+                <div><strong>${c.name} <span class="tag-pill gold">${stg}/4</span></strong><div style="font-size:10px;color:var(--text-sub);">${c.title}</div></div>
               </div>
               <p class="fac-desc">${c.desc}</p>
-              <div style="display:flex;gap:6px;align-items:center;">
+              ${q ? `<small style="color:var(--jade-bright);">羁绊加成：${q.perk}</small>` : ""}
+              ${joined && nextStg ? `<small style="color:var(--gold-bright);">下段：${nextStg.title}（需Lv${nextStg.minLv}·${nextStg.costStones}${curName}）</small>` : joined && q ? `<small style="color:var(--jade-bright);">✓ 四阶段支线圆满（终战护道！）</small>` : ""}
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;">
                 <span class="tag-pill ${joined ? "jade" : ""}">${joined ? "已入队" : `Ch${c.joinCh}入队`}</span>
                 ${joined ? `<button class="jade-btn sm" data-bond="${c.bondScene}">夜话</button>` : ""}
+                ${joined && nextStg ? `<button class="jade-btn sm primary" data-cquest="${c.id}">推进支线</button>` : ""}
               </div>
             </div>`;
           }).join("")}
@@ -605,5 +612,13 @@ BMYL.RenderScenes = {
         </div>
       </div>`;
     host.querySelectorAll("[data-bond]").forEach(b => b.addEventListener("click", () => BMYL.RenderStory.play(app, b.dataset.bond)));
+    host.querySelectorAll("[data-cquest]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.advanceCompanionQuest(s, b.dataset.cquest);
+      if (res.ok && res.stage) {
+        BMYL.RenderModals.openSimpleScroll(app, `${(BMYL.CompanionQuests[b.dataset.cquest] || {}).name} · ${res.stage.title}`, res.stage.text);
+      }
+      app.toast(res.msg, res.ok ? "good" : "bad");
+      app.renderAll();
+    }));
   }
 };

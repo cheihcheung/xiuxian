@@ -176,6 +176,9 @@ BMYL.State = (function () {
 
       flames: [],
       spirits: [],
+      // 同行者 4 阶段独立情缘 / 羁绊支线进度
+      compStage: {},
+
       companions: [],
       pets: [],
       clues: [],
@@ -329,6 +332,7 @@ BMYL.State = (function () {
     if (!Array.isArray(s.garden)) s.garden = [];
     while (s.garden.length < 12) s.garden.push({ cropId: null, daysLeft: 0, totalDays: 0, ashCount: 0, years: 0, dead: false });
     s.garden.forEach(p => { if (typeof p.years !== "number") p.years = 0; });
+    if (!s.compStage) s.compStage = {};
     if (!Array.isArray(s.disciples)) s.disciples = [];
     if (typeof s.nextWaveDay !== "number") s.nextWaveDay = 360;
     if (typeof s.sect.incense !== "number") s.sect.incense = 0;

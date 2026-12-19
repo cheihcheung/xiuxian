@@ -58,9 +58,9 @@ BMYL.RenderScenes = {
             return `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(230,179,85,0.28);display:flex;flex-direction:column;gap:3px;font-size:11px;">
               ${sqs.map(sq => {
                 const p = BMYL.Turn.getSideQuestProgress(s, sq);
-                return `<div style="display:flex;justify-content:space-between;gap:8px;color:${p.ready ? "var(--jade-bright)" : "var(--text-sub)"};">
-                  <span>▸ [支线] ${sq.title}</span>
-                  <strong>${p.ready ? "可领奖!" : p.label}</strong>
+                return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;color:${p.ready ? "var(--jade-bright)" : "var(--text-sub)"};">
+                  <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">▸ [支线] ${sq.title}</span>
+                  <strong style="flex-shrink:0;white-space:nowrap;">${p.ready ? "可领奖!" : p.label}</strong>
                 </div>`;
               }).join("")}
             </div>`;

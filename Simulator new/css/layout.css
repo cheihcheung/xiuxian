@@ -238,21 +238,21 @@
 .stage-view.active { display: flex; flex-direction: column; animation: fadeSlideIn 0.22s ease; }
 #view-combat.active, #view-story.active { inset: 10px 14px; z-index: 30; }
 
-/* 底部行动坞（关键修复：充足上下内边距，绝无裁切或遮挡顶栏！） */
+/* 底部行动坞（充足上下内边距，绝无裁切或遮挡顶栏！） */
 .hud-bottom {
-  min-height: 88px; flex-shrink: 0;
+  min-height: 94px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 10px 18px calc(10px + env(safe-area-inset-bottom)) 88px;
+  padding: 10px 18px calc(12px + env(safe-area-inset-bottom)) 88px;
   background: linear-gradient(0deg, rgba(6,14,17,0.98) 0%, rgba(11,24,29,0.92) 100%);
   border-top: var(--border-bronze);
   z-index: 22;
 }
 .action-dock {
-  flex: 1; display: flex; align-items: center; gap: 9px;
-  overflow-x: auto; padding: 6px 4px;
+  flex: 1; display: flex; align-items: stretch; gap: 9px;
+  overflow-x: auto; overflow-y: hidden; padding: 6px 4px 8px;
 }
 .action-card {
-  position: relative; min-width: 88px; height: 64px; padding: 6px 10px;
+  position: relative; min-width: 88px; min-height: 66px; height: auto; padding: 7px 10px;
   border-radius: 9px; border: var(--border-bronze);
   background: linear-gradient(180deg, rgba(22,42,48,0.94), rgba(10,20,24,0.96));
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;

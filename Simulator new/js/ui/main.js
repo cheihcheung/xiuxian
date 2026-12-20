@@ -103,7 +103,10 @@ BMYL.App = {
     document.querySelectorAll(".scene-tab").forEach(btn => btn.addEventListener("click", () => this.switchScene(btn.dataset.scene)));
     document.getElementById("hud-player-card").addEventListener("click", () => BMYL.RenderModals.openCharSheet(this));
     document.getElementById("btn-ap-info").addEventListener("click", () => BMYL.RenderModals.openApInfo());
-    document.getElementById("btn-open-quests")?.addEventListener("click", () => BMYL.RenderModals.openQuests(this));
+    document.getElementById("btn-open-quests")?.addEventListener("click", () => {
+      const hasReady = this.state && ((BMYL.Quests && BMYL.Quests.SIDE_QUESTS) || []).some(sq => BMYL.Turn.getSideQuestProgress(this.state, sq).ready);
+      BMYL.RenderModals.openQuests(this, hasReady ? "side" : undefined);
+    });
     // 菜单按钮
     document.getElementById("btn-open-menu").addEventListener("click", () => BMYL.RenderModals.openMenu(this));
     // 实时生命线流速切换（暂停 / 1× / 5×，桌面+手机共用，阻止冒泡误打开修士面板！）

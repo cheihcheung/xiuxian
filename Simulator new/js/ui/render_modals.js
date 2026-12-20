@@ -444,40 +444,50 @@ BMYL.RenderModals = {
     document.getElementById("m-title").addEventListener("click", () => { BMYL.State.save(app.state, true); this.close(); app.showScreen("title"); });
   },
 
-  // 📜 独立任务中心（主线84步 / 支线24条 / 7大流派 / 天劫预览）
+  // 📜 独立任务中心（待领取置顶！支持 forceTab 强制切换至支线！）
   questTab: "side",
-  openQuests(app) {
+  openQuests(app, forceTab) {
     const s = app.state;
+    if (forceTab) this.questTab = forceTab;
     const tab = this.questTab || "side";
     const mainSteps = (BMYL.Quests && BMYL.Quests.MAIN_STEPS) || [];
     const sideQuests = (BMYL.Quests && BMYL.Quests.SIDE_QUESTS) || [];
     const curPs = (BMYL.Playstyles || []).find(p => p.key === (s.playstyle || "alchemy")) || { name: "丹道宗师流" };
     let body = "";
     if (tab === "side") {
-      const claimable = sideQuests.filter(sq => BMYL.Turn.getSideQuestProgress(s, sq).ready).length;
+      // 排序权重：待领奖(0) → 当前等级进行中(1) → 未达等级(2) → 已领取沉底(3)
+      const ranked = sideQuests.map(sq => {
+        const p = BMYL.Turn.getSideQuestProgress(s, sq);
+        const rank = p.ready ? 0 : p.claimed ? 3 : (s.level >= (sq.lvReq || 1) ? 1 : 2);
+        return { sq, p, rank };
+      }).sort((a, b) => a.rank - b.rank || (a.sq.lvReq || 1) - (b.sq.lvReq || 1));
+      const claimable = ranked.filter(x => x.p.ready).length;
       body = `
-        <p style="font-size:11.5px;color:var(--text-sub);">共 <strong>${sideQuests.length}</strong> 条支线/悬赏/订单（当前可领奖：<strong style="color:var(--jade-bright);">${claimable}</strong> 条，已完成 <strong>${(s.claimedSideQuests || []).length}</strong> 条）。</p>
-        <div class="card-grid-2" style="max-height:340px;overflow-y:auto;">
-          ${sideQuests.map(sq => {
-            const p = BMYL.Turn.getSideQuestProgress(s, sq);
-            return `<div class="craft-card" style="opacity:${p.claimed ? 0.55 : 1};border-color:${p.ready ? "var(--jade-bright)" : "rgba(198,158,88,0.28)"};">
-              <strong>${sq.title} <span class="tag-pill ${p.claimed ? "jade" : p.ready ? "gold" : "cyan"}">${sq.cat}</span></strong>
+        <p style="font-size:13px;color:var(--text-sub);">共 <strong>${sideQuests.length}</strong> 条支线/悬赏/订单（待领奖：<strong style="color:var(--jade-bright);">${claimable}</strong> 条，已完成 <strong>${(s.claimedSideQuests || []).length}</strong> 条）· 已自动将「待领取」置顶、「已领」沉底。</p>
+        <div class="card-grid-2" style="max-height:380px;overflow-y:auto;">
+          ${ranked.map(({ sq, p }) => {
+            return `<div class="craft-card" style="opacity:${p.claimed ? 0.55 : 1};border-color:${p.ready ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};${p.ready ? "background:linear-gradient(135deg,rgba(42,96,74,0.42),rgba(19,36,42,0.92));box-shadow:0 0 14px rgba(131,236,208,0.22);" : ""}">
+              <strong>${p.ready ? "✦ " : ""}${sq.title} <span class="tag-pill ${p.claimed ? "jade" : p.ready ? "gold" : "cyan"}">${p.ready ? "待领取" : sq.cat}</span></strong>
               <small>${sq.desc}</small>
               <div class="craft-foot">
                 <small>进度 ${p.label} · 奖+${sq.rewardStones}币/+${sq.rewardExp}修</small>
-                <button class="jade-btn sm ${p.ready ? "primary" : ""}" data-claim-sq="${sq.id}" ${!p.ready ? "disabled" : ""}>${p.claimed ? "已领" : p.ready ? "领奖" : "未满"}</button>
+                <button class="jade-btn sm ${p.ready ? "primary" : ""}" data-claim-sq="${sq.id}" ${!p.ready ? "disabled" : ""}>${p.claimed ? "已领" : p.ready ? "领取奖励" : "未满"}</button>
               </div>
             </div>`;
           }).join("")}
         </div>`;
     } else if (tab === "main") {
+      // 主线排序：当前章(0) → 后续章(1) → 已完成章(2)
+      const rankedMain = mainSteps.map(ms => {
+        const done = ms.ch < s.chapter;
+        const cur = ms.ch === s.chapter;
+        return { ms, done, cur, rank: cur ? 0 : done ? 2 : 1 };
+      }).sort((a, b) => a.rank - b.rank || a.ms.ch - b.ms.ch);
       body = `
-        <p style="font-size:11.5px;color:var(--text-sub);">完整 <strong>${mainSteps.length}</strong> 步主线历程（当前：<strong>第 ${s.chapter} 章 · Lv${s.level}</strong>）。</p>
-        <div style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto;">
-          ${mainSteps.map(ms => {
-            const done = ms.ch < s.chapter;
-            const cur = ms.ch === s.chapter;
-            return `<div class="item-card-row" style="border-color:${cur ? "var(--gold-bright)" : done ? "rgba(82,196,132,0.4)" : "rgba(198,158,88,0.18)"};opacity:${done ? 0.6 : 1};">
+        <p style="font-size:13px;color:var(--text-sub);">完整 <strong>${mainSteps.length}</strong> 步主线历程（当前：<strong>第 ${s.chapter} 章 · Lv${s.level}</strong>，当前章已置顶）。</p>
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;">
+          ${rankedMain.map(({ ms, done, cur }) => {
+            return `<div class="item-card-row" style="border-color:${cur ? "var(--gold-bright)" : done ? "rgba(82,196,132,0.4)" : "rgba(198,158,88,0.18)"};opacity:${done ? 0.62 : 1};">
               <div>
                 <strong>${done ? "✓ " : cur ? "▶ " : ""}[第${ms.ch}章 · ${ms.plane}] ${ms.title} <span class="tag-pill ${cur ? "gold" : done ? "jade" : ""}">Lv${ms.lvReq}+</span></strong>
                 <small>${(ms.story || "").replace(/\{name\}/g, s.name).slice(0, 86)}…</small>

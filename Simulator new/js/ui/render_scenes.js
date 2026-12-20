@@ -53,16 +53,16 @@ BMYL.RenderScenes = {
           ${(() => {
             const sqs = ((BMYL.Quests && BMYL.Quests.SIDE_QUESTS) || [])
               .filter(sq => !(s.claimedSideQuests || []).includes(sq.id) && s.level >= (sq.lvReq || 1))
+              .map(sq => ({ sq, p: BMYL.Turn.getSideQuestProgress(s, sq) }))
+              .sort((a, b) => Number(b.p.ready) - Number(a.p.ready))
               .slice(0, 3);
             if (!sqs.length) return "";
-            return `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(230,179,85,0.28);display:flex;flex-direction:column;gap:3px;font-size:11px;">
-              ${sqs.map(sq => {
-                const p = BMYL.Turn.getSideQuestProgress(s, sq);
-                return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;color:${p.ready ? "var(--jade-bright)" : "var(--text-sub)"};">
-                  <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">▸ [支线] ${sq.title}</span>
-                  <strong style="flex-shrink:0;white-space:nowrap;">${p.ready ? "可领奖!" : p.label}</strong>
-                </div>`;
-              }).join("")}
+            return `<div class="stage-sq-tracker">
+              ${sqs.map(({ sq, p }) => `
+                <div class="stage-sq-row ${p.ready ? "ready" : ""}" data-open-sq-side="1" title="点击打开支线任务中心">
+                  <span class="sq-row-title">▸ [支线] ${sq.title}</span>
+                  <strong class="sq-row-val">${p.ready ? "待领取 ▸" : p.label}</strong>
+                </div>`).join("")}
             </div>`;
           })()}
         </div>`;
@@ -88,7 +88,7 @@ BMYL.RenderScenes = {
     // 首页百艺入口（已激活排前面，未解锁排后面！任务/人物/灵宠直达！）
     const claimableSq = ((BMYL.Quests && BMYL.Quests.SIDE_QUESTS) || []).filter(sq => BMYL.Turn.getSideQuestProgress(s, sq).ready).length;
     const rawEntries = [
-      { key: "quests",  label: "任务中心", icon: "medal",   unlocked: true, sub: claimableSq ? `可领奖 ${claimableSq}` : `支线24/主线84`, focal: claimableSq > 0, act: () => BMYL.RenderModals.openQuests(app) },
+      { key: "quests",  label: "任务中心", icon: "medal",   unlocked: true, sub: claimableSq ? `待领取 ${claimableSq}` : `支线24/主线84`, focal: claimableSq > 0, act: () => BMYL.RenderModals.openQuests(app, "side") },
       { key: "furnace", label: "百炼炉",  icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
       { key: "bag",     label: "储物袋",  icon: "qi",      unlocked: true, sub: "4列格子", act: () => BMYL.RenderModals.openBag(app) },
       { key: "gear",    label: "心法灵宝", icon: "repair",  unlocked: true, sub: `戴${(s.equippedTreasures || []).length}/4`, act: () => BMYL.RenderModals.openGear(app) },
@@ -154,6 +154,7 @@ BMYL.RenderScenes = {
       });
     });
 
+    host.querySelectorAll("[data-open-sq-side]").forEach(el => el.addEventListener("click", () => BMYL.RenderModals.openQuests(app, "side")));
     document.getElementById("btn-open-log-history")?.addEventListener("click", () => BMYL.RenderModals.openChronicle(app));
     document.getElementById("btn-quest-boss")?.addEventListener("click", () => app.startPresetCombat(chObj.boss, { isChapterBoss: true }));
     document.getElementById("btn-quest-trial")?.addEventListener("click", () => BMYL.RenderModals.openTrial(app, chObj.trialKey));

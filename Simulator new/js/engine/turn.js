@@ -93,6 +93,10 @@ BMYL.Turn = (function () {
         const st = BMYL.Math.calcStats(s);
         s.hp = st.hpMax; s.qi = st.qiMax;
         BMYL.State.addLog(s, `修为圆满，晋升【${BMYL.Math.getRealmLabel(s.level)}】 (Lv${s.level}/${BMYL.Constants.MAX_LEVEL})！`, "epic");
+        if (BMYL.GrandLibrary) {
+          const newly = BMYL.GrandLibrary.countUnlocked(s.level) - BMYL.GrandLibrary.countUnlocked(oldLv);
+          if (newly > 0) BMYL.State.addLog(s, `万宝谱新激活 ${newly} 件物品（当前共 ${BMYL.GrandLibrary.countUnlocked(s.level)}/${BMYL.GrandLibrary.total}）！`, "good");
+        }
       } else break;
     }
   }
@@ -1695,7 +1699,7 @@ BMYL.Turn = (function () {
 
   function ensureNpc(s, npcId) {
     s.npcState = s.npcState || {};
-    if (!s.npcState[npcId]) s.npcState[npcId] = { affinity: 10, enmity: 0, visits: 0, gifts: 0, sparred: 0, commDone: 0 };
+    if (!s.npcState[npcId]) s.npcState[npcId] = { affinity: 10, enmity: 0, visits: 0, gifts: 0, sparred: 0, commDone: 0, visitCd: 0, giftCd: 0, sparCd: 0, commCd: 0 };
     return s.npcState[npcId];
   }
 
@@ -1703,12 +1707,14 @@ BMYL.Turn = (function () {
     const npc = (BMYL.NPCs || []).find(n => n.id === npcId);
     if (!npc) return { ok: false, msg: "无此人物。" };
     const ns = ensureNpc(s, npcId);
+    if (s.time.totalDays < (ns.visitCd || 0)) {
+      return { ok: false, msg: `对方正在闭关歇息，请 ${ns.visitCd - s.time.totalDays} 天后再来拜访。` };
+    }
     ns.visits += 1;
-    ns.affinity = Math.min(100, ns.affinity + 8);
-    s.exp += 15 + s.level * 3;
-    s.status.heartDemon = Math.max(0, s.status.heartDemon - 4);
-    checkAutoLevelUp(s);
-    const msg = `拜访【${npc.name.replace(/\{name\}/g, s.name)}】：好感+8（当前 ${ns.affinity}），听其一席道话，修为+${15 + s.level * 3}！`;
+    ns.visitCd = s.time.totalDays + 30;
+    ns.affinity = Math.min(100, ns.affinity + 6);
+    s.status.heartDemon = Math.max(0, s.status.heartDemon - 3);
+    const msg = `拜访【${npc.name.replace(/\{name\}/g, s.name)}】：好感+6（当前 ${ns.affinity}），心境微宁（心魔-3，30天后可再访）。`;
     BMYL.State.addLog(s, msg, "good");
     BMYL.State.save(s);
     return { ok: true, msg, npcState: ns };
@@ -1717,11 +1723,15 @@ BMYL.Turn = (function () {
   function giftNpc(s, npcId) {
     const npc = (BMYL.NPCs || []).find(n => n.id === npcId);
     if (!npc) return { ok: false, msg: "无此人物。" };
+    const ns = ensureNpc(s, npcId);
+    if (s.time.totalDays < (ns.giftCd || 0)) {
+      return { ok: false, msg: `近期已赠过厚礼，${ns.giftCd - s.time.totalDays} 天后再赠。` };
+    }
     const cost = Math.max(6, Math.round(6 + s.level * 0.4));
     if (s.stones < cost) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（赠礼需 ${cost}）。` };
     s.stones -= cost;
-    const ns = ensureNpc(s, npcId);
     ns.gifts += 1;
+    ns.giftCd = s.time.totalDays + 10;
     ns.affinity = Math.min(100, ns.affinity + 18);
     ns.enmity = Math.max(0, ns.enmity - 10);
     s.karma.merit = (s.karma.merit || 0) + 2;
@@ -1735,24 +1745,26 @@ BMYL.Turn = (function () {
     const npc = (BMYL.NPCs || []).find(n => n.id === npcId);
     if (!npc) return { ok: false, msg: "无此人物。" };
     const ns = ensureNpc(s, npcId);
+    if (s.time.totalDays < (ns.sparCd || 0)) {
+      return { ok: false, msg: `刚与对方切磋完毕，须调息 ${ns.sparCd - s.time.totalDays} 天后再约战。` };
+    }
     ns.sparred += 1;
+    ns.sparCd = s.time.totalDays + 30;
     const st = BMYL.Math.calcStats(s);
     const power = st.li + st.yu + st.shi;
     const win = power >= (30 + s.level * 2.5) || Math.random() < 0.65;
     if (win) {
-      s.body.筋骨 += 2; s.body.神魂 += 2; s.insightBonus = Math.min(20, (s.insightBonus || 0) + 1);
-      ns.affinity = Math.min(100, ns.affinity + 6);
-      if (s.sect) s.sect.incense = (s.sect.incense || 0) + 12;
-      const msg = `与【${npc.name.replace(/\{name\}/g, s.name)}】切磋获胜！筋骨+2、神魂+2、悟性+1、香火+12！`;
+      s.body.筋骨 += 1; s.body.神魂 += 1;
+      ns.affinity = Math.min(100, ns.affinity + 5);
+      if (s.sect) s.sect.incense = (s.sect.incense || 0) + 8;
+      const msg = `与【${npc.name.replace(/\{name\}/g, s.name)}】切磋获胜！筋骨+1、神魂+1、香火+8（30天后可再战）！`;
       BMYL.State.addLog(s, msg, "epic");
       BMYL.State.save(s);
       return { ok: true, win: true, msg };
     }
     ns.enmity = Math.min(100, ns.enmity + 4);
     s.hp = Math.max(1, Math.round(st.hpMax * 0.7));
-    s.exp += 20 + s.level * 4;
-    checkAutoLevelUp(s);
-    const msg = `与【${npc.name.replace(/\{name\}/g, s.name)}】切磋惜败，反悟几分破绽（修为+${20 + s.level * 4}）。`;
+    const msg = `与【${npc.name.replace(/\{name\}/g, s.name)}】切磋惜败，需调息后再战。`;
     BMYL.State.addLog(s, msg, "warn");
     BMYL.State.save(s);
     return { ok: true, win: false, msg };
@@ -1762,10 +1774,14 @@ BMYL.Turn = (function () {
     const npc = (BMYL.NPCs || []).find(n => n.id === npcId);
     if (!npc) return { ok: false, msg: "无此人物。" };
     const ns = ensureNpc(s, npcId);
+    if (s.time.totalDays < (ns.commCd || 0)) {
+      return { ok: false, msg: `对方暂无新委任，请 ${ns.commCd - s.time.totalDays} 天后再询。` };
+    }
     if (ns.affinity < 20) return { ok: false, msg: "好感不足 20，对方不愿委任重事（先拜访或赠礼）。" };
     if ((s.items["CAO-001"] || 0) < 2) return { ok: false, msg: "需携带 2 株青芜草作为信物酬劳。" };
     s.items["CAO-001"] -= 2;
     ns.commDone += 1;
+    ns.commCd = s.time.totalDays + 60;
     ns.affinity = Math.min(100, ns.affinity + 10);
     const stGain = 22 + s.level * 2;
     const essGain = 8 + Math.round(s.level * 0.5);
@@ -1811,6 +1827,28 @@ BMYL.Turn = (function () {
     return { ok: true, msg };
   }
 
+  function buyGrandItem(s, glId) {
+    const gl = BMYL.GrandLibrary;
+    const it = gl && gl.findById(glId);
+    if (!it) return { ok: false, msg: "无此物品。" };
+    if (s.level < it.unlockLv) return { ok: false, msg: `尚未激活！需达 Lv${it.unlockLv} 方可购入。` };
+    if (s.stones < it.price) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（需 ${it.price}）。` };
+    s.stones -= it.price;
+    if (!BMYL.Catalog.items[it.id]) {
+      BMYL.Catalog.items[it.id] = {
+        id: it.id, name: `${it.rankLabel}·${it.quality}·${it.name}`, cat: it.cat === "treasure" ? "mat" : it.cat,
+        tier: it.rank, grade: it.quality, eq: it.rank * 4, price: it.price, elem: it.elem, desc: it.desc,
+        effect: it.cat === "pill" ? { hpPct: 0.25 + it.qualIdx * 0.12, qiPct: 0.25 + it.qualIdx * 0.12, toxin: +(0.8 * gl.QUAL_TOX[it.qualIdx]).toFixed(2) } : null
+      };
+    }
+    s.items[it.id] = (s.items[it.id] || 0) + 1;
+    BMYL.Audio.click();
+    const msg = `购得 ${it.rankLabel}·${it.quality}【${it.name}】×1！`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
   return {
     applyEffect, checkAutoLevelUp, performAction, advanceDays, tickLife,
     unlockGardenPlot, plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
@@ -1821,7 +1859,7 @@ BMYL.Turn = (function () {
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,
     setPlaystyle, getSideQuestProgress, claimSideQuest, evolvePet,
-    equipTech, equipTreasure, unequipTreasure, buyTech, buyTreasure, cookFood,
+    equipTech, equipTreasure, unequipTreasure, buyTech, buyTreasure, buyGrandItem, cookFood,
     visitNpc, giftNpc, sparNpc, requestNpcCommission, sectDiplomacyAction,
     getTribulationProfile, startTribulation, stepTribulation,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter

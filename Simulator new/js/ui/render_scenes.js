@@ -21,6 +21,14 @@ BMYL.RenderScenes = {
     if (st.loadPct >= 80) alerts.push(`<span class="tag-pill ember">${st.loadLabel} ${st.loadPct}%</span>`);
     if (!alerts.length) alerts.push(`<span class="tag-pill jade">炉火平稳 · 灵机清明</span>`);
 
+    const gateTrialKey = BMYL.Constants.TRIAL_GATES[s.level];
+    const expNextNow = BMYL.Math.getExpNext(s.level);
+    const canBreakNow = !!gateTrialKey && s.exp >= expNextNow;
+    if (canBreakNow) {
+      const trObj = BMYL.Story.TRIALS[gateTrialKey];
+      alerts.unshift(`<span class="tag-pill gold" style="box-shadow:0 0 10px rgba(255,217,130,0.5);">⚡ 修为圆满！可引雷突破【${trObj ? trObj.targetRealm : "下境"}】</span>`);
+    }
+
     let questHtml = "";
     if (s.mode === "canon" && chObj) {
       const needActs = chObj.minActions && s.chapterActions < chObj.minActions && !s.chapterBossCleared;
@@ -40,8 +48,9 @@ BMYL.RenderScenes = {
             ${chObj.trialKey ? `<span class="tag-pill ${s.chapterTrialCleared ? "jade" : "ember"}">${s.chapterTrialCleared ? "✓ 道试已过" : "● 待渡道试"}</span>` : ""}
           </div>
           <div class="quest-actions">
+            ${canBreakNow ? `<button class="jade-btn primary sm" id="btn-lv-break" style="box-shadow:0 0 14px rgba(255,217,130,0.55);">⚡ 引雷突破！</button>` : ""}
             ${needBoss ? `<button class="jade-btn primary sm" id="btn-quest-boss">迎战强敌</button>` : ""}
-            ${needTrial ? `<button class="jade-btn jade sm" id="btn-quest-trial">开启道试</button>` : ""}
+            ${needTrial && !canBreakNow ? `<button class="jade-btn jade sm" id="btn-quest-trial">开启道试</button>` : ""}
             ${chObj.hiddenBoss ? `<button class="jade-btn sm" id="btn-quest-hidden">隐藏源火</button>` : ""}
             ${chObj.endingGate && !needBoss ? `<button class="jade-btn primary sm" id="btn-quest-ending">终局抉择</button>` : ""}
             ${canFinish ? `<button class="jade-btn primary sm" id="btn-quest-next">推进下章</button>` : ""}
@@ -93,7 +102,7 @@ BMYL.RenderScenes = {
       { key: "bag",       label: "储物袋",   icon: "qi",      unlocked: true, sub: "4列格子", act: () => BMYL.RenderModals.openBag(app) },
       { key: "market",    label: "云梦坊市", icon: "stone",   unlocked: true, sub: "买卖/功法", act: () => BMYL.RenderModals.openMarket(app) },
       { key: "npcs",      label: "人物志",   icon: "party",   unlocked: true, sub: `全${(BMYL.NPCs || []).length}人可交`, act: () => BMYL.RenderModals.openNpcs(app) },
-      { key: "catalog",   label: "百艺图鉴", icon: "map",     unlocked: true, sub: `${BMYL.Compendium ? BMYL.Compendium.total : 731}条全谱`, act: () => BMYL.RenderModals.openCatalog() },
+      { key: "catalog",   label: "百艺图鉴", icon: "map",     unlocked: true, sub: `谱${BMYL.GrandLibrary ? `${BMYL.GrandLibrary.countUnlocked(s.level)}/${BMYL.GrandLibrary.total}` : 731}`, act: () => BMYL.RenderModals.openCatalog(app) },
       { key: "map",       label: "四界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
       { key: "furnace",   label: "百炼炉",   icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
       { key: "garden",    label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: "五性炉灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
@@ -156,6 +165,7 @@ BMYL.RenderScenes = {
     });
 
     host.querySelectorAll("[data-open-sq-side]").forEach(el => el.addEventListener("click", () => BMYL.RenderModals.openQuests(app, "side")));
+    document.getElementById("btn-lv-break")?.addEventListener("click", () => BMYL.RenderModals.openTrial(app, gateTrialKey));
     document.getElementById("btn-open-log-history")?.addEventListener("click", () => BMYL.RenderModals.openChronicle(app));
     document.getElementById("btn-quest-boss")?.addEventListener("click", () => app.startPresetCombat(chObj.boss, { isChapterBoss: true }));
     document.getElementById("btn-quest-trial")?.addEventListener("click", () => BMYL.RenderModals.openTrial(app, chObj.trialKey));

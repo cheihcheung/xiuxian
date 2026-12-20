@@ -156,7 +156,32 @@ BMYL.RenderModals = {
     const tab = this.marketTab || "buy";
     const tFilt = this.marketTier || 1;
     let body = "";
-    if (tab === "techs") {
+    if (tab === "grand" && BMYL.GrandLibrary) {
+      const gl = BMYL.GrandLibrary;
+      const gCat = this.grandCat || "herb";
+      const gRank = this.grandRank || 1;
+      const gQual = typeof this.grandQual === "number" ? this.grandQual : -1;
+      const list = gl.query({ cat: gCat, rank: gRank, qual: gQual, maxLv: s.level, limit: 40 });
+      const curName = BMYL.Constants.getCurrencyName(s.level);
+      body = `
+        <p style="font-size:12.5px;color:var(--text-sub);">万宝阁仅售当前境界（Lv${s.level}）已激活之物（总库 <strong>${gl.total}</strong> 件，已激活 <strong>${gl.countUnlocked(s.level)}</strong> 件）！</p>
+        <div class="filter-pills">
+          ${gl.CATS.map(c => `<button class="filter-pill ${gCat === c.key ? "active" : ""}" data-gcat="${c.key}">${c.label}</button>`).join("")}
+        </div>
+        <div class="filter-pills">
+          ${[1,2,3,4,5,6,7,8,9].map(r => `<button class="filter-pill ${gRank === r ? "active" : ""}" data-grank="${r}">${gl.RANKS[r]}</button>`).join("")}
+          <button class="filter-pill ${gQual === -1 ? "active" : ""}" data-gqual="-1">全品质</button>
+          ${gl.QUALS.map((q, qi) => `<button class="filter-pill ${gQual === qi ? "active" : ""}" data-gqual="${qi}">${q}</button>`).join("")}
+        </div>
+        <div class="card-grid-2" style="max-height:280px;overflow-y:auto;">
+          ${list.length ? list.map(it => `
+            <div class="craft-card">
+              <strong>${it.name} <span class="tag-pill gold">${it.rankLabel}·${it.quality}</span></strong>
+              <small>${it.desc}</small>
+              <div class="craft-foot"><small>${it.price} ${curName}｜有 ${s.items[it.id] || 0}</small><button class="jade-btn sm primary" data-buy-gl="${it.id}" ${s.stones < it.price ? "disabled" : ""}>购买</button></div>
+            </div>`).join("") : `<p style="color:var(--text-dim);">当前等级尚无此品阶/品质已激活商品，升级后自动解锁！</p>`}
+        </div>`;
+    } else if (tab === "techs") {
       const list = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).filter(t => (t.price || 0) > 0 && (t.rank || 1) <= maxTier + 1);
       const curName = BMYL.Constants.getCurrencyName(s.level);
       body = `<p style="font-size:13px;color:var(--text-sub);">按<strong>品阶（一品→九品）× 品质（下/中/上/极品）</strong>出售，购得后方可在【心法灵宝】装配！</p>
@@ -242,6 +267,7 @@ BMYL.RenderModals = {
       <div class="modal-body">
         <div class="filter-pills">
           <button class="filter-pill ${tab === "buy" ? "active" : ""}" data-mtab="buy">采购物资</button>
+          <button class="filter-pill ${tab === "grand" ? "active" : ""}" data-mtab="grand">万宝阁</button>
           <button class="filter-pill ${tab === "scrolls" ? "active" : ""}" data-mtab="scrolls">玉简坊</button>
           <button class="filter-pill ${tab === "techs" ? "active" : ""}" data-mtab="techs">心法坊</button>
           <button class="filter-pill ${tab === "treasures" ? "active" : ""}" data-mtab="treasures">法器坊</button>
@@ -251,6 +277,13 @@ BMYL.RenderModals = {
       </div>`, true);
     document.querySelectorAll("[data-mtab]").forEach(b => b.addEventListener("click", () => { this.marketTab = b.dataset.mtab; this.openMarket(app); }));
     document.querySelectorAll("[data-mtier]").forEach(b => b.addEventListener("click", () => { this.marketTier = +b.dataset.mtier; this.openMarket(app); }));
+    document.querySelectorAll("[data-gcat]").forEach(b => b.addEventListener("click", () => { this.grandCat = b.dataset.gcat; this.openMarket(app); }));
+    document.querySelectorAll("[data-grank]").forEach(b => b.addEventListener("click", () => { this.grandRank = +b.dataset.grank; this.openMarket(app); }));
+    document.querySelectorAll("[data-gqual]").forEach(b => b.addEventListener("click", () => { this.grandQual = +b.dataset.gqual; this.openMarket(app); }));
+    document.querySelectorAll("[data-buy-gl]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.buyGrandItem(s, b.dataset.buyGl);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
+    }));
     document.querySelectorAll("[data-buy-tech]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.buyTech(s, b.dataset.buyTech);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
@@ -480,7 +513,7 @@ BMYL.RenderModals = {
     document.getElementById("m-pets")?.addEventListener("click", () => this.openPetEvo(app));
     document.getElementById("m-replay").addEventListener("click", () => this.openReplayMenu(app));
     document.getElementById("m-chr").addEventListener("click", () => this.openChronicle(app));
-    document.getElementById("m-cat").addEventListener("click", () => this.openCatalog());
+    document.getElementById("m-cat").addEventListener("click", () => this.openCatalog(app));
     document.getElementById("m-save").addEventListener("click", () => { BMYL.State.save(app.state, true); app.toast("已存档", "good"); this.close(); });
     document.getElementById("m-set").addEventListener("click", () => this.openSettings(app));
     document.getElementById("m-title").addEventListener("click", () => { BMYL.State.save(app.state, true); this.close(); app.showScreen("title"); });
@@ -1062,29 +1095,75 @@ BMYL.RenderModals = {
     });
   },
 
-  openCatalog() {
+  catMode: "grand",
+  catGrandKey: "herb",
+  catGrandRank: 0,
+  catGrandQual: -1,
+  catShowAll: false,
+  openCatalog(app) {
+    const s = app && app.state;
+    const playerLv = s ? s.level : 240;
+    const gl = BMYL.GrandLibrary;
     const comp = BMYL.Compendium;
-    const cats = (comp && comp.categories) || ["灵草灵植"];
-    const tab = this.catalogTab && cats.includes(this.catalogTab) ? this.catalogTab : cats[0];
-    const entries = ((comp && comp.entries) || []).filter(e => e.cat === tab);
-    const totalCount = comp ? comp.total : 0;
-    const grid = entries.map(e => `
-      <div class="party-card">
-        <strong>${e.name} <span class="tag-pill gold">${e.id}</span></strong>
-        <small style="color:var(--text-sub);">${(e.raw || []).filter(Boolean).slice(0, 4).join(" ｜ ")}</small>
-      </div>`).join("");
-    this.open(`
-      <div class="modal-head"><h3>📚 万灵百艺总图鉴（21大类 · 共 ${totalCount} 条 + ${(BMYL.NPCs || []).length} 位人物）</h3><button class="modal-close" data-close-modal>×</button></div>
-      <div class="modal-body">
+    const mode = gl && this.catMode !== "lore" ? "grand" : "lore";
+    const glTotal = gl ? gl.total : 0;
+    const glOpen = gl ? gl.countUnlocked(playerLv) : 0;
+    const loreTotal = comp ? comp.total : 0;
+    let body = "";
+    if (mode === "grand" && gl) {
+      const maxLv = this.catShowAll ? 999 : playerLv;
+      const list = gl.query({ cat: this.catGrandKey || "herb", rank: this.catGrandRank || 0, qual: this.catGrandQual, maxLv, limit: 60 });
+      body = `
+        <div class="filter-pills">
+          ${gl.CATS.map(c => `<button class="filter-pill ${this.catGrandKey === c.key ? "active" : ""}" data-cgcat="${c.key}">${c.label} 360</button>`).join("")}
+        </div>
+        <div class="filter-pills">
+          <button class="filter-pill ${!this.catGrandRank ? "active" : ""}" data-cgrank="0">全品</button>
+          ${[1,2,3,4,5,6,7,8,9].map(r => `<button class="filter-pill ${this.catGrandRank === r ? "active" : ""}" data-cgrank="${r}">${gl.RANKS[r]}</button>`).join("")}
+        </div>
+        <div class="filter-pills">
+          <button class="filter-pill ${this.catGrandQual === -1 ? "active" : ""}" data-cgqual="-1">全品质</button>
+          ${gl.QUALS.map((q, qi) => `<button class="filter-pill ${this.catGrandQual === qi ? "active" : ""}" data-cgqual="${qi}">${q}</button>`).join("")}
+          <button class="filter-pill ${this.catShowAll ? "active" : ""}" id="btn-cat-toggle-all">${this.catShowAll ? "当前: 全库预览" : "当前: 仅已激活"}</button>
+        </div>
+        <p style="font-size:12px;color:var(--text-sub);">Lv${playerLv} 已激活 <strong>${glOpen}/${glTotal}</strong> 件（每升 1 级自动激活新条目！当前页展示 ${list.length} 条）。</p>
+        <div class="party-grid" style="max-height:300px;overflow-y:auto;">
+          ${list.length ? list.map(e => `
+            <div class="party-card" style="opacity:${e.unlockLv <= playerLv ? 1 : 0.5};">
+              <strong>${e.unlockLv <= playerLv ? "" : "🔒 "}${e.name} <span class="tag-pill gold">${e.rankLabel}·${e.quality}</span></strong>
+              <small style="color:var(--text-sub);">${e.desc}</small>
+            </div>`).join("") : `<p style="color:var(--text-dim);">当前筛选条件下尚无已激活条目，可切换「预览全库」或继续升级解锁！</p>`}
+        </div>`;
+    } else {
+      const cats = (comp && comp.categories) || ["灵草灵植"];
+      const tab = this.catalogTab && cats.includes(this.catalogTab) ? this.catalogTab : cats[0];
+      const entries = ((comp && comp.entries) || []).filter(e => e.cat === tab);
+      body = `
         <div class="filter-pills" style="max-height:92px;overflow-y:auto;">
           ${cats.map(c => {
             const cnt = ((comp && comp.entries) || []).filter(x => x.cat === c).length;
             return `<button class="filter-pill ${tab === c ? "active" : ""}" data-ctab="${c}">${c} ${cnt}</button>`;
           }).join("")}
         </div>
-        <div class="party-grid" style="max-height:330px;overflow-y:auto;">${grid}</div>
+        <div class="party-grid" style="max-height:320px;overflow-y:auto;">
+          ${entries.map(e => `<div class="party-card"><strong>${e.name} <span class="tag-pill gold">${e.id}</span></strong><small style="color:var(--text-sub);">${(e.raw || []).filter(Boolean).slice(0, 4).join(" ｜ ")}</small></div>`).join("")}
+        </div>`;
+    }
+    this.open(`
+      <div class="modal-head"><h3>📚 万宝全谱（大库 ${glTotal} 件 + 生灵谱 ${loreTotal} 条 = ${glTotal + loreTotal} 条）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="filter-pills">
+          <button class="filter-pill ${mode === "grand" ? "active" : ""}" data-cmode="grand">万宝大库 (${glOpen}/${glTotal})</button>
+          <button class="filter-pill ${mode === "lore" ? "active" : ""}" data-cmode="lore">生灵异闻谱 (${loreTotal})</button>
+        </div>
+        ${body}
       </div>`, true);
-    document.querySelectorAll("[data-ctab]").forEach(b => b.addEventListener("click", () => { this.catalogTab = b.dataset.ctab; this.openCatalog(); }));
+    document.querySelectorAll("[data-cmode]").forEach(b => b.addEventListener("click", () => { this.catMode = b.dataset.cmode; this.openCatalog(app); }));
+    document.querySelectorAll("[data-cgcat]").forEach(b => b.addEventListener("click", () => { this.catGrandKey = b.dataset.cgcat; this.openCatalog(app); }));
+    document.querySelectorAll("[data-cgrank]").forEach(b => b.addEventListener("click", () => { this.catGrandRank = +b.dataset.cgrank; this.openCatalog(app); }));
+    document.querySelectorAll("[data-cgqual]").forEach(b => b.addEventListener("click", () => { this.catGrandQual = +b.dataset.cgqual; this.openCatalog(app); }));
+    document.getElementById("btn-cat-toggle-all")?.addEventListener("click", () => { this.catShowAll = !this.catShowAll; this.openCatalog(app); });
+    document.querySelectorAll("[data-ctab]").forEach(b => b.addEventListener("click", () => { this.catalogTab = b.dataset.ctab; this.openCatalog(app); }));
   },
 
   openChronicle(app) {

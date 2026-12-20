@@ -312,21 +312,26 @@ BMYL.RenderModals = {
   // 丹师公会认证（神念定品！）
   openAlchemistGuild(app) {
     const s = app.state;
+    const fmt = (n) => BMYL.Constants.fmtNum(n);
     const curName = BMYL.Constants.getCurrencyName(s.level);
     this.open(`
-      <div class="modal-head"><h3>◈ 丹师公会 · 当前 ${s.alchemistRank ? `${s.alchemistRank}品` : "未认证"}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>◈ 丹师公会（1–9 品）· 当前 ${s.alchemistRank ? `${s.alchemistRank}品` : "未认证"}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <p style="font-size:12px;color:var(--text-sub);">炼丹师品阶由<strong>神念（神魂）</strong>硬性定品！当前神魂：<strong>${s.body.神魂}</strong>。</p>
-        <div class="card-grid-2">
+        <p style="font-size:12.5px;color:var(--text-sub);">v5.0 一阶一重天：每品考费×7 阶梯跃迁，并须满足<strong>神魂硬门槛 + 实考条件</strong>！当前神魂：<strong>${fmt(s.body.神魂)}</strong>（${curName} ${fmt(s.stones)}）。</p>
+        <div class="card-grid-2" style="max-height:360px;overflow-y:auto;">
           ${BMYL.Constants.ALCHEMIST_RANKS.map(r => {
             const done = (s.alchemistRank || 0) >= r.rank;
             const locked = r.rank > (s.alchemistRank || 0) + 1;
-            return `<div class="craft-card" style="opacity:${locked ? 0.55 : 1};">
-              <strong>${r.name} <span class="tag-pill gold">${r.stonesFee}${curName}</span></strong>
-              <small>${r.desc}</small>
+            const hiddenFar = r.minLv > s.level + 45 && !done;
+            if (hiddenFar) {
+              return `<div class="craft-card" style="opacity:0.38;border-style:dashed;"><strong>🔒 ${r.rank}品 · ${r.name}</strong><small>境界未至（需踏入高境 Lv${r.minLv}+ 后揭晓）</small></div>`;
+            }
+            return `<div class="craft-card" style="opacity:${locked ? 0.58 : 1};">
+              <strong>${r.name} <span class="tag-pill gold">${fmt(r.stonesFee)}${r.cur || curName}</span></strong>
+              <small>${r.desc}\n实考：${r.reqText || ""}</small>
               <div class="craft-foot">
-                <small>需神魂 ≥ ${r.spiritReq}</small>
-                <button class="jade-btn sm primary" data-cert="${r.rank}" ${(done || locked) ? "disabled" : ""}>${done ? "已证" : "认证"}</button>
+                <small>需神魂 ≥ ${fmt(r.spiritReq)}</small>
+                <button class="jade-btn sm primary" data-cert="${r.rank}" ${(done || locked) ? "disabled" : ""}>${done ? "已证" : "应考"}</button>
               </div>
             </div>`;
           }).join("")}
@@ -612,7 +617,7 @@ BMYL.RenderModals = {
         ${prof ? `<div class="item-card-row" style="border-color:var(--ember);">
           <div>
             <strong>下一场天劫：${prof.tierName}（${prof.trial.name} → ${prof.trial.targetRealm}）</strong>
-            <small>门槛 Lv${gateLv} 满修为（当前 Lv${s.level} · ${s.exp}/${expNeed}）｜共 ${prof.waves} 道天雷｜业力罚 +${Math.round(prof.karmaPenalty * 100)}%｜${prof.fatal ? "致命！可身死道消" : "低阶警示"}</small>
+            <small>门槛 Lv${gateLv} 满修为（当前 Lv${s.level} · ${BMYL.Constants.fmtNum(s.exp)}/${BMYL.Constants.fmtNum(expNeed)}）｜共 ${prof.waves} 道天雷｜业力罚 +${Math.round(prof.karmaPenalty * 100)}%｜${prof.fatal ? "致命！可身死道消" : "低阶警示"}</small>
           </div>
           <button class="jade-btn sm primary" id="btn-q-try-trib" ${canTribNow ? "" : "disabled"}>${canTribNow ? "引雷突破！" : `需Lv${gateLv}满修`}</button>
         </div>` : ""}
@@ -885,10 +890,28 @@ BMYL.RenderModals = {
         this.close();
         app.toast(res.msg, res.passed ? "good" : "bad");
         if (res.died) this.openDeath(app);
+        else if (res.passed && res.leapInfo) this.openLeapModal(app, res.leapInfo);
       } else {
         this.openTribulation(app, res.tribulation);
       }
     }));
+  },
+
+  // v5.0 破境质变贺报弹窗（清晰展示：战力 ×2.3 · 精力 +1 · 寿元翻倍 · 闭关倍速解锁！）
+  openLeapModal(app, leap) {
+    const fmt = (n) => BMYL.Constants.fmtNum(n);
+    this.open(`
+      <div class="modal-head"><h3>⚡ 破境质变 · 晋入【${leap.targetRealm}】！</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="stat-kv-grid" style="grid-template-columns:repeat(2,1fr);gap:10px;">
+          <div class="stat-kv" style="border-color:var(--gold-bright);"><small>综合战力跃迁</small><strong style="color:var(--gold-bright);font-size:18px;">× ${leap.aRatio}</strong></div>
+          <div class="stat-kv" style="border-color:var(--jade-bright);"><small>每周期精力 (AP)</small><strong style="color:var(--jade-bright);font-size:18px;">${leap.oldAp} → ${leap.newAp}</strong></div>
+          <div class="stat-kv"><small>气血上限</small><strong>${fmt(leap.oldHp)} → ${fmt(leap.newHp)}</strong></div>
+          <div class="stat-kv"><small>寿元大限</small><strong>${fmt(leap.oldLife)} → ${fmt(leap.newLife)} 岁</strong></div>
+        </div>
+        <div class="modal-story-text" style="margin-top:8px;">✦ 解锁闭关时间尺度：<strong>${leap.newSeclusion}</strong>${leap.convNote ? `\n✦ ${leap.convNote}` : ""}\n\n一境一重天！此刻再回头看昔日同阶强敌，已可碾压斩之！</div>
+      </div>
+      <div class="modal-foot"><button class="jade-btn primary" data-close-modal>长啸出关！</button></div>`);
   },
 
   openSettings(app) {
@@ -926,31 +949,34 @@ BMYL.RenderModals = {
   },
 
   openApInfo() {
-    this.openSimpleScroll(null, "⚡ 精力规则说明",
-      "· 每次周期为 **10 天**（1 年 = 120 天，1 季 = 30 天）。\n· 每 10 天自动恢复 **2 点精力**（2/2）。\n· 采药、休整、修炼、历练、淬体、夜话、温炉等行动各耗 **1 点精力**。\n· 精力用完自动推进 10 天并结算药圃生长、节气、洞府账本与周期事件。\n· 炼丹、炉铸、炉解、背包使用物品均**不消耗精力**！"
+    this.openSimpleScroll(null, "⚡ 精力与闭关规则（v5.0）",
+      "· 每次周期为 **10 天**（1 年 = 120 天，1 季 = 30 天）。\n· **精力上限随大境界质变**：凡人 **1** → 炼气 **2** → **筑基 3** → **金丹 4** → **元婴 5** → **化神 6** → 灵界 **7–8** → 仙界 **9–11** → 神界 **12**！\n· 点击右下角 **「快进/闭关」** 可按当前境界直接闭关 `10天 / 1季 / 1年 / 百年 / 万年` 并按比例获得修炼修为，彻底告别繁琐点击！\n· 炼丹、炉铸、炉解、背包使用物品均**不消耗精力**！"
     );
   },
 
   openSkipMenu(app) {
+    const s = app.state;
+    const modes = BMYL.Constants.getSeclusionModes(s.level);
+    const sp10 = BMYL.Math.calcCultSpeed(s).value;
     this.open(`
-      <div class="modal-head"><h3>⏩ 快进时间（遇抉择停下）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>⏩ 闭关修炼 / 快进时间</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <p style="font-size:12px;color:var(--text-sub);">按天/年快进（1年=120天），药圃自动生长、洞府自动结算；不白给修为，遇到周期事件或大限自动停下。</p>
+        <p style="font-size:12.5px;color:var(--text-sub);">按当前境界时间尺度闭关（寿元真实流逝，同步结算药圃/香火/事件，遇重大抉择自动停下）！当前修速：<strong>${BMYL.Constants.fmtNum(sp10)}/10天</strong>。</p>
         <div class="card-grid-2">
-          ${[[10,"10 天"],[30,"30 天（1季）"],[120,"120 天（1年）"],[360,"360 天（3年）"]].map(([d, label]) =>
-            `<button class="event-choice-btn" data-skip="${d}"><strong>快进 ${label}</strong><small>药圃同步生长</small></button>`
+          ${modes.map(m =>
+            `<button class="event-choice-btn" data-seclude="${m.days}"><strong>闭关 ${m.label}</strong><small>${m.note} · 约+${BMYL.Constants.fmtNum(Math.round(sp10 * (m.days / 10) * 0.85))}修为</small></button>`
           ).join("")}
         </div>
       </div>`);
-    document.querySelectorAll("[data-skip]").forEach(b => b.addEventListener("click", () => {
-      const res = BMYL.Turn.advanceDays(app.state, +b.dataset.skip, true);
+    document.querySelectorAll("[data-seclude]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.seclude(s, +b.dataset.seclude);
       this.close();
       app.renderAll();
       if (res.followup && res.followup.kind === "pact") this.openPactChoice(app);
       else if (res.followup && res.followup.kind === "combat") app.startCombat(res.followup.mobs, res.followup.meta || {});
       else if (res.followup && res.followup.kind === "event") this.openEvent(app, res.followup.data);
       else if (res.followup && res.followup.kind === "death") this.openDeath(app);
-      else app.toast(`已快进至入道 ${BMYL.Constants.fmtTime(app.state.time.totalDays)}`, "good");
+      else app.toast(res.msg, res.ok ? "good" : "bad");
     }));
   },
 
@@ -1053,12 +1079,12 @@ BMYL.RenderModals = {
           <span class="tag-pill gold">香火反哺 ${BMYL.Math.getIncenseMul(s)}×</span>
         </div>
         <div class="stat-kv-grid" style="grid-template-columns:repeat(6,1fr);">
-          <div class="stat-kv"><small>力</small><strong>${st.li}</strong></div>
-          <div class="stat-kv"><small>御</small><strong>${st.yu}</strong></div>
-          <div class="stat-kv"><small>载</small><strong>${st.zai}</strong></div>
-          <div class="stat-kv"><small>速</small><strong>${st.su}</strong></div>
-          <div class="stat-kv"><small>神识</small><strong>${st.shi}</strong></div>
-          <div class="stat-kv"><small>悟性</small><strong>${st.wu}</strong></div>
+          <div class="stat-kv"><small>力</small><strong>${BMYL.Constants.fmtNum(st.li)}</strong></div>
+          <div class="stat-kv"><small>御</small><strong>${BMYL.Constants.fmtNum(st.yu)}</strong></div>
+          <div class="stat-kv"><small>载</small><strong>${BMYL.Constants.fmtNum(st.zai)}</strong></div>
+          <div class="stat-kv"><small>速</small><strong>${BMYL.Constants.fmtNum(st.su)}</strong></div>
+          <div class="stat-kv"><small>神识</small><strong>${BMYL.Constants.fmtNum(st.shi)}</strong></div>
+          <div class="stat-kv"><small>精力</small><strong>${s.ap}/${s.apMax}</strong></div>
         </div>
         <strong style="font-family:var(--font-title);color:var(--gold-bright);">◈ 四界二十四境总阶梯（每境 10 层，共 240 级 → 天道主宰）</strong>
         <div class="party-grid" style="grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;max-height:260px;overflow-y:auto;">
@@ -1255,8 +1281,8 @@ BMYL.RenderModals = {
   },
 
   openLoreOverview() {
-    this.openSimpleScroll(null, "关于《炉天问道》v4.6",
-      "· **正统四界 24 境 × 10 层 = 240 级**：人界（炼气→化神）→ 灵界（炼虚→渡劫/散仙）→ 仙界（人仙→仙帝）→ 神界（神人→神帝）→ **天道主宰**！\n· **严格循序渐进**：人物志、宗门外交、坊市品阶、万宝大库（2,880件+731生灵谱）、秘境谷、强榜擂台、剧情回放与渡劫天雷全部按当前境界与章节严格门禁，绝无跨界提前剧透！\n· **自定义主角姓名**：开局自由输入道号/姓名，全部对白、头像首字、战报、传记实时替换！\n· **核心融合玩法**：太上老君残魂、灰团器灵、财露与黑吃黑、炉中界避祸、炉影重铸、30天交丹之约、5人小队（左侧英姿立绘对峙）、极境神识、拍卖行与宗门香火！"
+    this.openSimpleScroll(null, "关于《炉天问道》v5.0",
+      "· **v5.0 全新重构数值与节奏**：人界破境瞬涨 **×2.30**（起点对起点 **×4.40**），灵界 **×1.85**，仙神界 **×1.32–1.38**，零经验倒挂、全程安全整数！\n· **精力与闭关同步质变**：AP **1→2→3→4→5→6→7–8→9–11→12**；闭关解锁 `10天 → 1季 → 1年 → 百年 → 万年`！\n· **完整丹师 1–9 品**：神魂 + 本界货币阶梯考费 + 实考门槛（1品丹徒 → 9品丹帝）！\n· **战斗压制与标准回合**：同境小怪 ~2 回合（压一境瞬秒）、Boss ~6–8 回合酣战！\n· **严格四界门禁 + 起承转合小说推进 + 全品类古风 SVG 图标**！"
     );
   }
 };

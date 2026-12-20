@@ -247,6 +247,8 @@ BMYL.State = (function () {
     s.lifespan = { base: draft.lifeBase, bonus: 0, max: draft.lifeBase, lifePillUses: 0 };
     s.level = 0;
     s.exp = 0;
+    s.ap = 1;
+    s.apMax = 1;
     s.root = {
       tierKey: draft.rootTier.key,
       name: draft.rootTier.name,
@@ -391,6 +393,12 @@ BMYL.State = (function () {
       });
     }
     if (!s.craftedRecipes) s.craftedRecipes = {};
+    // v5.0：动态同步精力上限 AP（随大境界质变 1→2→3→...→12！）
+    const targetApMax = BMYL.Constants.getApMax(s.level);
+    if (s.apMax !== targetApMax) {
+      s.apMax = targetApMax;
+      if (s.ap > s.apMax) s.ap = s.apMax;
+    }
     if (!Array.isArray(s.extraEventsDone)) s.extraEventsDone = [];
     return s;
   }

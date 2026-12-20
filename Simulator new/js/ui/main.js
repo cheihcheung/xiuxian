@@ -278,31 +278,32 @@ BMYL.App = {
     const willVal = Math.max(0, Math.min(100, Math.round(100 - s.status.heartDemon)));
     const willCls = willVal < 40 ? " danger" : willVal < 70 ? " warn" : "";
 
+    const fmt = (n) => BMYL.Constants.fmtNum(n);
     document.getElementById("hud-hp-fill").style.width = `${Math.min(100, Math.round(s.hp / st.hpMax * 100))}%`;
-    document.getElementById("hud-hp-val").textContent = `${s.hp}`;
+    document.getElementById("hud-hp-val").textContent = fmt(s.hp);
     document.getElementById("hud-qi-fill").style.width = `${st.qiMax > 0 ? Math.min(100, Math.round(s.qi / st.qiMax * 100)) : 0}%`;
-    document.getElementById("hud-qi-val").textContent = `${s.qi}`;
+    document.getElementById("hud-qi-val").textContent = fmt(s.qi);
     document.getElementById("hud-exp-fill-top").style.width = `${expPct}%`;
     document.getElementById("hud-exp-val-top").textContent = `${expPct}%`;
     document.getElementById("hud-body-fill").style.width = `${bodyPct}%`;
-    document.getElementById("hud-body-val").textContent = `${s.body.筋骨}`;
+    document.getElementById("hud-body-val").textContent = fmt(s.body.筋骨);
     document.getElementById("hud-spirit-fill").style.width = `${spiritPct}%`;
-    document.getElementById("hud-spirit-val").textContent = `${s.body.神魂}`;
+    document.getElementById("hud-spirit-val").textContent = fmt(s.body.神魂);
     document.getElementById("hud-will-fill").style.width = `${willVal}%`;
     document.getElementById("hud-will-fill").closest(".mini-bar").className = "mini-bar will" + willCls;
     document.getElementById("hud-will-val").textContent = `${willVal}%`;
 
     // 手机第 2 行 3×2 属性进度条
     document.getElementById("mob-hp-fill").style.width = `${Math.min(100, Math.round(s.hp / st.hpMax * 100))}%`;
-    document.getElementById("mob-hp-val").textContent = `${s.hp}`;
+    document.getElementById("mob-hp-val").textContent = fmt(s.hp);
     document.getElementById("mob-qi-fill").style.width = `${st.qiMax > 0 ? Math.min(100, Math.round(s.qi / st.qiMax * 100)) : 0}%`;
-    document.getElementById("mob-qi-val").textContent = `${s.qi}`;
+    document.getElementById("mob-qi-val").textContent = fmt(s.qi);
     document.getElementById("mob-exp-fill").style.width = `${expPct}%`;
     document.getElementById("mob-exp-val").textContent = `${expPct}%`;
     document.getElementById("mob-body-fill").style.width = `${bodyPct}%`;
-    document.getElementById("mob-body-val").textContent = `${s.body.筋骨}`;
+    document.getElementById("mob-body-val").textContent = fmt(s.body.筋骨);
     document.getElementById("mob-spirit-fill").style.width = `${spiritPct}%`;
-    document.getElementById("mob-spirit-val").textContent = `${s.body.神魂}`;
+    document.getElementById("mob-spirit-val").textContent = fmt(s.body.神魂);
     document.getElementById("mob-will-fill").style.width = `${willVal}%`;
     document.getElementById("mob-will-fill").closest(".mini-bar").className = "mini-bar will" + willCls;
     document.getElementById("mob-will-val").textContent = `${willVal}%`;
@@ -351,10 +352,10 @@ BMYL.App = {
     document.getElementById("hud-ap").textContent = `${s.ap}/${s.apMax}`;
 
     document.getElementById("hud-resources").innerHTML = `
-      <span class="res-chip" title="${curName}">${BMYL.Icons.small("stone")}<span class="rv">${s.stones}</span></span>
-      <span class="res-chip" title="道源（本源精粹）">${BMYL.Icons.small("ess")}<span class="rv">${s.ess}</span></span>
+      <span class="res-chip" title="${curName}">${BMYL.Icons.small("stone")}<span class="rv">${fmt(s.stones)}</span></span>
+      <span class="res-chip" title="道源（本源精粹）">${BMYL.Icons.small("ess")}<span class="rv">${fmt(s.ess)}</span></span>
       <span class="res-chip" title="财露值/盯梢度（高了招截杀）">${BMYL.Icons.small("wish")}<span class="rv" style="color:${(s.exposure || 0) >= 60 ? "var(--cinnabar-bright)" : "inherit"};">${s.exposure || 0}</span></span>
-      <span class="res-chip" title="太清炉灰">${BMYL.Icons.small("ash")}<span class="rv">${s.items["HUI-01"] || 0}</span></span>`;
+      <span class="res-chip" title="太清炉灰">${BMYL.Icons.small("ash")}<span class="rv">${fmt(s.items["HUI-01"] || 0)}</span></span>`;
   },
 
   renderBottomDock() {

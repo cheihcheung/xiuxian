@@ -23,26 +23,26 @@ BMYL.Combat = (function () {
       });
     }
     const allies = [{
-      id: "player", name: s.name, isPlayer: true, elem: "归元",
+      id: "player", name: s.name, lv: s.level, isPlayer: true, elem: "归元",
       hpMax: st.hpMax, hp: Math.max(1, s.hp), qiMax: st.qiMax, qi: s.qi,
       atk: st.li, def: st.yu, mdef: st.lingfang, spd: st.su,
       shield: 0, guarding: false, dead: false,
       skills: pSkills
     }];
 
-    // 同伴（最多 4 位同行者 = 5 人满编上阵！）
+    // 同伴（最多 4 位同行者 = 5 人满编上阵！随主角境界 A(lv) 同步质变！）
     const activeIds = s.companions.slice(0, 4);
     const compScale = Math.max(10, st.A);
     activeIds.forEach(cid => {
       const def = BMYL.Story.COMPANIONS.find(c => c.id === cid);
       if (!def) return;
       allies.push({
-        id: cid, name: def.name, isPlayer: false, elem: def.elem,
-        hpMax: Math.round(compScale * 10.5), hp: Math.round(compScale * 10.5),
+        id: cid, name: def.name, lv: s.level, isPlayer: false, elem: def.elem,
+        hpMax: Math.round(compScale * 11.0), hp: Math.round(compScale * 11.0),
         qiMax: Math.round(compScale * 10 + 20), qi: Math.round(compScale * 10 + 20),
-        atk: Math.round(compScale * (cid === "su" ? 1.15 : cid === "bai" ? 1.08 : cid === "xie" ? 1.02 : 0.9)),
-        def: Math.round(compScale * 0.56), mdef: Math.round(compScale * 0.58),
-        spd: Math.round(compScale * (cid === "bai" ? 0.9 : 0.8)),
+        atk: Math.round(compScale * (cid === "su" ? 1.55 : cid === "bai" ? 1.48 : cid === "xie" ? 1.42 : 1.25)),
+        def: Math.round(compScale * 0.65), mdef: Math.round(compScale * 0.62),
+        spd: Math.round(compScale * (cid === "bai" ? 0.92 : 0.84)),
         shield: 0, guarding: false, dead: false,
         skills: getCompSkills(cid)
       });
@@ -343,9 +343,10 @@ BMYL.Combat = (function () {
         targets.forEach(t => {
           const weak = isElemWeak(sk.elem, t);
           const elemMul = weak ? 1.3 : sk.elem === t.resist ? 0.75 : 1.0;
+          const rGap = BMYL.Constants.getRealmGapMul(actor.lv || s.level, t.lv || 1);
           const res = BMYL.Math.calcDamage(
             actor.atk, sk.mul, sk.type === "magic" ? t.mdef : t.def,
-            { elemMul, isWeak: weak, isBroken: t.brokenTurns > 0, extraMul: (s.furnace.core === "war" && sk.elem === "归元") ? 1.18 : 1.0 }
+            { elemMul, isWeak: weak, isBroken: t.brokenTurns > 0, realmAtkMul: rGap.atkMul, extraMul: (s.furnace.core === "war" && sk.elem === "归元") ? 1.18 : 1.0 }
           );
           if (!t.isSuppressor) t.hp = Math.max(0, t.hp - res.dmg);
           const brkAdd = res.addBreak + (sk.extraBreak || 0);
@@ -356,8 +357,10 @@ BMYL.Combat = (function () {
             c.log.unshift(`${t.name} 破绽已破！下回合眩晕且受伤+40%！`);
           }
           c.heartSync = Math.min(100, c.heartSync + (weak ? 12 : 6));
-          c.log.unshift(`${actor.name}【${sk.name}】→ ${t.name}：${res.tierLabel} ${res.dmg}${weak ? "(克制)" : ""}`);
-          fxEvents.push({ text: `${res.tierLabel === "击穿" ? "击穿 " : ""}-${res.dmg}`, cls: res.tier === "pierce" || weak ? "crit" : "", side: "enemy" });
+          const fmtD = BMYL.Constants.fmtNum(res.dmg);
+          const gapTag = rGap.label ? `·${rGap.label}` : "";
+          c.log.unshift(`${actor.name}【${sk.name}】→ ${t.name}：${res.tierLabel}${gapTag} ${fmtD}${weak ? "(克制)" : ""}`);
+          fxEvents.push({ text: `${res.tierLabel === "击穿" ? "击穿 " : ""}-${fmtD}`, cls: res.tier === "pierce" || weak || rGap.gap >= 1 ? "crit" : "", side: "enemy" });
         });
         BMYL.Audio.hit(targets.some(t => isElemWeak(sk.elem, t)));
       }
@@ -391,7 +394,8 @@ BMYL.Combat = (function () {
           if (!aliveAllies.length) break;
           const targets = e.intent.aoe ? aliveAllies : [aliveAllies[Math.floor(Math.random() * aliveAllies.length)]];
           targets.forEach(a => {
-            const res = BMYL.Math.calcDamage(e.atk, e.intent.mul || 1.0, a.def, { isGuarding: a.guarding });
+            const eGap = BMYL.Constants.getRealmGapMul(a.lv || s.level, e.lv || 1);
+            const res = BMYL.Math.calcDamage(e.atk, e.intent.mul || 1.0, a.def, { isGuarding: a.guarding, realmTakenMul: eGap.dmgTakenMul });
             let rem = res.dmg;
             if (a.shield > 0) {
               const absorbed = Math.min(a.shield, rem);
@@ -405,7 +409,7 @@ BMYL.Combat = (function () {
             }
             a.hp = Math.max(0, a.hp - rem);
             if (a.hp <= 0) { a.dead = true; c.log.unshift(`${a.name} 力竭倒地！`); }
-            fxEvents.push({ text: `-${res.dmg}`, cls: "bad", side: "ally" });
+            fxEvents.push({ text: `-${BMYL.Constants.fmtNum(res.dmg)}`, cls: "bad", side: "ally" });
           });
           c.log.unshift(`${e.name} 施放【${e.intent.label}】！`);
           BMYL.Audio.hit(true);
@@ -475,7 +479,7 @@ BMYL.Combat = (function () {
         s.chapterBossCleared = true;
       }
       const curName = BMYL.Constants.getCurrencyName(s.level);
-      BMYL.State.addLog(s, `灵台捷报！获修为+${exp}、道源+${ess}、${curName}+${stones}、战利品${(BMYL.Catalog.items[dropId] || {}).name || dropId}+1。`, "epic");
+      BMYL.State.addLog(s, `灵台捷报！获修为+${BMYL.Constants.fmtNum(exp)}、道源+${BMYL.Constants.fmtNum(ess)}、${curName}+${BMYL.Constants.fmtNum(stones)}、战利品${(BMYL.Catalog.items[dropId] || {}).name || dropId}+1。`, "epic");
       BMYL.Audio.breakthrough();
     } else if (c.result === "retry") {
       s.hp = Math.round(BMYL.Math.calcStats(s).hpMax * 0.5);

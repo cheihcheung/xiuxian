@@ -22,7 +22,7 @@ BMYL.Constants = {
   REALMS: [
     { key: "mortal",   world: "人界", name: "凡人",     minLv: 0,   maxLv: 0,   lifespan: 80,     energy: "凡俗气血", color: "#c2b699" },
     { key: "lianqi",   world: "人界", name: "炼气",     minLv: 1,   maxLv: 10,  lifespan: 100,    energy: "气态灵气", color: "#7be3be" },
-    { key: "zhuji",    world: "人界", name: "筑基",     minLv: 11,  maxLv: 20,  lifespan: 200,    energy: "液态真元", color: "#54aee0" },
+    { key: "zhuji",    world: "人界", name: "筑基",     minLv: 11,  maxLv: 20,  lifespan: 220,    energy: "液态真元", color: "#54aee0" },
     { key: "jindan",   world: "人界", name: "金丹",     minLv: 21,  maxLv: 30,  lifespan: 500,    energy: "固态金丹", color: "#e6b355" },
     { key: "yuanying", world: "人界", name: "元婴",     minLv: 31,  maxLv: 40,  lifespan: 1000,   energy: "元婴神魂", color: "#ffd982" },
     { key: "huashen",  world: "人界", name: "化神",     minLv: 41,  maxLv: 50,  lifespan: 2000,   energy: "化凡意境", color: "#f08d4d" },
@@ -120,13 +120,17 @@ BMYL.Constants = {
     { minFlames: 7, name: "《太清炉天混沌经》", grade: "仙/神品", conv: 1.72, desc: "万火臣服，重塑天道根基！" }
   ],
 
-  // 丹师公会品阶认证（神念定品！06 号圣经）
+  // 丹师公会 1–9 品认证（v5.0：一阶一重天，神魂 ≈ 1.15×stdBody + 考费×7阶梯 + 实考门槛！）
   ALCHEMIST_RANKS: [
-    { rank: 1, name: "一品丹徒", spiritReq: 18, stonesFee: 8,  rep: 10, desc: "解锁炼丹声望与药铺95折。" },
-    { rank: 2, name: "二品丹师", spiritReq: 30, stonesFee: 16, rep: 20, desc: "可参加丹霞百草评鉴会初赛。" },
-    { rank: 3, name: "三品丹师", spiritReq: 46, stonesFee: 30, rep: 35, desc: "炼制三转极品丹概率提升，拍卖寄售+15%。" },
-    { rank: 4, name: "四品丹宗", spiritReq: 68, stonesFee: 55, rep: 55, desc: "可引动三色丹雷，九州闻名！" },
-    { rank: 5, name: "五品丹王", spiritReq: 96, stonesFee: 90, rep: 85, desc: "丹霞谷长老见之亦须客气三分。" }
+    { rank: 1, name: "一品丹徒", minLv: 5,   cur: "灵石", spiritReq: 30,          stonesFee: 60,      rep: 15,  reqText: "备齐 1 转回春丹×2",         desc: "解锁药铺 95 折，稳出 1 转极品。" },
+    { rank: 2, name: "二品丹师", minLv: 15,  cur: "灵石", spiritReq: 136,         stonesFee: 450,     rep: 30,  reqText: "需筑基 Lv15 以上",          desc: "可赴百草评鉴会，丹毒 -10%。" },
+    { rank: 3, name: "三品丹宗", minLv: 25,  cur: "灵石", spiritReq: 596,         stonesFee: 3200,    rep: 55,  reqText: "需金丹 Lv25 以上",          desc: "引 2 色丹雷，拍卖寄售溢价 +15%。" },
+    { rank: 4, name: "四品丹王", minLv: 35,  cur: "灵石", spiritReq: 2627,        stonesFee: 22000,   rep: 90,  reqText: "需已融炼 ≥1 道奇焰",        desc: "名动一洲，每次炼丹额外成丹 +1。" },
+    { rank: 5, name: "五品丹皇", minLv: 45,  cur: "灵石", spiritReq: 11600,       stonesFee: 150000,  rep: 140, reqText: "需已完成【化凡悟道】",       desc: "引 3 色丹雷，药铺采购 88 折。" },
+    { rank: 6, name: "六品丹尊", minLv: 61,  cur: "灵石", spiritReq: 109100,      stonesFee: 1200000, rep: 220, reqText: "需灵炉/玄炉以上",           desc: "灵界宗师，丹雷淬壁效果 +30%。" },
+    { rank: 7, name: "七品丹圣", minLv: 91,  cur: "仙晶", spiritReq: 3631000,     stonesFee: 8000,    rep: 340, reqText: "需登临仙界（人仙 Lv91+）",  desc: "仙界供奉，可稳炼 7–8 转仙丹。" },
+    { rank: 8, name: "八品丹神", minLv: 151, cur: "仙晶", spiritReq: 1246000000,  stonesFee: 120000,  rep: 520, reqText: "需仙王 Lv151 以上",         desc: "兜率客卿，极品成丹率大幅提升。" },
+    { rank: 9, name: "九品丹帝", minLv: 201, cur: "神晶", spiritReq: 141300000000,stonesFee: 50000,   rep: 880, reqText: "需神王（万炉神国成型）",     desc: "万炉共尊，可炼太清归元神丹！" }
   ],
 
   // 限级历练秘境谷（03 号圣经：严格门禁，超阶禁入！）
@@ -187,36 +191,104 @@ BMYL.Constants = {
     return y > 0 ? `${y} 年 ${rem} 天` : `${rem} 天`;
   },
 
-  // 按 Lv1–240 计算同级基准值 A(L)（保持 Lv1–90 曲线平滑兼容）
-  getA(lv) {
-    if (lv <= 0) return 6;
-    if (lv <= 90) {
-      const bases = [10, 28, 56, 98, 156, 236, 338, 468, 628];
-      const steps = [1.8, 2.8, 4.2, 5.8, 8.0, 10.2, 13.0, 16.0, 20.0];
-      const r = Math.min(8, Math.floor((lv - 1) / 10));
-      const sub = (lv - 1) % 10;
-      return Math.round(bases[r] + sub * steps[r]);
-    }
-    // 仙界/神界 Lv91–240 稳健递增不爆炸
-    const extraR = Math.floor((lv - 91) / 10);
-    const sub = (lv - 91) % 10;
-    return Math.round(840 * Math.pow(1.38, extraR) * (1 + sub * 0.032));
+  // v5.0 优雅大数格式化（万 / 亿 / 兆）
+  fmtNum(n) {
+    const v = Number(n) || 0;
+    const abs = Math.abs(v);
+    if (abs >= 1e12) return (v / 1e12).toFixed(2) + "兆";
+    if (abs >= 1e8) return (v / 1e8).toFixed(2) + "亿";
+    if (abs >= 1e4) return (v / 1e4).toFixed(abs >= 1e6 ? 1 : 2) + "万";
+    return String(Math.round(v));
   },
 
-  // E(L): 从 Lv 升至 Lv+1 所需修为（覆盖 Lv0–240）
-  getExpNext(lv) {
-    if (lv <= 0) return 80;
-    if (lv >= 240) return 0;
-    if (lv <= 10) return [0, 100, 145, 195, 255, 325, 410, 510, 625, 760, 920][lv];
-    if (lv <= 90) {
-      const r = Math.min(8, Math.floor((lv - 1) / 10));
-      const sub = (lv - 1) % 10;
-      const realmBase = [100, 1150, 2900, 6800, 15200, 31000, 58000, 98000, 148000];
-      return Math.round(realmBase[r] * Math.pow(1.13, sub));
+  // 境界索引 R（0=凡人，1..24=炼气..神帝）
+  getRealmIndex(lv) {
+    if (lv <= 0) return 0;
+    return Math.min(24, Math.floor((lv - 1) / 10) + 1);
+  },
+
+  // 每周期精力上限 AP（随大境界质变！1→2→3→4→5→6→7→8→9→10→11→12）
+  getApMax(lv) {
+    const r = this.getRealmIndex(lv);
+    const table = [1, 2, 3, 4, 5, 6, 7, 7, 8, 8, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12];
+    return table[Math.min(24, r)] || 2;
+  },
+
+  // 多档闭关时间尺度（匹配修仙境界：炼气按天，元婴按年，仙神按百年/千年！）
+  getSeclusionModes(lv) {
+    const r = this.getRealmIndex(lv);
+    if (r <= 1) return [{ days: 10, label: "10 天", note: "日常调息" }, { days: 30, label: "30 天（1季）", note: "小幅闭关" }];
+    if (r === 2) return [{ days: 10, label: "10 天", note: "日常调息" }, { days: 30, label: "1 季（30天）", note: "筑基静修" }, { days: 120, label: "1 年", note: "稳固真元" }];
+    if (r === 3) return [{ days: 30, label: "1 季", note: "养丹" }, { days: 120, label: "1 年", note: "金丹闭关" }, { days: 360, label: "3 年", note: "长闭悟火" }];
+    if (r <= 5) return [{ days: 120, label: "1 年", note: "稳固元婴" }, { days: 360, label: "3 年", note: "深入闭关" }, { days: 600, label: "5 年", note: "破关蓄势" }];
+    if (r <= 9) return [{ days: 360, label: "3 年", note: "灵界小关" }, { days: 1200, label: "10 年", note: "参悟法则" }, { days: 3600, label: "30 年", note: "冲击大境" }];
+    if (r <= 18) return [{ days: 2400, label: "20 年", note: "仙府静修" }, { days: 12000, label: "100 年", note: "百年闭关" }, { days: 60000, label: "500 年", note: "弹指一挥" }];
+    return [{ days: 36000, label: "300 年", note: "神国吐纳" }, { days: 120000, label: "1000 年", note: "千载苦修" }, { days: 1200000, label: "1 万年", note: "沧海桑田" }];
+  },
+
+  // 大境界压制系数（仅按大境界差 gap = actorR - targetR 计算！）
+  getRealmGapMul(actorLv, targetLv) {
+    const gap = this.getRealmIndex(actorLv) - this.getRealmIndex(targetLv);
+    if (gap >= 2) return { gap, atkMul: 2.50, dmgTakenMul: 0.25, label: "碾压" };
+    if (gap === 1) return { gap, atkMul: 1.45, dmgTakenMul: 0.65, label: "压制" };
+    if (gap === 0) return { gap, atkMul: 1.00, dmgTakenMul: 1.00, label: "" };
+    if (gap === -1) return { gap, atkMul: 0.65, dmgTakenMul: 1.35, label: "越阶" };
+    return { gap, atkMul: 0.40, dmgTakenMul: 1.80, label: "天堑" };
+  },
+
+  // v5.0 唯一基准表：realmStartA[1..24]（破境瞬涨：人界×2.30 / 灵界×1.85 / 仙界×1.38 / 神界×1.32）
+  _A_TABLE: (function () {
+    const rStart = [6];
+    for (let r = 1; r <= 24; r++) {
+      if (r === 1) { rStart[1] = 10; continue; }
+      const prevEnd = rStart[r - 1] * Math.pow(1.075, 9);
+      const leap = r <= 5 ? 2.30 : r <= 9 ? 1.85 : r <= 18 ? 1.38 : 1.32;
+      rStart[r] = Math.round(prevEnd * leap);
     }
-    const extraR = Math.floor((lv - 91) / 10);
-    const sub = (lv - 91) % 10;
-    return Math.round(480000 * Math.pow(1.42, extraR) * Math.pow(1.09, sub));
+    const aTable = [6];
+    let prev = 6;
+    for (let lv = 1; lv <= 240; lv++) {
+      const r = Math.min(24, Math.floor((lv - 1) / 10) + 1);
+      const k = ((lv - 1) % 10) + 1;
+      const val = Math.max(prev + 1, Math.round(rStart[r] * Math.pow(1.075, k - 1)));
+      aTable[lv] = val;
+      prev = val;
+    }
+    return { rStart, aTable };
+  })(),
+
+  // 按 Lv0–240 计算同级唯一基准值 A(L)（严格递增、零倒挂、全程安全整数）
+  getA(lv) {
+    const i = Math.max(0, Math.min(240, Math.floor(lv || 0)));
+    return this._A_TABLE.aTable[i];
+  },
+
+  // 本境修炼基准产出 cultBase(R)（与 A 同量纲，杜绝神帝采药+16与17385次点击！）
+  getCultBase(lv) {
+    const r = this.getRealmIndex(lv);
+    if (r <= 0) return 20;
+    return Math.max(20, Math.round(this._A_TABLE.rStart[r] * 4.0));
+  },
+
+  // 裸修目标点击次数（配丹药/阵法/香火/闭关可降至 1/2 ~ 1/4！）
+  getTargetClicks(r, k) {
+    if (r === 1) return +(2.2 + (k - 1) * 0.45).toFixed(1);
+    if (r === 2) return +(5.0 + (k - 1) * 0.60).toFixed(1);
+    if (r === 3) return +(7.0 + (k - 1) * 0.75).toFixed(1);
+    if (r === 4) return +(9.0 + (k - 1) * 0.85).toFixed(1);
+    if (r === 5) return +(11.0 + (k - 1) * 0.90).toFixed(1);
+    if (r <= 9)  return +(12.0 + (k - 1) * 0.95).toFixed(1);
+    if (r <= 18) return +(11.0 + (k - 1) * 0.85).toFixed(1);
+    return +(12.0 + (k - 1) * 1.00).toFixed(1);
+  },
+
+  // E(L): 从 Lv 升至 Lv+1 所需修为（严格递增、零倒挂！）
+  getExpNext(lv) {
+    if (lv <= 0) return 60;
+    if (lv >= 240) return 0;
+    const r = this.getRealmIndex(lv);
+    const k = ((lv - 1) % 10) + 1;
+    return Math.round(this.getCultBase(lv) * this.getTargetClicks(r, k));
   },
 
   SEASONS: [

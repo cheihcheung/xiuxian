@@ -4,43 +4,50 @@ window.BMYL = window.BMYL || {};
 BMYL.Enemies = {
   makeMob(realmKey, lv, name, elem, weak) {
     const A = BMYL.Constants.getA(lv);
+    const cb = BMYL.Constants.getCultBase(lv);
     return {
       id: "mob_" + Math.random().toString(36).slice(2, 7),
       name, lv, elem, weak, resist: elem, isBoss: false,
-      hpMax: Math.round(A * 2.9), hp: Math.round(A * 2.9),
-      def: Math.round(A * 0.5), mdef: Math.round(A * 0.45),
+      // v5.0 圣经基准：小怪 HP=4.5A / ATK=1.0A / DEF=0.45A → 同境约 1.9 回合斩杀，压一境 1 回合瞬秒！
+      hpMax: Math.round(A * 4.5), hp: Math.round(A * 4.5),
+      def: Math.round(A * 0.45), mdef: Math.round(A * 0.40),
       atk: Math.round(A * 1.0), spd: Math.round(A * 0.72),
       breakMax: 3, breakCur: 0, brokenTurns: 0,
-      chargeSkill: "猛扑", chargeMul: 1.5, normalSkill: "撕咬",
-      patternIdx: 0, rewardExp: Math.round(35 + lv * 18), rewardEss: Math.round(5 + lv * 2.5)
+      chargeSkill: "猛扑", chargeMul: 1.45, normalSkill: "撕咬",
+      patternIdx: 0, rewardExp: Math.round(cb * 0.45), rewardEss: Math.max(2, Math.round(5 + lv * 2.2)), rewardStones: Math.max(3, Math.round(6 + lv * 1.5))
     };
   },
 
   makeElite(lv, name, elem, weak) {
     const A = BMYL.Constants.getA(lv);
+    const cb = BMYL.Constants.getCultBase(lv);
     return {
       id: "elite_" + Math.random().toString(36).slice(2, 7),
       name, lv, elem, weak, resist: elem, isBoss: false, isElite: true,
-      hpMax: Math.round(A * 6.0), hp: Math.round(A * 6.0),
-      def: Math.round(A * 0.65), mdef: Math.round(A * 0.6),
-      atk: Math.round(A * 1.25), spd: Math.round(A * 0.8),
+      hpMax: Math.round(A * 9.0), hp: Math.round(A * 9.0),
+      def: Math.round(A * 0.58), mdef: Math.round(A * 0.52),
+      atk: Math.round(A * 1.35), spd: Math.round(A * 0.8),
       breakMax: 4, breakCur: 0, brokenTurns: 0,
-      chargeSkill: "震脉冲击", chargeMul: 2.0, normalSkill: "重击",
-      patternIdx: 0, rewardExp: Math.round(80 + lv * 40), rewardEss: Math.round(14 + lv * 4.5)
+      chargeSkill: "震脉冲击", chargeMul: 1.85, normalSkill: "重击",
+      patternIdx: 0, rewardExp: Math.round(cb * 0.90), rewardEss: Math.max(5, Math.round(14 + lv * 4)), rewardStones: Math.max(8, Math.round(14 + lv * 3))
     };
   },
 
   makeBossFromScale(lv, name, elem, weak, hpMul, atkMul, chargeMul, normalSkill, chargeSkill, breakMax, dropFlame) {
     const A = BMYL.Constants.getA(lv);
+    const cb = BMYL.Constants.getCultBase(lv);
+    // v5.0 圣经基准：统一压平旧版 38×A 刮痧血牛，Boss 稳定在 14–18×A（同境约 6–8 回合酣战！）
+    const normHpMul = Math.max(12, Math.min(18.5, Math.round(hpMul * 0.52 * 10) / 10));
+    const normAtkMul = Math.max(1.35, Math.min(2.05, Math.round(atkMul * 1.25 * 100) / 100));
     return {
       id: "boss_" + lv + "_" + name, name, lv, elem, weak, resist: elem, isBoss: true,
-      hpMax: Math.round(A * hpMul), hp: Math.round(A * hpMul),
-      def: Math.round(A * 0.68), mdef: Math.round(A * 0.58),
-      atk: Math.round(A * atkMul), spd: Math.round(A * 0.82),
+      hpMax: Math.round(A * normHpMul), hp: Math.round(A * normHpMul),
+      def: Math.round(A * 0.65), mdef: Math.round(A * 0.58),
+      atk: Math.round(A * normAtkMul), spd: Math.round(A * 0.85),
       breakMax, breakCur: 0, brokenTurns: 0,
-      normalSkill, chargeSkill, chargeMul,
+      normalSkill, chargeSkill, chargeMul: Math.min(2.2, chargeMul),
       recordSkill: { name: chargeSkill, mul: 1.85, elem },
-      patternIdx: 0, rewardExp: Math.round(A * 22), rewardEss: Math.round(A * 1.4), rewardStones: Math.round(A * 2),
+      patternIdx: 0, rewardExp: Math.round(cb * 2.4), rewardEss: Math.max(10, Math.round(18 + lv * 6)), rewardStones: Math.max(18, Math.round(25 + lv * 5)),
       dropFlame: dropFlame || null
     };
   },

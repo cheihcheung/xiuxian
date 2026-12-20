@@ -27,6 +27,7 @@ BMYL.RenderCombat = function (app) {
     const hpPct = e.isSuppressor ? 100 : Math.round((e.hp / Math.max(1, e.hpMax)) * 100);
     const pips = Array.from({ length: e.breakMax }, (_, i) => `<span class="break-pip ${i < e.breakCur ? "filled" : ""}"></span>`).join("");
     const sel = idx === c.selectedEnemyIdx && e.hp > 0;
+    const fmt = (n) => BMYL.Constants.fmtNum(n);
     return `
       <div class="rpg-unit rpg-enemy ${sel ? "selected" : ""} ${e.hp <= 0 ? "dead" : ""} ${e.brokenTurns > 0 ? "broken" : ""}"
            style="left:${pos.x}%; top:${pos.y}%;" data-enemy-idx="${idx}">
@@ -36,7 +37,7 @@ BMYL.RenderCombat = function (app) {
             <strong>${e.name}</strong>
             <span class="tag-pill red">弱:${e.weak}</span>
           </div>
-          <div class="rpg-hp-bar"><div class="rpg-hp-fill" style="width:${hpPct}%"></div><span>${e.isSuppressor ? "压制者" : `${e.hp}/${e.hpMax}`}</span></div>
+          <div class="rpg-hp-bar"><div class="rpg-hp-fill" style="width:${hpPct}%"></div><span>${e.isSuppressor ? "压制者" : `${fmt(e.hp)}/${fmt(e.hpMax)}`}</span></div>
           <div class="break-pips" title="破绽槽">${pips}</div>
         </div>
         <div class="rpg-sprite-wrap ${e.isBoss ? "boss" : ""}">
@@ -83,8 +84,8 @@ BMYL.RenderCombat = function (app) {
           <strong>${a.name}</strong>
           <span class="tag-pill ${a.shield > 0 ? "gold" : "jade"}">${a.shield > 0 ? `盾${a.shield}` : a.elem}</span>
         </div>
-        <div class="mini-bar hp"><span class="bar-label">血</span><div class="bar-track"><div class="bar-fill" style="width:${hpPct}%"></div></div><span class="bar-val">${a.hp}/${a.hpMax}</span></div>
-        <div class="mini-bar qi"><span class="bar-label">灵</span><div class="bar-track"><div class="bar-fill" style="width:${qiPct}%"></div></div><span class="bar-val">${a.qi}/${a.qiMax}</span></div>
+        <div class="mini-bar hp"><span class="bar-label">血</span><div class="bar-track"><div class="bar-fill" style="width:${hpPct}%"></div></div><span class="bar-val">${BMYL.Constants.fmtNum(a.hp)}/${BMYL.Constants.fmtNum(a.hpMax)}</span></div>
+        <div class="mini-bar qi"><span class="bar-label">灵</span><div class="bar-track"><div class="bar-fill" style="width:${qiPct}%"></div></div><span class="bar-val">${BMYL.Constants.fmtNum(a.qi)}/${BMYL.Constants.fmtNum(a.qiMax)}</span></div>
       </div>`;
   }).join("");
 

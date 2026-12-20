@@ -84,15 +84,16 @@ BMYL.Math = {
     const gear = this.getGearBonuses(s);
     const pet = this.getPetBonuses(s);
     const bodyMul = s.playstyle === "body" ? 1.10 : 1.0;
-    const li = Math.round((0.30 * b.筋骨 + 0.20 * b.丹田 + gear.atkAdd) * (1 + pet.atkPct) * bodyMul);
-    const yu = Math.round((0.30 * b.筋骨 + gear.defAdd) * (1 + pet.defPct) * bodyMul);
+    // v5.0 统一圣经基准：stdBody = 2A → 裸装 HP=12A / ATK=1.6A / DEF=0.7A / QI=10A+20
+    const li = Math.round((0.48 * b.筋骨 + 0.32 * b.丹田 + gear.atkAdd) * (1 + pet.atkPct) * bodyMul);
+    const yu = Math.round((0.35 * b.筋骨 + gear.defAdd) * (1 + pet.defPct) * bodyMul);
     const zai = Math.round(0.30 * b.丹田 + 0.20 * b.经脉);
-    const su = Math.round((0.20 * b.筋骨 + 0.20 * b.神魂 + gear.spdAdd) * (1 + pet.spdPct));
-    const shi = Math.round(0.30 * b.神魂 + gear.shiAdd + pet.shiBonus);
-    const lingfang = Math.round(0.20 * b.丹田 + 0.10 * b.神魂 + gear.defAdd * 0.5);
-    const wu = Math.round(Math.min(100, 25 + 50 * s.root.purity + 0.2 * b.神魂 + (s.insightBonus || 0)));
+    const su = Math.round((0.25 * b.筋骨 + 0.25 * b.神魂 + gear.spdAdd) * (1 + pet.spdPct));
+    const shi = Math.round(0.35 * b.神魂 + gear.shiAdd + pet.shiBonus);
+    const lingfang = Math.round(0.25 * b.丹田 + 0.12 * b.神魂 + gear.defAdd * 0.5);
+    const wu = Math.round(Math.min(100, 25 + 50 * s.root.purity + 0.2 * (b.神魂 / Math.max(1, A / 10)) + (s.insightBonus || 0)));
 
-    const hpMax = Math.max(40, Math.round((6 * b.筋骨 + gear.hpAdd) * bodyMul));
+    const hpMax = Math.max(72, Math.round((6 * b.筋骨 + gear.hpAdd) * bodyMul));
     const qiMax = lv <= 0 ? 0 : Math.round(10 * zai + 20);
     const safeLoad = Math.max(40, Math.round(10 * zai));
     const loadPct = safeLoad > 0 ? Math.round((s.load / safeLoad) * 100) : 0;
@@ -109,8 +110,15 @@ BMYL.Math = {
     const oldStd = this.getStdBody(oldLv);
     const newStd = this.getStdBody(newLv);
     const delta = Math.max(2, newStd - oldStd);
+    // 突破大境界时四维至少同步跃升至新境界基准值 newStd（真实 ×2.3 质变！）
+    const crossedRealm = BMYL.Constants.getRealmIndex(newLv) > BMYL.Constants.getRealmIndex(oldLv);
     ["筋骨", "经脉", "丹田", "神魂"].forEach(k => {
-      s.body[k] = Math.max(newStd, s.body[k] + delta);
+      if (crossedRealm) {
+        const bonus = Math.max(0, s.body[k] - oldStd);
+        s.body[k] = Math.round(newStd + bonus * 1.15);
+      } else {
+        s.body[k] = Math.max(newStd, s.body[k] + delta);
+      }
     });
   },
 
@@ -172,12 +180,12 @@ BMYL.Math = {
       return acc + (f ? (f.cultBonus || 0.05) : 0);
     }, 1.0);
 
-    // 高境基数自然上浮避免后期只能点几千次
-    const scaleBase = s.level >= 21 ? 60 * (1 + (s.level - 20) * 0.45) : 60;
+    // v5.0 统一量纲：修炼基数严格挂钩 getCultBase(lv)，彻底消除后期 17,385 次点击灾难！
+    const scaleBase = BMYL.Constants.getCultBase(s.level);
     const raw = scaleBase * conc * rootEff * techMul * control * moodMul * resMul * band.cultMul * bottle * envPenalty * insideBonus * incenseMul * formBonus * styleExpMul;
     const capObj = BMYL.Constants.CAPACITIES.find(c => c.key === s.root.capKey) || BMYL.Constants.CAPACITIES[1];
-    const cap = Math.round(scaleBase * capObj.mul);
-    const value = Math.max(10, Math.round(Math.min(raw, cap)));
+    const cap = Math.round(scaleBase * Math.max(1.8, capObj.mul * 2.2));
+    const value = Math.max(15, Math.round(Math.min(raw, cap)));
     return { value, raw: Math.round(raw), cap, capped: raw > cap };
   },
 
@@ -185,18 +193,20 @@ BMYL.Math = {
     let O = atkVal * skillMul;
     if (opts.elemMul) O *= opts.elemMul;
     if (opts.pressure) O *= 1.10;
+    if (opts.realmAtkMul) O *= opts.realmAtkMul;
     if (opts.extraMul) O *= opts.extraMul;
 
     const F = Math.max(1, defVal);
     const ratio = O / F;
     let tier = "edge", dmg = 0, addBreak = 0;
 
-    if (ratio < 0.8) { tier = "blocked"; dmg = O * 0.35; }
-    else if (ratio < 1.6) { tier = "edge"; dmg = O - 0.5 * F; if (opts.isWeak) addBreak = 1; }
-    else { tier = "pierce"; dmg = (O - 0.25 * F) * 1.15; addBreak = opts.isWeak ? 2 : 1; }
+    if (ratio < 0.85) { tier = "blocked"; dmg = O * 0.35; }
+    else if (ratio < 1.8) { tier = "edge"; dmg = O - 0.35 * F; if (opts.isWeak) addBreak = 1; }
+    else { tier = "pierce"; dmg = (O - 0.25 * F) * 1.12; addBreak = opts.isWeak ? 2 : 1; }
 
     if (opts.isBroken) dmg *= 1.40;
     if (opts.isGuarding) dmg *= 0.50;
+    if (opts.realmTakenMul) dmg *= opts.realmTakenMul;
     dmg *= (0.96 + Math.random() * 0.08);
     dmg = Math.max(1, Math.round(dmg));
     return { dmg, tier, addBreak, tierLabel: tier === "pierce" ? "击穿" : tier === "blocked" ? "未破防" : "破防" };

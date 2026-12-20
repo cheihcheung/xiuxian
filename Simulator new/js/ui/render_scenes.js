@@ -35,12 +35,16 @@ BMYL.RenderScenes = {
       const needBoss = chObj.boss && !s.chapterBossCleared && !needActs;
       const needTrial = chObj.trialKey && !s.chapterTrialCleared && !needActs && !needBoss;
       const canFinish = !needActs && !needBoss && !needTrial && !chObj.endingGate;
+      const beatIdx = needActs ? 1 : needBoss ? 2 : needTrial ? 3 : 4;
+      const beatNames = ["起·立矛盾", "承·蓄力", "转·强敌/卡点", "合·质变突破"];
+      const beatBar = `<div style="display:flex;gap:4px;margin:4px 0 6px;flex-wrap:wrap;">${beatNames.map((bn, i) => `<span class="tag-pill ${i + 1 === beatIdx ? "gold" : i + 1 < beatIdx ? "jade" : ""}" style="opacity:${i + 1 <= beatIdx ? 1 : 0.45};">${i + 1 < beatIdx ? "✓ " : ""}${bn}</span>`).join("")}</div>`;
       questHtml = `
         <div class="quest-scroll">
           <div class="quest-scroll-head">
             <strong>◈ 第${chObj.ch}章 · ${chObj.title}</strong>
             <span class="tag-pill gold">Lv${chObj.lvRange[0]}–${chObj.lvRange[1]}</span>
           </div>
+          ${beatBar}
           <p class="quest-desc">${chObj.summary}</p>
           <div class="quest-req-row">
             ${chObj.minActions ? `<span class="tag-pill ${needActs ? "cyan" : "jade"}">行动 ${Math.min(s.chapterActions, chObj.minActions)}/${chObj.minActions}</span>` : ""}

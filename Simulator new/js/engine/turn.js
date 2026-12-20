@@ -68,16 +68,18 @@ BMYL.Turn = (function () {
 
   function checkAutoLevelUp(s) {
     // 凡人 Lv0 → 炼气一层
-    if (s.level === 0 && s.exp >= 80) {
-      s.exp -= 80;
+    if (s.level === 0 && s.exp >= 60) {
+      s.exp -= 60;
       s.level = 1;
       s.body = { 筋骨: 20, 经脉: 20, 丹田: 20, 神魂: 20 };
       if (s.constiMod) Object.entries(s.constiMod).forEach(([k, v]) => { s.body[k] += v * 5; });
       s.lifespan.base = 100;
       s.lifespan.max = 100 + s.lifespan.bonus;
+      s.apMax = BMYL.Constants.getApMax(1);
+      s.ap = s.apMax;
       const st = BMYL.Math.calcStats(s);
       s.hp = st.hpMax; s.qi = st.qiMax;
-      BMYL.State.addLog(s, "感气开脉成功！正式踏入【炼气一层】，寿元升至 100 岁！", "epic");
+      BMYL.State.addLog(s, "感气开脉成功！正式踏入【炼气一层】，精力 1→2，寿元升至 100 岁！", "epic");
       BMYL.State.recordChronicle(s, "入道", "完成凡人序章，踏入炼气一层。");
       BMYL.Audio.breakthrough();
     }
@@ -120,14 +122,17 @@ BMYL.Turn = (function () {
     let msg = "";
     let followup = null;
 
+    // v5.0：行动收益全面挂钩本境 cultBase(R)，彻底杜绝神帝采药+16！
+    const cb = BMYL.Constants.getCultBase(s.level);
     if (actKey === "herb") {
       const petB = BMYL.Math.getPetBonuses(s);
       const qty = Math.max(1, Math.round(2 * season.farmMul) + (petB.spdPct > 0 ? 1 : 0));
+      const herbExp = Math.round(cb * 0.35);
       s.items["CAO-001"] = (s.items["CAO-001"] || 0) + qty;
       s.items["CAO-002"] = (s.items["CAO-002"] || 0) + 1;
       s.items["CAO-075"] = (s.items["CAO-075"] || 0) + 1;
-      s.exp += 16;
-      msg = `采药寻材：青芜草+${qty}、回春花+1、灵泉水+1、修为+16${petB.spdPct > 0 ? "（灰羽鹤+1）" : ""}`;
+      s.exp += herbExp;
+      msg = `采药寻材：青芜草+${qty}、回春花+1、灵泉水+1、修为+${BMYL.Constants.fmtNum(herbExp)}${petB.spdPct > 0 ? "（灰羽鹤+1）" : ""}`;
     } else if (actKey === "rest") {
       s.hp = st.hpMax;
       s.qi = st.qiMax;
@@ -137,29 +142,31 @@ BMYL.Turn = (function () {
       msg = "休整调息：气血灵力回满，丹毒-1，负荷大幅回落。";
     } else if (actKey === "cultivate") {
       const spd = BMYL.Math.calcCultSpeed(s);
-      const gain = Math.round(spd.value * 0.65);
+      const gain = Math.round(spd.value * 1.0);
       s.exp += gain;
       s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.12));
-      msg = `吐纳修炼：修为+${gain}${spd.capped ? "（触容量上限）" : ""}`;
+      msg = `吐纳修炼：修为+${BMYL.Constants.fmtNum(gain)}${spd.capped ? "（触容量上限）" : ""}`;
     } else if (actKey === "body") {
       if (st.loadPct > 80) {
         s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.35));
         msg = "负荷过高未敢硬练，改行卸力调息（负荷-35%）";
       } else {
         const psBody = s.playstyle === "body" ? 1 : 0;
-        const gain = Math.round((s.level >= 11 ? 4 : 2) * season.bodyMul) + psBody;
-        const cap = Math.round(BMYL.Math.getStdBody(s.level) * 1.25);
+        const std = BMYL.Math.getStdBody(s.level);
+        const gain = Math.max(2, Math.round(std * 0.08 * season.bodyMul) + psBody);
+        const cap = Math.round(std * 1.35);
         s.body.筋骨 = Math.min(cap, s.body.筋骨 + gain);
         s.body.丹田 = Math.min(cap, s.body.丹田 + Math.max(1, Math.round(gain * 0.7)));
         s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.35));
-        msg = `淬体炼体：筋骨+${gain}${psBody ? "（体修+1）" : ""}，人身炉壁更加厚实！`;
+        msg = `淬体炼体：筋骨+${BMYL.Constants.fmtNum(gain)}${psBody ? "（体修+1）" : ""}，人身炉壁更加厚实！`;
       }
     } else if (actKey === "talk") {
+      const talkExp = Math.round(cb * 0.25);
       s.status.heartDemon = Math.max(0, s.status.heartDemon - 12);
       s.status.mood = Math.min(100, s.status.mood + 15);
       s.insightBonus = Math.min(20, (s.insightBonus || 0) + 1);
-      s.exp += 18;
-      msg = "围炉夜话：心魔-12，心情+15，悟性+1。";
+      s.exp += talkExp;
+      msg = `围炉夜话：心魔-12，心情+15，悟性+1，修为+${BMYL.Constants.fmtNum(talkExp)}。`;
     } else if (actKey === "warm") {
       const wr = warmFurnace(s);
       msg = wr.msg;
@@ -182,11 +189,12 @@ BMYL.Turn = (function () {
       if (!followup) {
         const petB = BMYL.Math.getPetBonuses(s);
         const rogueMul = s.playstyle === "rogue" ? 1.2 : 1.0;
-        const stones = Math.round((4 + loc.danger * 3 + Math.random() * 5) * season.exploreMul * rogueMul * (1 + petB.dropPct));
-        const ess = Math.round(5 + loc.danger * 3);
-        s.stones += stones; s.ess += ess; s.exp += 24 + loc.danger * 14;
+        const stones = Math.round((6 + BMYL.Constants.getRealmIndex(s.level) * 14 + loc.danger * 4 + Math.random() * 6) * season.exploreMul * rogueMul * (1 + petB.dropPct));
+        const ess = Math.round(5 + loc.danger * 3 + s.level * 0.5);
+        const exExp = Math.round(cb * 0.55);
+        s.stones += stones; s.ess += ess; s.exp += exExp;
         if (s.playstyle === "rogue") s.exposure = Math.max(0, (s.exposure || 0) - 2);
-        msg = `游历采集：${BMYL.Constants.getCurrencyName(s.level)}+${stones}、道源+${ess}、修为+${24 + loc.danger * 14}`;
+        msg = `游历采集：${BMYL.Constants.getCurrencyName(s.level)}+${BMYL.Constants.fmtNum(stones)}、道源+${BMYL.Constants.fmtNum(ess)}、修为+${BMYL.Constants.fmtNum(exExp)}`;
       }
     }
 
@@ -935,22 +943,30 @@ BMYL.Turn = (function () {
     return { ok: true, msg, stage };
   }
 
-  // 丹师公会认证（神念定品！严格门禁：第6章或筑基Lv11后开启）
+  // 丹师公会 1–9 品认证（v5.0：神魂 + 本界货币考费 + 实考门槛三道关！）
   function certifyAlchemist(s, targetRank) {
     if (s.mode === "canon" && s.chapter < 6 && s.level < 11) return { ok: false, msg: "丹师公会尚未开放（第6章或筑基Lv11后开启）。" };
-    const curName = BMYL.Constants.getCurrencyName(s.level);
     const def = BMYL.Constants.ALCHEMIST_RANKS.find(r => r.rank === targetRank);
     if (!def) return { ok: false, msg: "无此丹师品阶。" };
     if ((s.alchemistRank || 0) >= targetRank) return { ok: false, msg: "已获此品阶认证。" };
     if (targetRank > (s.alchemistRank || 0) + 1) return { ok: false, msg: "请先通过上一品阶认证。" };
-    if ((s.body.神魂 || 0) < def.spiritReq) return { ok: false, msg: `神念（神魂）不足！需 ≥ ${def.spiritReq}（当前 ${s.body.神魂}）。` };
-    if (s.stones < def.stonesFee) return { ok: false, msg: `认证费不足（需 ${def.stonesFee} ${curName}）。` };
+    const curName = BMYL.Constants.getCurrencyName(s.level);
+    if (def.cur && def.cur !== curName && BMYL.Constants.getWorldOrder(def.cur === "神晶" ? "神界" : def.cur === "仙晶" ? "仙界" : "人界") > BMYL.Constants.getWorldOrder(BMYL.Constants.getWorldForLevel(s.level))) {
+      return { ok: false, msg: `此品阶需先飞升至对应界域（货币：${def.cur}）！` };
+    }
+    if (def.minLv && s.level < def.minLv) return { ok: false, msg: `境界不足！建议至少达 Lv${def.minLv} 后再应考【${def.name}】。` };
+    if (targetRank === 1 && (s.items["DAN-001"] || 0) < 2) return { ok: false, msg: "实考要求：请先备齐 1 转【青芜回春丹】×2 作为试丹！" };
+    if (targetRank === 4 && (s.fusedFlames || []).length < 1) return { ok: false, msg: "实考要求：四品丹王须先融炼至少 1 道奇焰！" };
+    if (targetRank === 5 && (!s.spiritAttack || !s.spiritAttack.huafanDone)) return { ok: false, msg: "实考要求：五品丹皇须先完成【化凡悟道】！" };
+    if (targetRank === 6 && s.furnace.tierKey === "fan") return { ok: false, msg: "实考要求：六品丹尊须先将八卦炉升至【灵炉】以上！" };
+    if ((s.body.神魂 || 0) < def.spiritReq) return { ok: false, msg: `神念（神魂）不足！需 ≥ ${BMYL.Constants.fmtNum(def.spiritReq)}（当前 ${BMYL.Constants.fmtNum(s.body.神魂)}）。` };
+    if (s.stones < def.stonesFee) return { ok: false, msg: `考证费不足（需 ${BMYL.Constants.fmtNum(def.stonesFee)} ${def.cur || curName}）。` };
     s.stones -= def.stonesFee;
     s.alchemistRank = targetRank;
     s.reputation = (s.reputation || 0) + def.rep;
-    s.exposure = Math.min(100, (s.exposure || 0) + 8);
+    s.exposure = Math.min(100, (s.exposure || 0) + 10);
     BMYL.Audio.breakthrough();
-    const msg = `丹师公会认证通过！晋升【${def.name}】（声望+${def.rep}，财露+8）！`;
+    const msg = `丹师认证大典通过！晋升【${def.name}】（声望+${def.rep}，财露+10）！`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -1227,6 +1243,90 @@ BMYL.Turn = (function () {
     return { ok: true, msg: `服用【${info.name}】：${notes.join("，") || "气息一清"}` };
   }
 
+  // v5.0 闭关修炼倍速（按天/季/年/百年/千年，彻底告别 17,385 次点击！）
+  function seclude(s, days) {
+    if (s.ended) return { ok: false, msg: "此生已至终局。" };
+    const step = Math.max(10, Math.round(days || 10));
+    const speedPer10 = BMYL.Math.calcCultSpeed(s).value;
+    const cycles = Math.max(1, step / 10);
+    // 闭关效率 ≈ 单次 10 天 × 0.85（安全稳妥不白给，仍保留丹药/阵法优势！）
+    const expGain = Math.round(speedPer10 * cycles * 0.85);
+    const advRes = advanceDays(s, Math.min(360, step), true);
+    if (step > 360) {
+      const remDays = step - 360;
+      const prevYear = Math.floor(s.time.totalDays / 120);
+      s.time.totalDays += remDays;
+      const newYear = Math.floor(s.time.totalDays / 120);
+      if (newYear > prevYear) {
+        s.age += (newYear - prevYear);
+        s.ageExact = Math.max(s.ageExact || s.age, s.age);
+      }
+      if (s.sect && s.sect.unlocked) {
+        s.sect.incense = (s.sect.incense || 0) + Math.round((s.sect.members || 6) * 0.4 * (remDays / 120));
+      }
+      if (s.age >= s.lifespan.max) {
+        s.ended = true; s.endingKey = "zuohua";
+        BMYL.State.recordChronicle(s, "坐化", `${s.name}闭关过度，寿至 ${s.age} 岁耗尽坐化。`);
+        BMYL.State.save(s);
+        return { ok: true, followup: { kind: "death" }, msg: "闭关期间大限已至，力竭坐化。" };
+      }
+    }
+    s.exp += expGain;
+    checkAutoLevelUp(s);
+    const msg = `闭关 ${BMYL.Constants.fmtTime(step)} 结束！纳灵修为+${BMYL.Constants.fmtNum(expGain)}！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg, expGain, followup: advRes.followup };
+  }
+
+  // v5.0 大境界质变同步：更新 AP 上限、寿元、飞升 100:1 货币折算、生成破境贺报！
+  function applyMajorBreakthrough(s, oldLv, newLv, targetRealm) {
+    const oldA = BMYL.Constants.getA(oldLv);
+    const newA = BMYL.Constants.getA(newLv);
+    const oldAp = s.apMax || BMYL.Constants.getApMax(oldLv);
+    const newAp = BMYL.Constants.getApMax(newLv);
+    const oldLife = s.lifespan.max;
+    const oldWorld = BMYL.Constants.getWorldForLevel(oldLv);
+    const newWorld = BMYL.Constants.getWorldForLevel(newLv);
+
+    BMYL.Math.growBodyOnLevelUp(s, oldLv, newLv);
+    const r = BMYL.Math.getRealm(newLv);
+    s.lifespan.base = r.lifespan;
+    s.lifespan.max = r.lifespan + s.lifespan.bonus;
+    s.apMax = newAp;
+    s.ap = newAp;
+
+    let convNote = "";
+    if (oldWorld !== newWorld) {
+      if ((oldWorld === "人界" || oldWorld === "灵界") && newWorld === "仙界") {
+        const oldS = s.stones;
+        s.stones = Math.max(10, Math.round(oldS / 100));
+        convNote = `飞升仙界！${BMYL.Constants.fmtNum(oldS)} 灵石 → ${BMYL.Constants.fmtNum(s.stones)} 仙晶（100:1）。`;
+        BMYL.State.addLog(s, convNote, "epic");
+      } else if (oldWorld === "仙界" && newWorld === "神界") {
+        const oldS = s.stones;
+        s.stones = Math.max(10, Math.round(oldS / 100));
+        convNote = `飞升神界！${BMYL.Constants.fmtNum(oldS)} 仙晶 → ${BMYL.Constants.fmtNum(s.stones)} 神晶（100:1）。`;
+        BMYL.State.addLog(s, convNote, "epic");
+      }
+    }
+
+    const st = BMYL.Math.calcStats(s);
+    s.hp = st.hpMax; s.qi = st.qiMax; s.load = 0;
+    s.chapterTrialCleared = true;
+    const secModes = BMYL.Constants.getSeclusionModes(newLv);
+    return {
+      targetRealm,
+      oldLv, newLv,
+      aRatio: +(newA / Math.max(1, oldA)).toFixed(2),
+      oldHp: oldA * 12, newHp: st.hpMax,
+      oldAp, newAp,
+      oldLife, newLife: s.lifespan.max,
+      newSeclusion: secModes[secModes.length - 1].label,
+      convNote
+    };
+  }
+
   function attemptTrial(s, trialKey) {
     // 严格防作弊门槛：必须达到该境圆满等级且修为满额！
     const trial = BMYL.Story.TRIALS[trialKey];
@@ -1252,18 +1352,12 @@ BMYL.Turn = (function () {
       const oldLv = s.level;
       s.level = Math.max(s.level + 1, trial.targetLv);
       s.exp = Math.max(0, s.exp - BMYL.Math.getExpNext(oldLv));
-      BMYL.Math.growBodyOnLevelUp(s, oldLv, s.level);
-      const r = BMYL.Math.getRealm(s.level);
-      s.lifespan.base = r.lifespan;
-      s.lifespan.max = r.lifespan + s.lifespan.bonus;
-      const st = BMYL.Math.calcStats(s);
-      s.hp = st.hpMax; s.qi = st.qiMax; s.load = 0;
-      s.chapterTrialCleared = true;
+      const leapInfo = applyMajorBreakthrough(s, oldLv, s.level, trial.targetRealm);
       BMYL.Audio.breakthrough();
-      BMYL.State.addLog(s, `道试【${trial.name}】通过！突破【${trial.targetRealm}】(Lv${s.level})！`, "epic");
-      BMYL.State.recordChronicle(s, "突破", `通过道试「${trial.name}」，晋入${trial.targetRealm}（寿元${s.lifespan.max}岁）。`);
+      BMYL.State.addLog(s, `道试【${trial.name}】通过！突破【${trial.targetRealm}】(Lv${s.level})，战力暴涨 ×${leapInfo.aRatio}，精力 ${leapInfo.oldAp}→${leapInfo.newAp}，寿元 ${leapInfo.oldLife}→${leapInfo.newLife} 岁！`, "epic");
+      BMYL.State.recordChronicle(s, "突破", `通过道试「${trial.name}」，晋入${trial.targetRealm}（战力×${leapInfo.aRatio}，精力${leapInfo.newAp}，寿元${s.lifespan.max}岁）。`);
       BMYL.State.save(s);
-      return { ok: true, passed: true, msg: `通过道试「${trial.name}」，晋入【${trial.targetRealm}】！` };
+      return { ok: true, passed: true, leapInfo, msg: `通过道试「${trial.name}」，晋入【${trial.targetRealm}】！（战力×${leapInfo.aRatio} · 精力+${leapInfo.newAp - leapInfo.oldAp}）` };
     }
     // 渡劫失败保命分支：兵解躲过黑白无常转【散仙】！（07 号圣经）
     if (trialKey === "dujie" && s.mode === "sandbox") {
@@ -1647,22 +1741,16 @@ BMYL.Turn = (function () {
       if (trial && (s.items[trial.pill] || 0) > 0) s.items[trial.pill] -= 1;
       s.level = Math.max(s.level + 1, tb.targetLv);
       s.exp = Math.max(0, s.exp - BMYL.Math.getExpNext(oldLv));
-      BMYL.Math.growBodyOnLevelUp(s, oldLv, s.level);
-      const r = BMYL.Math.getRealm(s.level);
-      s.lifespan.base = r.lifespan;
-      s.lifespan.max = r.lifespan + s.lifespan.bonus;
-      const newSt = BMYL.Math.calcStats(s);
-      s.hp = newSt.hpMax; s.qi = newSt.qiMax; s.load = 0;
-      s.chapterTrialCleared = true;
+      const leapInfo = applyMajorBreakthrough(s, oldLv, s.level, tb.targetRealm);
       s.karma.merit = (s.karma.merit || 0) + (tb.maxWaves >= 6 ? 15 : 5);
       tb.done = true; tb.passed = true;
-      const msg = `挺过全部 ${tb.maxWaves} 道【${tb.tierName}】！晋入【${tb.targetRealm}】(Lv${s.level})，寿元升至 ${s.lifespan.max} 岁！`;
+      const msg = `挺过全部 ${tb.maxWaves} 道【${tb.tierName}】！晋入【${tb.targetRealm}】(Lv${s.level})！战力 ×${leapInfo.aRatio}、精力 ${leapInfo.oldAp}→${leapInfo.newAp}、寿元升至 ${BMYL.Constants.fmtNum(s.lifespan.max)} 岁！`;
       BMYL.State.addLog(s, msg, "epic");
       BMYL.State.recordChronicle(s, "渡劫", msg);
       s.tribulation = null;
       BMYL.Audio.breakthrough();
       BMYL.State.save(s);
-      return { ok: true, done: true, passed: true, msg };
+      return { ok: true, done: true, passed: true, leapInfo, msg };
     }
 
     tb.wave += 1;
@@ -2016,7 +2104,7 @@ BMYL.Turn = (function () {
   }
 
   return {
-    applyEffect, checkAutoLevelUp, performAction, advanceDays, tickLife,
+    applyEffect, checkAutoLevelUp, performAction, advanceDays, tickLife, seclude, applyMajorBreakthrough,
     unlockGardenPlot, plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
     buyAndLearnScroll, craftTalisman, deployFormation,
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,

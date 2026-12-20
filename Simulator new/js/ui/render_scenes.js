@@ -85,29 +85,30 @@ BMYL.RenderScenes = {
         </div>`;
     }
 
-    // 首页百艺入口（已激活排前面，未解锁排后面！任务/人物/灵宠直达！）
+    // 首页百艺入口（严格循序渐进：Lv1 杂役开局仅开 6 项基础功能，其余随剧情/资源/境界解锁！）
     const claimableSq = ((BMYL.Quests && BMYL.Quests.SIDE_QUESTS) || []).filter(sq => BMYL.Turn.getSideQuestProgress(s, sq).ready).length;
+    const hasGearUnlock = s.chapter >= 2 || (s.ownedTechs || []).length > 1 || (s.ownedTreasures || []).length > 0 || s.forgedItems.length > 0;
     const rawEntries = [
-      { key: "quests",  label: "任务中心", icon: "medal",   unlocked: true, sub: claimableSq ? `待领取 ${claimableSq}` : `支线24/主线84`, focal: claimableSq > 0, act: () => BMYL.RenderModals.openQuests(app, "side") },
-      { key: "furnace", label: "百炼炉",  icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
-      { key: "bag",     label: "储物袋",  icon: "qi",      unlocked: true, sub: "4列格子", act: () => BMYL.RenderModals.openBag(app) },
-      { key: "gear",    label: "心法灵宝", icon: "repair",  unlocked: true, sub: `戴${(s.equippedTreasures || []).length}/4`, act: () => BMYL.RenderModals.openGear(app) },
-      { key: "diplomacy",label: "宗门外交", icon: "wish",   unlocked: true, sub: "5方势力", act: () => BMYL.RenderModals.openSectDiplomacy(app) },
-      { key: "npcs",    label: "人物志",  icon: "party",   unlocked: true, sub: `全${(BMYL.NPCs || []).length}人可交`, act: () => BMYL.RenderModals.openNpcs(app) },
-      { key: "pets",    label: "灵宠进化", icon: "wish",    unlocked: true, sub: `${(s.pets || []).length}/8 三阶`, act: () => BMYL.RenderModals.openPetEvo(app) },
-      { key: "catalog", label: "百艺图鉴", icon: "map",     unlocked: true, sub: `${BMYL.Compendium ? BMYL.Compendium.total : 731}条全谱`, act: () => BMYL.RenderModals.openCatalog() },
-      { key: "alchemy", label: "丹房炼丹", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "alchemy"), sub: "必出极品", act: () => { app.furnaceTab = "dan"; app.switchScene("furnace"); } },
-      { key: "garden",  label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), sub: "回元灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
-      { key: "forge",   label: "炉铸炼器", icon: "repair",  unlocked: BMYL.State.isUnlocked(s, "forge"), sub: "道源锻造", act: () => { app.furnaceTab = "forge"; app.switchScene("furnace"); } },
-      { key: "estate",  label: "洞府道场", icon: "estate",  unlocked: BMYL.State.isUnlocked(s, "estate"), sub: "天衡/香火", act: () => app.switchScene("estate") },
-      { key: "market",  label: "云梦坊市", icon: "stone",   unlocked: true, sub: "买/卖物资", act: () => BMYL.RenderModals.openMarket(app) },
-      { key: "auction", label: "坊市拍卖", icon: "wish",    unlocked: true, sub: "捡漏/寄售", act: () => BMYL.RenderModals.openAuction(app) },
-      { key: "valley",  label: "秘境谷",   icon: "compass", unlocked: s.level >= 1, sub: "限级历练", act: () => BMYL.RenderModals.openSecretValleys(app) },
-      { key: "pagoda",  label: "炼气塔",   icon: "body",    unlocked: s.level >= 1, sub: `通${s.pagodaBest || 0}/9层`, act: () => BMYL.RenderModals.openPagoda(app) },
-      { key: "arena",   label: "强榜擂台", icon: "qi",      unlocked: s.level >= 1, sub: `胜${(s.arenaBeaten || []).length}/5`, act: () => BMYL.RenderModals.openArena(app) },
-      { key: "guild",   label: "丹师公会", icon: "medal",   unlocked: true, sub: `${s.alchemistRank ? `${s.alchemistRank}品丹师` : "未认证"}`, act: () => BMYL.RenderModals.openAlchemistGuild(app) },
-      { key: "map",     label: "四界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
-      { key: "party",   label: "众灵道侣", icon: "party",   unlocked: true, sub: `出战${Math.min(5, 1 + s.companions.length)}/5`, act: () => app.switchScene("party") }
+      { key: "quests",    label: "任务中心", icon: "medal",   unlocked: true, sub: claimableSq ? `待领取 ${claimableSq}` : `支线24/主线84`, focal: claimableSq > 0, act: () => BMYL.RenderModals.openQuests(app, "side") },
+      { key: "bag",       label: "储物袋",   icon: "qi",      unlocked: true, sub: "4列格子", act: () => BMYL.RenderModals.openBag(app) },
+      { key: "market",    label: "云梦坊市", icon: "stone",   unlocked: true, sub: "买卖/功法", act: () => BMYL.RenderModals.openMarket(app) },
+      { key: "npcs",      label: "人物志",   icon: "party",   unlocked: true, sub: `全${(BMYL.NPCs || []).length}人可交`, act: () => BMYL.RenderModals.openNpcs(app) },
+      { key: "catalog",   label: "百艺图鉴", icon: "map",     unlocked: true, sub: `${BMYL.Compendium ? BMYL.Compendium.total : 731}条全谱`, act: () => BMYL.RenderModals.openCatalog() },
+      { key: "map",       label: "四界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
+      { key: "furnace",   label: "百炼炉",   icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
+      { key: "garden",    label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: "五性炉灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
+      { key: "gear",      label: "心法灵宝", icon: "repair",  unlocked: hasGearUnlock, hint: "获得第2部功法或第1件灵宝后解锁", sub: `戴${(s.equippedTreasures || []).length}/4`, act: () => BMYL.RenderModals.openGear(app) },
+      { key: "party",     label: "众灵道侣", icon: "party",   unlocked: s.chapter >= 2 || s.companions.length > 0, hint: "第2章结识苏青梧等同伴后解锁", sub: `出战${Math.min(5, 1 + s.companions.length)}/5`, act: () => app.switchScene("party") },
+      { key: "valley",    label: "秘境谷",   icon: "compass", unlocked: s.chapter >= 2 || s.level >= 2, hint: "晋升 Lv2 或进入第2章后解锁", sub: "三层深入", act: () => BMYL.RenderModals.openSecretValleys(app) },
+      { key: "pets",      label: "灵宠进化", icon: "wish",    unlocked: (s.pets || []).length > 0, hint: "收服第一只灵宠后解锁", sub: `${(s.pets || []).length}/8 三阶`, act: () => BMYL.RenderModals.openPetEvo(app) },
+      { key: "alchemy",   label: "丹房炼丹", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "alchemy"), hint: "第3章清序使上山后解锁", sub: "必出极品", act: () => { app.furnaceTab = "dan"; app.switchScene("furnace"); } },
+      { key: "forge",     label: "炉铸炼器", icon: "repair",  unlocked: BMYL.State.isUnlocked(s, "forge"), hint: "第3章开启器坊后解锁", sub: "16件配方", act: () => { app.furnaceTab = "forge"; app.switchScene("furnace"); } },
+      { key: "estate",    label: "洞府道场", icon: "estate",  unlocked: BMYL.State.isUnlocked(s, "estate"), hint: "第6章抵丹霞城后解锁", sub: "天衡/香火", act: () => app.switchScene("estate") },
+      { key: "guild",     label: "丹师公会", icon: "medal",   unlocked: s.chapter >= 6 || s.level >= 11, hint: "第6章或筑基(Lv11)后解锁", sub: `${s.alchemistRank ? `${s.alchemistRank}品丹师` : "未认证"}`, act: () => BMYL.RenderModals.openAlchemistGuild(app) },
+      { key: "auction",   label: "坊市拍卖", icon: "wish",    unlocked: s.chapter >= 6 || s.level >= 11, hint: "第6章或筑基(Lv11)后解锁", sub: "竞价/寄售", act: () => BMYL.RenderModals.openAuction(app) },
+      { key: "pagoda",    label: "炼气塔",   icon: "body",    unlocked: s.chapter >= 8 || s.level >= 15, hint: "第8章或 Lv15 后解锁", sub: `通${s.pagodaBest || 0}/9层`, act: () => BMYL.RenderModals.openPagoda(app) },
+      { key: "arena",     label: "强榜擂台", icon: "qi",      unlocked: s.chapter >= 8 || s.level >= 15, hint: "第8章或 Lv15 后解锁", sub: `胜${(s.arenaBeaten || []).length}/5`, act: () => BMYL.RenderModals.openArena(app) },
+      { key: "diplomacy", label: "宗门外交", icon: "wish",    unlocked: !!(s.sect && s.sect.unlocked), hint: "第15章开山立万炉宗后解锁", sub: "5方势力", act: () => BMYL.RenderModals.openSectDiplomacy(app) }
     ];
     rawEntries.sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
 
@@ -147,7 +148,7 @@ BMYL.RenderScenes = {
       btn.addEventListener("click", () => {
         if (!en.unlocked) {
           const rule = BMYL.Constants.UNLOCK_RULES.find(r => r.key === en.key);
-          app.toast(`尚未解锁：${rule ? rule.hint : "请推进主线"}`, "bad");
+          app.toast(`尚未解锁：${en.hint || (rule ? rule.hint : "请推进主线")}`, "bad");
           return;
         }
         en.act();

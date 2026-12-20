@@ -83,20 +83,16 @@ BMYL.State = (function () {
       actionCount: 0,
       chapterActions: 0,
 
-      // 货币与资源
-      stones: 8,
-      ess: 4,
+      // 货币与资源（开局杂役一穷二白，全靠采药/炼丹/任务/打怪循序获取！）
+      stones: 5,
+      ess: 0,
       wish: 0,
       sectContrib: 0,
       items: {
-        "CAO-001": 3,
-        "CAO-002": 2,
-        "CAO-003": 2,
-        "CAO-075": 3,
-        "CAI-001": 2,
-        "HUI-01": 1,
-        "DAN-001": 1,
-        "SHI-01": 1
+        "CAO-001": 2,
+        "CAO-002": 1,
+        "CAO-075": 2,
+        "CAI-001": 1
       },
       forgedItems: [],
 
@@ -158,6 +154,8 @@ BMYL.State = (function () {
       tribulation: null,
       diedCause: null,
       petEvoStage: {},
+      ownedTechs: ["XG-01"],
+      ownedTreasures: [],
       equippedTech: "XG-01",
       equippedTreasures: [],
       npcState: {},
@@ -363,6 +361,13 @@ BMYL.State = (function () {
     if (!s.petEvoStage) s.petEvoStage = {};
     if (!s.equippedTech) s.equippedTech = "XG-01";
     if (!Array.isArray(s.equippedTreasures)) s.equippedTreasures = [];
+    if (!Array.isArray(s.ownedTechs)) {
+      s.ownedTechs = ["XG-01"];
+      if (s.equippedTech && !s.ownedTechs.includes(s.equippedTech)) s.ownedTechs.push(s.equippedTech);
+      if (s.chapter >= 2 && !s.ownedTechs.includes("XG-02")) s.ownedTechs.push("XG-02");
+      if (s.chapter >= 4 && !s.ownedTechs.includes("XG-05")) s.ownedTechs.push("XG-05");
+    }
+    if (!Array.isArray(s.ownedTreasures)) s.ownedTreasures = [...(s.forgedItems || [])];
     if (!s.npcState) s.npcState = {};
     if (!s.diplomacy) s.diplomacy = {
       danxia: { name: "丹霞谷", rel: 0, allied: false, desc: "人界炼丹大宗，盛产灵草与丹方" },

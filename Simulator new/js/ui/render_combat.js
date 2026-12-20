@@ -15,12 +15,12 @@ BMYL.RenderCombat = function (app) {
     <span class="turn-chip ${u.side} ${i === 0 ? "active" : ""}">${u.name}</span>
   `).join("");
 
-  // 敌方左上斜阵（全身立绘 + 脚下阴影/锁定阵环 + 头顶意图与血条！）
+  // 敌方右侧斜阵（全身立绘面向左 + 脚下阴影/锁定阵环 + 头顶意图与血条！）
   const enemySlots = [
-    { x: 26, y: 40 },
-    { x: 16, y: 58 },
-    { x: 37, y: 54 },
-    { x: 24, y: 72 }
+    { x: 74, y: 40 },
+    { x: 84, y: 58 },
+    { x: 63, y: 54 },
+    { x: 76, y: 72 }
   ];
   const enemiesHtml = c.enemies.map((e, idx) => {
     const pos = enemySlots[idx % enemySlots.length];
@@ -46,13 +46,13 @@ BMYL.RenderCombat = function (app) {
       </div>`;
   }).join("");
 
-  // 我方右下斜阵（经典背影/侧身仙侠站位！）
+  // 我方左侧斜阵（主角/道侣站左边，英姿面向右！）
   const allySlots = [
-    { x: 64, y: 54 },
-    { x: 75, y: 44 },
-    { x: 78, y: 66 },
-    { x: 87, y: 55 },
-    { x: 58, y: 72 }
+    { x: 36, y: 54 },
+    { x: 25, y: 44 },
+    { x: 22, y: 66 },
+    { x: 13, y: 55 },
+    { x: 42, y: 72 }
   ];
   const alliesHtml = c.allies.map((a, idx) => {
     const pos = allySlots[idx % allySlots.length];
@@ -188,11 +188,11 @@ BMYL.RenderCombat = function (app) {
       const fx = BMYL.Combat.playerAct(app.state, c, btn.dataset.cact, btn.dataset.skey);
       fx.forEach((ev, i) => {
         setTimeout(() => {
-          BMYL.VFX.floatText(ev.text, ev.cls, ev.side === "enemy" ? 28 : 68, 34 + (i % 3) * 10);
+          BMYL.VFX.floatText(ev.text, ev.cls, ev.side === "enemy" ? 72 : 28, 34 + (i % 3) * 10);
           if (ev.cls === "crit" || ev.cls === "bad") BMYL.VFX.shake();
         }, i * 110);
       });
-      BMYL.VFX.burst(window.innerWidth * 0.30, window.innerHeight * 0.44, "255,190,92", 18);
+      BMYL.VFX.burst(window.innerWidth * 0.72, window.innerHeight * 0.44, "255,190,92", 18);
       setTimeout(() => app.renderAll(), 180);
     });
   });

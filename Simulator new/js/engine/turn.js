@@ -634,6 +634,8 @@ BMYL.Turn = (function () {
     s.stones -= stCost;
     s.items[r.mat] -= r.matQty;
     s.forgedItems.push(r.id);
+    s.ownedTreasures = s.ownedTreasures || [];
+    if (!s.ownedTreasures.includes(r.id)) s.ownedTreasures.push(r.id);
     s.equippedTreasures = s.equippedTreasures || [];
     if (s.equippedTreasures.length < 4 && !s.equippedTreasures.includes(r.id)) s.equippedTreasures.push(r.id);
     Object.entries(r.bonus).forEach(([k, v]) => { s.body[k] += v; });
@@ -1248,8 +1250,15 @@ BMYL.Turn = (function () {
     if (r.pages) r.pages.forEach(p => { if (!s.furnace.pages.includes(p)) s.furnace.pages.push(p); });
     if (r.tech && !s.techs.includes(r.tech)) {
       s.techs.push(r.tech);
+      s.ownedTechs = s.ownedTechs || ["XG-01"];
+      if (!s.ownedTechs.includes(r.tech)) s.ownedTechs.push(r.tech);
       const t = BMYL.Catalog.TECHNIQUES.find(x => x.id === r.tech);
       if (t) { s.techName = t.name; s.techConv = t.conv; if (r.tech === "XG-73") s.root.harmonized = true; }
+    }
+    if (chObj.ch === 1) {
+      s.ownedTechs = s.ownedTechs || ["XG-01"];
+      if (!s.ownedTechs.includes("XG-02")) s.ownedTechs.push("XG-02");
+      BMYL.State.addLog(s, "桑禾与老君点拨，习得一品·下品【吐纳十二式】！", "epic");
     }
     if (r.clue && !s.clues.includes(r.clue)) s.clues.push(r.clue);
     if (r.wallSet !== undefined) s.furnace.wall = r.wallSet;
@@ -1595,11 +1604,14 @@ BMYL.Turn = (function () {
 
   function equipTech(s, techId) {
     const t = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).find(x => x.id === techId);
-    if (!t) return { ok: false, msg: "无此心法。" };
+    if (!t) return { ok: false, msg: "无此心法/术法。" };
+    if (!(s.ownedTechs || ["XG-01"]).includes(techId)) {
+      return { ok: false, msg: `尚未获得【${t.name}】！请通过坊市购买、打怪掉落或主线任务获取。` };
+    }
     s.equippedTech = techId;
     s.techName = t.name;
     BMYL.Audio.seal();
-    const msg = `改换主修心法为【${t.name}】（修速/神念/战斗绝技已生效）！`;
+    const msg = `改换主修${t.kind || "心法"}为 ${t.rankLabel || ""}·${t.quality || ""}【${t.name}】！`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -1609,6 +1621,8 @@ BMYL.Turn = (function () {
     const okInForge = BMYL.Constants.FORGE_RECIPES.some(r => r.id === trId);
     const okInComp = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).some(t => t.id === trId);
     if (!okInForge && !okInComp) return { ok: false, msg: "未知灵宝。" };
+    const owned = (s.forgedItems || []).includes(trId) || (s.ownedTreasures || []).includes(trId);
+    if (!owned) return { ok: false, msg: "尚未获得此灵宝！请通过炉铸炼器、坊市购买或打怪掉落获取。" };
     s.equippedTreasures = s.equippedTreasures || [];
     if (s.equippedTreasures.includes(trId)) return { ok: false, msg: "已穿戴此灵宝。" };
     if (s.equippedTreasures.length >= 4) return { ok: false, msg: "灵宝槽位已满（4/4），请先卸下一件。" };
@@ -1616,6 +1630,36 @@ BMYL.Turn = (function () {
     BMYL.Audio.shield();
     BMYL.State.save(s);
     return { ok: true, msg: `穿戴灵宝成功（${s.equippedTreasures.length}/4）！` };
+  }
+
+  function buyTech(s, techId) {
+    const t = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).find(x => x.id === techId);
+    if (!t || !t.price) return { ok: false, msg: "此谱外秘卷非坊市所售！" };
+    s.ownedTechs = s.ownedTechs || ["XG-01"];
+    if (s.ownedTechs.includes(techId)) return { ok: false, msg: "已拥有此功法！" };
+    if (s.stones < t.price) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（需 ${t.price}）。` };
+    s.stones -= t.price;
+    s.ownedTechs.push(techId);
+    BMYL.Audio.seal();
+    const msg = `购得 ${t.rankLabel}·${t.quality}【${t.name}】！可赴「心法灵宝」装配。`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function buyTreasure(s, trId) {
+    const t = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).find(x => x.id === trId);
+    if (!t || !t.price) return { ok: false, msg: "无此灵宝出售。" };
+    s.ownedTreasures = s.ownedTreasures || [];
+    if (s.ownedTreasures.includes(trId)) return { ok: false, msg: "已拥有此灵宝！" };
+    if (s.stones < t.price) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（需 ${t.price}）。` };
+    s.stones -= t.price;
+    s.ownedTreasures.push(trId);
+    BMYL.Audio.seal();
+    const msg = `购得 ${t.rankLabel}·${t.quality}【${t.name}】！可赴「心法灵宝」穿戴。`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
   }
 
   function unequipTreasure(s, trId) {
@@ -1777,7 +1821,7 @@ BMYL.Turn = (function () {
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,
     setPlaystyle, getSideQuestProgress, claimSideQuest, evolvePet,
-    equipTech, equipTreasure, unequipTreasure, cookFood,
+    equipTech, equipTreasure, unequipTreasure, buyTech, buyTreasure, cookFood,
     visitNpc, giftNpc, sparNpc, requestNpcCommission, sectDiplomacyAction,
     getTribulationProfile, startTribulation, stepTribulation,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter

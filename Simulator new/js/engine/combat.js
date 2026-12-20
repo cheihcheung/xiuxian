@@ -448,10 +448,33 @@ BMYL.Combat = (function () {
       if (c.enemies.some(e => e.isBoss) || Math.random() < 0.35) {
         s.items[coreDrop] = (s.items[coreDrop] || 0) + 1;
       }
+      // 真实掉落：按境界品阶有几率从怪物/Boss 身上爆出未拥有的心法/术法或灵宝！
+      const isBoss = c.enemies.some(e => e.isBoss);
+      const maxRank = Math.min(9, Math.max(1, Math.ceil(s.level / 15) + 1));
+      if (isBoss || Math.random() < 0.25) {
+        const unownedTr = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || [])
+          .filter(t => (t.rank || 1) <= maxRank && !(s.ownedTreasures || []).includes(t.id));
+        if (unownedTr.length) {
+          const drop = unownedTr[0];
+          s.ownedTreasures = s.ownedTreasures || [];
+          s.ownedTreasures.push(drop.id);
+          BMYL.State.addLog(s, `战利品惊喜！夺得 ${drop.rankLabel || ""}·${drop.quality || ""}【${drop.name}】！`, "epic");
+        }
+      }
+      if (isBoss || Math.random() < 0.22) {
+        const unownedTech = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || [])
+          .filter(t => (t.rank || 1) <= maxRank && (t.rank || 1) < 10 && !(s.ownedTechs || []).includes(t.id));
+        if (unownedTech.length) {
+          const drop = unownedTech[0];
+          s.ownedTechs = s.ownedTechs || [];
+          s.ownedTechs.push(drop.id);
+          BMYL.State.addLog(s, `拾获残卷！习得 ${drop.rankLabel || ""}·${drop.quality || ""}【${drop.name}】！`, "epic");
+        }
+      }
       if (c.meta && c.meta.isChapterBoss) {
         s.chapterBossCleared = true;
       }
-      BMYL.State.addLog(s, `灵台捷报！获修为+${exp}、源质+${ess}、灵石+${stones}、战利品${(BMYL.Catalog.items[dropId] || {}).name || dropId}+1。`, "epic");
+      BMYL.State.addLog(s, `灵台捷报！获修为+${exp}、道源+${ess}、灵石+${stones}、战利品${(BMYL.Catalog.items[dropId] || {}).name || dropId}+1。`, "epic");
       BMYL.Audio.breakthrough();
     } else if (c.result === "retry") {
       s.hp = Math.round(BMYL.Math.calcStats(s).hpMax * 0.5);

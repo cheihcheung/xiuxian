@@ -339,6 +339,8 @@
 .rpg-sprite-wrap.boss { width: 138px; height: 138px; }
 .rpg-sprite-wrap.hero { width: 96px; height: 116px; }
 .rpg-sprite-svg { width: 100%; height: 100%; }
+.rpg-ally .rpg-sprite-svg { transform: scaleX(-1); }
+.rpg-enemy .rpg-sprite-svg { transform: scaleX(-1); }
 .rpg-pedestal {
   width: 96px; height: 22px; margin-top: -12px; border-radius: 50%;
   background: radial-gradient(ellipse, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.2) 60%, transparent 72%);
@@ -356,7 +358,7 @@
 @keyframes targetPulse { from { transform: scale(0.96); } to { transform: scale(1.06); } }
 @keyframes rpgIdleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .rpg-lunge { animation: rpgLungeAnim 0.24s ease !important; }
-@keyframes rpgLungeAnim { 0% { transform: translate(-50%, -50%); } 50% { transform: translate(-110%, -72%) scale(1.08); } 100% { transform: translate(-50%, -50%); } }
+@keyframes rpgLungeAnim { 0% { transform: translate(-50%, -50%); } 50% { transform: translate(15%, -68%) scale(1.08); } 100% { transform: translate(-50%, -50%); } }
 
 .rpg-enemy-hud {
   margin-bottom: 4px; min-width: 146px; padding: 4px 8px; border-radius: 7px;

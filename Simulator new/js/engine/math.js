@@ -46,7 +46,7 @@ BMYL.Math = {
     eqList.forEach(id => {
       const t = trPool.find(x => x.id === id);
       const f = fPool.find(x => x.id === id || x.outId === id);
-      const rawTier = (t && t.tier) || (f && f.tier) || 1;
+      const rawTier = (t && (t.rank || t.tier)) || (f && f.tier) || 1;
       const tier = typeof rawTier === "number" ? rawTier : (tierMap[rawTier] || 1);
       const scale = Math.max(1, tier) * 6;
       atkAdd += scale * 1.4;
@@ -58,10 +58,10 @@ BMYL.Math = {
     const tPool = (BMYL.Compendium && BMYL.Compendium.coreTechniques19) || [];
     const tech = tPool.find(x => x.id === s.equippedTech);
     if (tech) {
-      const tTier = tech.tier || 1;
-      convBonus = Math.min(0.95, 0.06 * tTier);
-      shiAdd += tTier * 3;
-      atkAdd += tTier * 2;
+      const tRank = tech.rank || tech.tier || 1;
+      convBonus = Math.min(0.95, 0.06 * tRank);
+      shiAdd += tRank * 3;
+      atkAdd += tRank * 2;
     }
     return { atkAdd: Math.round(atkAdd), defAdd: Math.round(defAdd), hpAdd: Math.round(hpAdd), shiAdd: Math.round(shiAdd), spdAdd: Math.round(spdAdd), convBonus };
   },

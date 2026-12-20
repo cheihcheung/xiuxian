@@ -156,7 +156,35 @@ BMYL.RenderModals = {
     const tab = this.marketTab || "buy";
     const tFilt = this.marketTier || 1;
     let body = "";
-    if (tab === "scrolls") {
+    if (tab === "techs") {
+      const list = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).filter(t => (t.price || 0) > 0 && (t.rank || 1) <= maxTier + 1);
+      const curName = BMYL.Constants.getCurrencyName(s.level);
+      body = `<p style="font-size:13px;color:var(--text-sub);">按<strong>品阶（一品→九品）× 品质（下/中/上/极品）</strong>出售，购得后方可在【心法灵宝】装配！</p>
+        <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
+          ${list.map(t => {
+            const owned = (s.ownedTechs || []).includes(t.id);
+            return `<div class="craft-card" style="opacity:${owned ? 0.58 : 1};">
+              <strong>${t.name} <span class="tag-pill gold">${t.rankLabel}·${t.quality}</span></strong>
+              <small>${t.kind} · ${t.desc}</small>
+              <div class="craft-foot"><small>${t.price} ${curName}</small><button class="jade-btn sm primary" data-buy-tech="${t.id}" ${(owned || s.stones < t.price) ? "disabled" : ""}>${owned ? "已习得" : "购入"}</button></div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    } else if (tab === "treasures") {
+      const list = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).filter(t => (t.rank || 1) <= maxTier + 1);
+      const curName = BMYL.Constants.getCurrencyName(s.level);
+      body = `<p style="font-size:13px;color:var(--text-sub);">购得灵宝后可穿戴生效，亦可于炉台「炉铸炼器」自锻！</p>
+        <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
+          ${list.map(t => {
+            const owned = (s.ownedTreasures || []).includes(t.id);
+            return `<div class="craft-card" style="opacity:${owned ? 0.58 : 1};">
+              <strong>${t.name} <span class="tag-pill cyan">${t.rankLabel}·${t.quality}</span></strong>
+              <small>${t.desc}</small>
+              <div class="craft-foot"><small>${t.price} ${curName}</small><button class="jade-btn sm primary" data-buy-tr="${t.id}" ${(owned || s.stones < t.price) ? "disabled" : ""}>${owned ? "已拥有" : "购入"}</button></div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    } else if (tab === "scrolls") {
       const allSc = Object.values(BMYL.Catalog.SCROLLS || {}).filter(sc => (sc.tier || 1) <= maxTier + 1);
       const curName = BMYL.Constants.getCurrencyName(s.level);
       body = `
@@ -215,12 +243,22 @@ BMYL.RenderModals = {
         <div class="filter-pills">
           <button class="filter-pill ${tab === "buy" ? "active" : ""}" data-mtab="buy">采购物资</button>
           <button class="filter-pill ${tab === "scrolls" ? "active" : ""}" data-mtab="scrolls">玉简坊</button>
+          <button class="filter-pill ${tab === "techs" ? "active" : ""}" data-mtab="techs">心法坊</button>
+          <button class="filter-pill ${tab === "treasures" ? "active" : ""}" data-mtab="treasures">法器坊</button>
           <button class="filter-pill ${tab === "sell" ? "active" : ""}" data-mtab="sell">变现出售</button>
         </div>
         ${body}
       </div>`, true);
     document.querySelectorAll("[data-mtab]").forEach(b => b.addEventListener("click", () => { this.marketTab = b.dataset.mtab; this.openMarket(app); }));
     document.querySelectorAll("[data-mtier]").forEach(b => b.addEventListener("click", () => { this.marketTier = +b.dataset.mtier; this.openMarket(app); }));
+    document.querySelectorAll("[data-buy-tech]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.buyTech(s, b.dataset.buyTech);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
+    }));
+    document.querySelectorAll("[data-buy-tr]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.buyTreasure(s, b.dataset.buyTr);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
+    }));
     document.querySelectorAll("[data-learn-sc]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.buyAndLearnScroll(s, b.dataset.learnSc);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openMarket(app);
@@ -408,8 +446,12 @@ BMYL.RenderModals = {
       <div class="modal-foot"><button class="jade-btn primary" data-close-modal>知晓</button></div>`);
   },
 
-  // ☰ 菜单（收拢任务/人物志/灵宠/背包/传记/图鉴/存档/设置/回标题）
+  // ☰ 菜单（收拢基础功能 + 与主页一致的循序解锁门禁！）
   openMenu(app) {
+    const s = app.state;
+    const hasGear = s.chapter >= 2 || (s.ownedTechs || []).length > 1 || (s.ownedTreasures || []).length > 0 || s.forgedItems.length > 0;
+    const hasPet = (s.pets || []).length > 0;
+    const hasDip = !!(s.sect && s.sect.unlocked);
     this.open(`
       <div class="modal-head"><h3>☰ 菜单</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
@@ -417,10 +459,10 @@ BMYL.RenderModals = {
           <button class="event-choice-btn" id="m-quests"><strong>📜 任务中心</strong><small>主线84/支线24</small></button>
           <button class="event-choice-btn" id="m-bag"><strong>🎒 储物袋</strong><small>4列格子</small></button>
           <button class="event-choice-btn" id="m-char"><strong>🧬 修士面板</strong><small>四界240级</small></button>
-          <button class="event-choice-btn" id="m-gear"><strong>🗡 心法灵宝灵食</strong><small>装配/烹饪</small></button>
-          <button class="event-choice-btn" id="m-dip"><strong>🚩 宗门外交</strong><small>互市/盟约/征伐</small></button>
+          <button class="event-choice-btn" id="m-gear" ${hasGear ? "" : "disabled"}><strong>${hasGear ? "" : "🔒 "}心法灵宝灵食</strong><small>${hasGear ? "装配/烹饪" : "获功法/灵宝解锁"}</small></button>
+          <button class="event-choice-btn" id="m-dip" ${hasDip ? "" : "disabled"}><strong>${hasDip ? "" : "🔒 "}宗门外交</strong><small>${hasDip ? "互市/盟约/征伐" : "第15章立宗解锁"}</small></button>
           <button class="event-choice-btn" id="m-npcs"><strong>👥 人物志</strong><small>全${(BMYL.NPCs || []).length}人可交</small></button>
-          <button class="event-choice-btn" id="m-pets"><strong>🐾 灵宠进化</strong><small>三阶仙宠</small></button>
+          <button class="event-choice-btn" id="m-pets" ${hasPet ? "" : "disabled"}><strong>${hasPet ? "" : "🔒 "}灵宠进化</strong><small>${hasPet ? "三阶仙宠" : "收服首宠解锁"}</small></button>
           <button class="event-choice-btn" id="m-replay"><strong>🎬 剧情回放</strong><small>共${Object.keys(BMYL.Dialogue.SCENES).length}段</small></button>
           <button class="event-choice-btn" id="m-chr"><strong>📖 传记导出</strong><small>小说卷纲</small></button>
           <button class="event-choice-btn" id="m-cat"><strong>📚 百艺生灵谱</strong><small>21类·${BMYL.Compendium ? BMYL.Compendium.total : 731}条</small></button>
@@ -429,13 +471,13 @@ BMYL.RenderModals = {
           <button class="event-choice-btn" id="m-title"><strong>🏠 返回标题</strong><small>保留存档</small></button>
         </div>
       </div>`);
-    document.getElementById("m-quests").addEventListener("click", () => this.openQuests(app));
+    document.getElementById("m-quests").addEventListener("click", () => this.openQuests(app, "side"));
     document.getElementById("m-bag").addEventListener("click", () => this.openBag(app));
     document.getElementById("m-char").addEventListener("click", () => this.openCharSheet(app));
-    document.getElementById("m-gear").addEventListener("click", () => this.openGear(app));
-    document.getElementById("m-dip").addEventListener("click", () => this.openSectDiplomacy(app));
+    document.getElementById("m-gear")?.addEventListener("click", () => this.openGear(app));
+    document.getElementById("m-dip")?.addEventListener("click", () => this.openSectDiplomacy(app));
     document.getElementById("m-npcs").addEventListener("click", () => this.openNpcs(app));
-    document.getElementById("m-pets").addEventListener("click", () => this.openPetEvo(app));
+    document.getElementById("m-pets")?.addEventListener("click", () => this.openPetEvo(app));
     document.getElementById("m-replay").addEventListener("click", () => this.openReplayMenu(app));
     document.getElementById("m-chr").addEventListener("click", () => this.openChronicle(app));
     document.getElementById("m-cat").addEventListener("click", () => this.openCatalog());
@@ -600,22 +642,29 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 🗡 心法 / 灵宝装备 / 灵食烹饪殿（彻底打通 P0 空壳！）
+  // 🗡 心法 / 灵宝装备 / 灵食烹饪殿（严格按已获取展示：一品~九品 × 下/中/上/极品！）
   gearTab: "tech",
   openGear(app) {
     const s = app.state;
     const tab = this.gearTab || "tech";
     let body = "";
     if (tab === "tech") {
-      const techs = (BMYL.Compendium && BMYL.Compendium.coreTechniques19) || [];
-      body = `<p style="font-size:11.5px;color:var(--text-sub);">当前主修：<strong>${s.techName}</strong>（切换即刻加成修速/神念与战斗绝技！）。</p>
-        <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
+      const techs = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || [])
+        .slice()
+        .sort((a, b) => Number((s.ownedTechs || []).includes(b.id)) - Number((s.ownedTechs || []).includes(a.id)) || (a.rank || 1) - (b.rank || 1));
+      const ownedCnt = techs.filter(t => (s.ownedTechs || []).includes(t.id)).length;
+      body = `<p style="font-size:13px;color:var(--text-sub);">当前主修：<strong>${s.techName}</strong>（已获 <strong>${ownedCnt}/${techs.length}</strong> 部，其余须经坊市购入、打怪掉落或主线任务获取！）。</p>
+        <div class="card-grid-2" style="max-height:360px;overflow-y:auto;">
           ${techs.map(t => {
+            const owned = (s.ownedTechs || []).includes(t.id);
             const on = s.equippedTech === t.id;
-            return `<div class="craft-card" style="border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
-              <strong>${t.name} <span class="tag-pill ${on ? "gold" : "cyan"}">${t.tier || 1}阶</span></strong>
-              <small>${t.desc || ""}</small>
-              <div class="craft-foot"><small>属性：${t.elem || "归元"}</small><button class="jade-btn sm ${on ? "" : "primary"}" data-eq-tech="${t.id}" ${on ? "disabled" : ""}>${on ? "主修中" : "装配"}</button></div>
+            return `<div class="craft-card" style="opacity:${owned ? 1 : 0.48};border-style:${owned ? "solid" : "dashed"};border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
+              <strong>${owned ? "" : "🔒 "}${t.name} <span class="tag-pill ${on ? "gold" : owned ? "cyan" : ""}">${t.rankLabel || "一品"}·${t.quality || "下品"}</span></strong>
+              <small>${t.kind || "心法"} · ${t.desc || ""}</small>
+              <div class="craft-foot">
+                <small>${owned ? `属性：${t.elem || "归元"}` : (t.price ? `未获 · 坊市${t.price}` : "未获 · 主线/奇遇")}</small>
+                <button class="jade-btn sm ${on || !owned ? "" : "primary"}" data-eq-tech="${t.id}" ${(!owned || on) ? "disabled" : ""}>${on ? "主修中" : owned ? "装配" : "未获得"}</button>
+              </div>
             </div>`;
           }).join("")}
         </div>`;
@@ -623,14 +672,25 @@ BMYL.RenderModals = {
       const eq = s.equippedTreasures || [];
       const trs = (BMYL.Compendium && BMYL.Compendium.coreTreasures12) || [];
       const forged = BMYL.Constants.FORGE_RECIPES.filter(r => s.forgedItems.includes(r.id));
-      body = `<p style="font-size:11.5px;color:var(--text-sub);">已穿戴灵宝：<strong>${eq.length}/4</strong>（实算攻/防/血/速/神念加成！）。</p>
-        <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
-          ${[...forged.map(x => ({ id: x.id, name: x.name, tier: x.tier, desc: x.desc })), ...trs.map(x => ({ id: x.id, name: x.name, tier: `${x.tier || 1}阶`, desc: x.desc || "" }))].map(t => {
+      const allTr = [
+        ...forged.map(x => ({ id: x.id, name: x.name, badge: x.tier, desc: x.desc, owned: true, hint: "已炉铸" })),
+        ...trs.map(x => {
+          const own = (s.ownedTreasures || []).includes(x.id);
+          return { id: x.id, name: x.name, badge: `${x.rankLabel || "一品"}·${x.quality || "下品"}`, desc: x.desc || "", owned: own, hint: `未获 · 坊市${x.price}/掉落` };
+        })
+      ].sort((a, b) => Number(b.owned) - Number(a.owned));
+      const ownedTrCnt = allTr.filter(x => x.owned).length;
+      body = `<p style="font-size:13px;color:var(--text-sub);">已穿戴：<strong>${eq.length}/4</strong>（已获 <strong>${ownedTrCnt}/${allTr.length}</strong> 件，未获须经炉铸、坊市或打怪掉落！）。</p>
+        <div class="card-grid-2" style="max-height:360px;overflow-y:auto;">
+          ${allTr.map(t => {
             const on = eq.includes(t.id);
-            return `<div class="craft-card" style="border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
-              <strong>${t.name} <span class="tag-pill ${on ? "gold" : "jade"}">${t.tier}</span></strong>
+            return `<div class="craft-card" style="opacity:${t.owned ? 1 : 0.48};border-style:${t.owned ? "solid" : "dashed"};border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
+              <strong>${t.owned ? "" : "🔒 "}${t.name} <span class="tag-pill ${on ? "gold" : t.owned ? "jade" : ""}">${t.badge}</span></strong>
               <small>${t.desc}</small>
-              <div class="craft-foot"><small>${on ? "穿戴中" : "可穿戴"}</small><button class="jade-btn sm ${on ? "" : "primary"}" data-tg-tr="${t.id}" data-on="${on ? 1 : 0}">${on ? "卸下" : "穿戴"}</button></div>
+              <div class="craft-foot">
+                <small>${on ? "穿戴中" : t.owned ? "可穿戴" : t.hint}</small>
+                <button class="jade-btn sm ${on || !t.owned ? "" : "primary"}" data-tg-tr="${t.id}" data-on="${on ? 1 : 0}" ${!t.owned ? "disabled" : ""}>${on ? "卸下" : t.owned ? "穿戴" : "未获得"}</button>
+              </div>
             </div>`;
           }).join("")}
         </div>`;

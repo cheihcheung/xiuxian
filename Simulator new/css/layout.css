@@ -194,6 +194,9 @@
   border: 1px solid rgba(123,227,190,0.65); white-space: nowrap;
 }
 .ap-pill:hover { border-color: var(--gold-bright); }
+.ap-pill.low { border-color: rgba(240,173,78,0.85); background: linear-gradient(90deg, rgba(112,72,22,0.92), rgba(62,38,12,0.95)); color: #ffe7b3; }
+.ap-pill.empty { border-color: rgba(226,90,72,0.9); background: linear-gradient(90deg, rgba(118,32,26,0.94), rgba(64,16,14,0.96)); color: #ffd4cc; animation: apPulse 1.6s ease-in-out infinite; }
+@keyframes apPulse { 0%,100% { box-shadow: 0 0 0 rgba(226,90,72,0); } 50% { box-shadow: 0 0 10px rgba(226,90,72,0.55); } }
 
 .sys-orb-btn {
   width: 34px; height: 34px; border-radius: 50%; border: var(--border-bronze);
@@ -268,6 +271,9 @@
   box-shadow: 0 0 12px rgba(230,179,85,0.38);
 }
 .action-card.locked-act { opacity: 0.45; border-style: dashed; }
+.action-card.low-ap { opacity: 0.52; border-color: rgba(226,90,72,0.45); }
+.action-card.low-ap small { color: #ff9c8e; }
+.action-card.rest-act { border-color: rgba(123,227,190,0.55); }
 
 .end-turn-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
 .exp-mini-strip { display: flex; flex-direction: column; gap: 3px; width: 146px; font-size: 10px; color: var(--gold-bright); text-align: right; }

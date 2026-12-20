@@ -6,7 +6,6 @@ BMYL.Constants = {
   DAYS_PER_STEP: 10,   // 每次周期结算 10 天
   DAYS_PER_SEASON: 30, // 每季 30 天
   DAYS_PER_YEAR: 120,  // 1 年 = 120 天
-  AP_PER_STEP: 2,      // 每 10 天 2 点精力
 
   // 突破至下一大境界的门槛等级（每境 10 层）
   TRIAL_GATES: {
@@ -207,11 +206,17 @@ BMYL.Constants = {
     return Math.min(24, Math.floor((lv - 1) / 10) + 1);
   },
 
-  // 每周期精力上限 AP（随大境界质变！1→2→3→4→5→6→7→8→9→10→11→12）
+  // 大数值精力池上限（随大境界质变！凡人100→炼气120→筑基160→金丹220→元婴300→化神400→…→神帝10500）
   getApMax(lv) {
     const r = this.getRealmIndex(lv);
-    const table = [1, 2, 3, 4, 5, 6, 7, 7, 8, 8, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12];
-    return table[Math.min(24, r)] || 2;
+    const table = [
+      100,  // 凡人
+      120, 160, 220, 300, 400,                 // 人界：炼气/筑基/金丹/元婴/化神
+      520, 650, 800, 960,                      // 灵界：炼虚/合体/大乘/渡劫
+      1150, 1350, 1600, 1900, 2250, 2650, 3100, 3600, 4200, // 仙界 9 境
+      5000, 5900, 6900, 8000, 9200, 10500      // 神界 6 境
+    ];
+    return table[Math.min(24, r)] || 120;
   },
 
   // 多档闭关时间尺度（匹配修仙境界：炼气按天，元婴按年，仙神按百年/千年！）
@@ -478,14 +483,14 @@ BMYL.Constants = {
     { id: "FG-16", name: "归元天道炉甲",tier: "神器", ess: 900, stones: 2400, mat: "MYTH-HZL", matQty: 1, bonus: { 筋骨: 180, 经脉: 160, 丹田: 160, 神魂: 160 }, desc: "至高神器，神帝终战战甲！" }
   ],
 
-  // 行动栏：消耗精力（需求 13：清楚标明 1/2 精力，去掉“旬”）
+  // 行动栏：大数值精力消耗（10~35，休整调息不耗精力并恢复 50% 精力/耗时 3 天，绝不静默自动过天！）
   ACTIONS: [
-    { key: "herb",      name: "采药寻材", sub: "1精力·获草", icon: "herb",     ap: 1, unlockKey: "herb" },
-    { key: "rest",      name: "休整调息", sub: "1精力·清毒", icon: "heal",     ap: 1, unlockKey: "rest" },
-    { key: "cultivate", name: "吐纳修炼", sub: "1精力·修为", icon: "qi",       ap: 1, unlockKey: "cultivate" },
-    { key: "explore",   name: "外出历练", sub: "1精力·战/遇", icon: "compass", ap: 1, unlockKey: "explore" },
-    { key: "body",      name: "淬体炼体", sub: "1精力·炉壁", icon: "body",     ap: 1, unlockKey: "body" },
-    { key: "talk",      name: "围炉夜话", sub: "1精力·道心", icon: "tea",      ap: 1, unlockKey: "rest" },
-    { key: "warm",      name: "温炉修壁", sub: "1精力·修炉", icon: "repair",   ap: 1, unlockKey: "furnace" }
+    { key: "herb",      name: "采药寻材", sub: "15精力·获草", icon: "herb",     ap: 15, unlockKey: "herb" },
+    { key: "rest",      name: "休整调息", sub: "回50%·耗3天", icon: "heal",     ap: 0,  unlockKey: "rest" },
+    { key: "cultivate", name: "吐纳修炼", sub: "20精力·修为", icon: "qi",       ap: 20, unlockKey: "cultivate" },
+    { key: "explore",   name: "外出历练", sub: "35精力·战/遇", icon: "compass", ap: 35, unlockKey: "explore" },
+    { key: "body",      name: "淬体炼体", sub: "25精力·炉壁", icon: "body",     ap: 25, unlockKey: "body" },
+    { key: "talk",      name: "围炉夜话", sub: "10精力·道心", icon: "tea",      ap: 10, unlockKey: "rest" },
+    { key: "warm",      name: "温炉修壁", sub: "15精力·修炉", icon: "repair",   ap: 15, unlockKey: "furnace" }
   ]
 };

@@ -43,20 +43,20 @@ BMYL.Catalog = {
     "DAN-002": { id: "DAN-002", name: "养脉丹", cat: "pill", tier: 1, eq: 4, price: 14, elem: "木", effect: { loadPct: -0.2, toxin: 0.4 }, recipe: { "CAO-001": 1, "CAO-075": 1 }, desc: "负荷-20%安全值，温养经脉。" },
     "DAN-003": { id: "DAN-003", name: "净尘丹", cat: "pill", tier: 1, eq: 4, price: 14, elem: "水", effect: { toxin: -1.5 }, recipe: { "CAO-001": 1, "CAO-075": 1 }, desc: "清除1.5层丹毒与轻度蚀染。" },
     "DAN-004": { id: "DAN-004", name: "聚气丹", cat: "pill", tier: 1, eq: 4, price: 16, elem: "木", effect: { expBuff: 0.25, toxin: 0.4 }, recipe: { "CAO-001": 2, "CAO-075": 1 }, desc: "下30天吐纳修速+25%（连服耐药减半）。" },
-    "DAN-005": { id: "DAN-005", name: "回气丹", cat: "pill", tier: 1, eq: 4, price: 12, elem: "水", effect: { qiPct: 0.35, toxin: 0.4 }, recipe: { "CAO-002": 1, "CAO-075": 1 }, desc: "回复35%灵力。" },
+    "DAN-005": { id: "DAN-005", name: "回气丹", cat: "pill", tier: 1, eq: 4, price: 12, elem: "水", effect: { qiPct: 0.35, apPct: 0.45, toxin: 0.4 }, recipe: { "CAO-002": 1, "CAO-075": 1 }, desc: "回复35%灵力与45%精力。" },
     "DAN-009": { id: "DAN-009", name: "锻骨丹", cat: "pill", tier: 2, eq: 8, price: 28, elem: "土", effect: { body: { 筋骨: 3 }, loadFlat: 16, toxin: 0.4 }, recipe: { "CAO-001": 1, "CAO-014": 1 }, desc: "筋骨+3，负荷+16。淬体主丹。" },
     "DAN-010": { id: "DAN-010", name: "清心丹", cat: "pill", tier: 2, eq: 8, price: 32, elem: "木", effect: { toxin: -2, demon: -20 }, recipe: { "CAO-009": 1, "CAO-075": 1 }, desc: "清2层丹毒，抚平心魔。" },
-    "DAN-011": { id: "DAN-011", name: "回灵丹", cat: "pill", tier: 2, eq: 8, price: 26, elem: "木", effect: { qiPct: 0.55, toxin: 0.4 }, recipe: { "CAO-003": 2, "CAO-002": 1 }, desc: "回复55%灵力。" },
+    "DAN-011": { id: "DAN-011", name: "回灵丹", cat: "pill", tier: 2, eq: 8, price: 26, elem: "木", effect: { qiPct: 0.55, apPct: 0.7, toxin: 0.4 }, recipe: { "CAO-003": 2, "CAO-002": 1 }, desc: "回复55%灵力与70%精力。" },
     "DAN-017": { id: "DAN-017", name: "筑基丹", cat: "pill", tier: 3, eq: 12, price: 32, elem: "木", breakthrough: "zhuji", effect: { toxin: 0.4 }, recipe: { "CAO-001": 2, "CAO-002": 2 }, desc: "Lv11「一炉初成」筑基破境物。" },
     "DAN-019": { id: "DAN-019", name: "化浊丹", cat: "pill", tier: 3, eq: 12, price: 42, elem: "水", effect: { toxin: -2, turbidity: -8 }, recipe: { "CAO-001": 1, "HUI-01": 1 }, desc: "清2层丹毒并化解8点洞府浊气。" },
     "DAN-025": { id: "DAN-025", name: "金纹破境丹", cat: "pill", tier: 4, eq: 24, price: 81, elem: "火", breakthrough: "jindan", effect: { toxin: 0.4 }, recipe: { "CAO-017": 1, "CAO-001": 2 }, desc: "Lv21「百炼成炉」金丹破境物（需灵炉或地火熔炉）。" },
     "DAN-033": { id: "DAN-033", name: "婴元丹", cat: "pill", tier: 5, eq: 60, price: 198, elem: "水", breakthrough: "yuanying", effect: { toxin: 0.4 }, recipe: { "CAO-025": 1, "CAO-009": 2 }, desc: "Lv31「照胆炼心」元婴破境物。" },
     "DAN-041": { id: "DAN-041", name: "问神丹", cat: "pill", tier: 6, eq: 150, price: 486, elem: "木", breakthrough: "huashen", effect: { toxin: 0.4 }, recipe: { "CAO-049": 1, "CAO-009": 2 }, desc: "Lv41「天序问心」化神破境物。" },
-    "DAN-049": { id: "DAN-049", name: "蕴灵丹", cat: "pill", tier: 7, eq: 380, price: 1200, elem: "木", effect: { qiPct: 0.8, loadPct: -0.3 }, recipe: { "CAO-049": 1, "CAO-057": 1 }, desc: "七转蕴灵，温养本命器与灵宠。" },
+    "DAN-049": { id: "DAN-049", name: "蕴灵丹", cat: "pill", tier: 7, eq: 380, price: 1200, elem: "木", effect: { qiPct: 0.8, apPct: 0.9, loadPct: -0.3 }, recipe: { "CAO-049": 1, "CAO-057": 1 }, desc: "七转蕴灵，回80%灵力、90%精力，温养本命器与灵宠。" },
     "DAN-057": { id: "DAN-057", name: "太清护心丹", cat: "pill", tier: 8, eq: 960, price: 3000, elem: "火", effect: { hpPct: 0.9, demon: -40 }, recipe: { "CAO-041": 1, "CAO-057": 1 }, desc: "八转护心，渡劫抵御天劫与心魔。" },
     "DAN-062": { id: "DAN-062", name: "续命灵丹", cat: "pill", tier: 8, eq: 960, price: 4200, elem: "木", effect: { lifespanAdd: 0.15, toxin: 0.8 }, desc: "延长当前境界15%寿元（耐药递减，硬顶50%）。" },
-    "MYTH-9JD": { id: "MYTH-9JD", name: "兜率九转金丹", cat: "pill", tier: 9, eq: 6000, price: 15000, elem: "归元", effect: { hpPct: 1.0, qiPct: 1.0, demon: -100, toxin: -3, body: { 筋骨: 80, 神魂: 80 } }, desc: "老君独门绝学！集太阳/太阴真火与八卦炉炼成。" },
-    "MYTH-SHENG":{ id: "MYTH-SHENG", name: "太清归元神丹", cat: "pill", tier: 9, eq: 9000, price: 24000, elem: "归元", effect: { hpPct: 1.0, qiPct: 1.0, body: { 筋骨: 150, 丹田: 150, 神魂: 150 } }, desc: "证道神尊/神帝之无瑕底牌！" },
+    "MYTH-9JD": { id: "MYTH-9JD", name: "兜率九转金丹", cat: "pill", tier: 9, eq: 6000, price: 15000, elem: "归元", effect: { hpPct: 1.0, qiPct: 1.0, apPct: 1.0, demon: -100, toxin: -3, body: { 筋骨: 80, 神魂: 80 } }, desc: "老君独门绝学！气血灵力精力全满，集太阳/太阴真火与八卦炉炼成。" },
+    "MYTH-SHENG":{ id: "MYTH-SHENG", name: "太清归元神丹", cat: "pill", tier: 9, eq: 9000, price: 24000, elem: "归元", effect: { hpPct: 1.0, qiPct: 1.0, apPct: 1.0, body: { 筋骨: 150, 丹田: 150, 神魂: 150 } }, desc: "证道神尊/神帝之无瑕底牌！全状态回满。" },
     // 仙神神话至宝（图鉴/持有奖励）
     "ART-DFZ":  { id: "ART-DFZ",  name: "定风珠", cat: "mat", tier: 4, eq: 160, price: 500, elem: "土", desc: "灵宝：免疫蚀风暴雷与空间撕扯，渡劫必备！" },
     "ART-ZJHL": { id: "ART-ZJHL", name: "紫金红葫芦", cat: "mat", tier: 5, eq: 800, price: 2400, elem: "火", desc: "兜率宫遗宝，强收妖丹废火与残魂。" },
@@ -69,8 +69,8 @@ BMYL.Catalog = {
     "FU-001": { id: "FU-001", name: "引火符", cat: "talisman", tier: 1, eq: 2, price: 4, elem: "火", desc: "战斗中投掷造成火属性伤害并挂火印。" },
     "FU-010": { id: "FU-010", name: "金刚符", cat: "talisman", tier: 2, eq: 4, price: 9, elem: "金", desc: "全队获得护盾吸收冲击。" },
     "FU-023": { id: "FU-023", name: "封蚀符", cat: "talisman", tier: 3, eq: 10, price: 18, elem: "净", desc: "封镇蚀雾，降低洞府蚀值并削弱蚀系敌人。" },
-    "SHI-01": { id: "SHI-01", name: "灵谷糕", cat: "food", tier: 1, eq: 2, price: 4, elem: "土", effect: { qiPct: 0.25, mood: 8, expBuff: 0.1 }, desc: "围炉夜话主食，小幅提升未来30天修速。" },
-    "SHI-04": { id: "SHI-04", name: "赤檀灵茶", cat: "food", tier: 2, eq: 4, price: 10, elem: "木", effect: { demon: -15, mood: 15 }, desc: "安神定心，缓解心魔与疲惫。" }
+    "SHI-01": { id: "SHI-01", name: "灵谷糕", cat: "food", tier: 1, eq: 2, price: 4, elem: "土", effect: { qiPct: 0.25, apPct: 0.25, mood: 8, expBuff: 0.1 }, desc: "围炉夜话主食，回25%灵力精力，提升未来30天修速。" },
+    "SHI-04": { id: "SHI-04", name: "赤檀灵茶", cat: "food", tier: 2, eq: 4, price: 10, elem: "木", effect: { apPct: 0.3, demon: -15, mood: 15 }, desc: "安神定心，回30%精力，缓解心魔与疲惫。" }
   },
 
   // 《百炉谱》十二炉

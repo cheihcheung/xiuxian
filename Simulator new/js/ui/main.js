@@ -148,7 +148,7 @@ BMYL.App = {
       else if (res.followup && res.followup.kind === "combat") this.startCombat(res.followup.mobs, res.followup.meta || {});
       else if (res.followup && res.followup.kind === "event") BMYL.RenderModals.openEvent(this, res.followup.data);
       else if (res.followup && res.followup.kind === "death") BMYL.RenderModals.openDeath(this);
-      else this.toast(`已过 10 天（入道 ${BMYL.Constants.fmtTime(this.state.time.totalDays)}）`, "good");
+      else this.toast(`已过 10 天（入道 ${BMYL.Constants.fmtTime(this.state.time.totalDays)}），精力已回满 ${BMYL.Constants.fmtNum(this.state.ap)}/${BMYL.Constants.fmtNum(this.state.apMax)}`, "good");
     });
   },
 
@@ -349,7 +349,13 @@ BMYL.App = {
     document.getElementById("hud-tide").textContent = s.world.tide;
     document.getElementById("hud-location").textContent = loc.name;
     document.getElementById("hud-age").textContent = `${s.age}/${s.lifespan.max}岁`;
-    document.getElementById("hud-ap").textContent = `${s.ap}/${s.apMax}`;
+    document.getElementById("hud-ap").textContent = `${fmt(s.ap)}/${fmt(s.apMax)}`;
+    const apBtn = document.getElementById("btn-ap-info");
+    if (apBtn) {
+      const apRatio = s.apMax > 0 ? s.ap / s.apMax : 0;
+      apBtn.classList.toggle("empty", s.ap < 10);
+      apBtn.classList.toggle("low", s.ap >= 10 && apRatio < 0.25);
+    }
 
     document.getElementById("hud-resources").innerHTML = `
       <span class="res-chip" title="${curName}">${BMYL.Icons.small("stone")}<span class="rv">${fmt(s.stones)}</span></span>
@@ -367,10 +373,13 @@ BMYL.App = {
     );
     dock.innerHTML = acts.map(a => {
       const unlocked = BMYL.State.isUnlocked(s, a.unlockKey);
-      return `<button class="action-card ${!unlocked ? "locked-act" : ""}" data-do-act="${a.key}">
+      const lowAp = unlocked && a.ap > 0 && s.ap < a.ap;
+      const cls = `action-card${!unlocked ? " locked-act" : ""}${lowAp ? " low-ap" : ""}${unlocked && a.key === "rest" ? " rest-act" : ""}`;
+      const subTxt = !unlocked ? "待解锁" : lowAp ? `需${a.ap}精力` : a.sub;
+      return `<button class="${cls}" data-do-act="${a.key}">
         ${BMYL.Icons.small(a.icon)}
         <strong>${unlocked ? a.name : `🔒 ${a.name}`}</strong>
-        <small>${unlocked ? a.sub : "待解锁"}</small>
+        <small>${subTxt}</small>
       </button>`;
     }).join("");
     dock.querySelectorAll("[data-do-act]").forEach(btn =>

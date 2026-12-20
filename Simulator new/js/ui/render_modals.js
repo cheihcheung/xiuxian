@@ -905,7 +905,7 @@ BMYL.RenderModals = {
       <div class="modal-body">
         <div class="stat-kv-grid" style="grid-template-columns:repeat(2,1fr);gap:10px;">
           <div class="stat-kv" style="border-color:var(--gold-bright);"><small>综合战力跃迁</small><strong style="color:var(--gold-bright);font-size:18px;">× ${leap.aRatio}</strong></div>
-          <div class="stat-kv" style="border-color:var(--jade-bright);"><small>每周期精力 (AP)</small><strong style="color:var(--jade-bright);font-size:18px;">${leap.oldAp} → ${leap.newAp}</strong></div>
+          <div class="stat-kv" style="border-color:var(--jade-bright);"><small>精力上限</small><strong style="color:var(--jade-bright);font-size:18px;">${fmt(leap.oldAp)} → ${fmt(leap.newAp)}</strong></div>
           <div class="stat-kv"><small>气血上限</small><strong>${fmt(leap.oldHp)} → ${fmt(leap.newHp)}</strong></div>
           <div class="stat-kv"><small>寿元大限</small><strong>${fmt(leap.oldLife)} → ${fmt(leap.newLife)} 岁</strong></div>
         </div>
@@ -949,8 +949,8 @@ BMYL.RenderModals = {
   },
 
   openApInfo() {
-    this.openSimpleScroll(null, "⚡ 精力与闭关规则（v5.0）",
-      "· 每次周期为 **10 天**（1 年 = 120 天，1 季 = 30 天）。\n· **精力上限随大境界质变**：凡人 **1** → 炼气 **2** → **筑基 3** → **金丹 4** → **元婴 5** → **化神 6** → 灵界 **7–8** → 仙界 **9–11** → 神界 **12**！\n· 点击右下角 **「快进/闭关」** 可按当前境界直接闭关 `10天 / 1季 / 1年 / 百年 / 万年` 并按比例获得修炼修为，彻底告别繁琐点击！\n· 炼丹、炉铸、炉解、背包使用物品均**不消耗精力**！"
+    this.openSimpleScroll(null, "⚡ 精力与恢复规则",
+      "· **大数值精力池（随大境界质变）**：凡人 **100** → 炼气 **120** → **筑基 160** → **金丹 220** → **元婴 300** → **化神 400** → 灵界 **520–960** → 仙界 **1150–4200** → 神界 **5000–10500**！\n· **按行动轻重消耗精力**：围炉夜话 **10** · 采药/温炉 **15** · 吐纳 **20** · 淬体 **25** · 外出历练 **35**。\n· **绝不静默自动过天！** 精力见底后无法继续行动，由你自主选择 **3 种恢复方式**：\n  1. **【休整调息】**：不耗精力，耗时 **3 天**，恢复 **50% 精力** + 回满血灵 + 清 1 层丹毒。\n  2. **【过 10 天】** 或 **【快进/闭关】**：推进时间并**回满 100% 精力**。\n  3. **服用丹药/灵食**：【回气丹 +45%】【回灵丹 +70%】【蕴灵丹 +90%】【灵谷糕 +25%】【赤檀灵茶 +30%】，不消耗天数！\n· 炼丹、炉铸、炉解、背包使用物品均**不消耗精力**！"
     );
   },
 
@@ -1084,7 +1084,7 @@ BMYL.RenderModals = {
           <div class="stat-kv"><small>载</small><strong>${BMYL.Constants.fmtNum(st.zai)}</strong></div>
           <div class="stat-kv"><small>速</small><strong>${BMYL.Constants.fmtNum(st.su)}</strong></div>
           <div class="stat-kv"><small>神识</small><strong>${BMYL.Constants.fmtNum(st.shi)}</strong></div>
-          <div class="stat-kv"><small>精力</small><strong>${s.ap}/${s.apMax}</strong></div>
+          <div class="stat-kv"><small>精力</small><strong>${BMYL.Constants.fmtNum(s.ap)}/${BMYL.Constants.fmtNum(s.apMax)}</strong></div>
         </div>
         <strong style="font-family:var(--font-title);color:var(--gold-bright);">◈ 四界二十四境总阶梯（每境 10 层，共 240 级 → 天道主宰）</strong>
         <div class="party-grid" style="grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;max-height:260px;overflow-y:auto;">
@@ -1282,7 +1282,7 @@ BMYL.RenderModals = {
 
   openLoreOverview() {
     this.openSimpleScroll(null, "关于《炉天问道》v5.0",
-      "· **v5.0 全新重构数值与节奏**：人界破境瞬涨 **×2.30**（起点对起点 **×4.40**），灵界 **×1.85**，仙神界 **×1.32–1.38**，零经验倒挂、全程安全整数！\n· **精力与闭关同步质变**：AP **1→2→3→4→5→6→7–8→9–11→12**；闭关解锁 `10天 → 1季 → 1年 → 百年 → 万年`！\n· **完整丹师 1–9 品**：神魂 + 本界货币阶梯考费 + 实考门槛（1品丹徒 → 9品丹帝）！\n· **战斗压制与标准回合**：同境小怪 ~2 回合（压一境瞬秒）、Boss ~6–8 回合酣战！\n· **严格四界门禁 + 起承转合小说推进 + 全品类古风 SVG 图标**！"
+      "· **v5.0 全新重构数值与节奏**：人界破境瞬涨 **×2.30**（起点对起点 **×4.40**），灵界 **×1.85**，仙神界 **×1.32–1.38**，零经验倒挂、全程安全整数！\n· **大数值精力池 + 绝不静默过天**：凡人 **100** → 炼气 **120** → 筑基 **160** → 金丹 **220** → … → 神帝 **10500**；行动按轻重扣 **10–35**，耗尽后需【休整调息 / 过10天 / 服回气丹】恢复！\n· **完整丹师 1–9 品**：神魂 + 本界货币阶梯考费 + 实考门槛（1品丹徒 → 9品丹帝）！\n· **战斗压制与标准回合**：同境小怪 ~2 回合（压一境瞬秒）、Boss ~6–8 回合酣战！\n· **严格四界门禁 + 起承转合小说推进 + 全品类古风 SVG 图标**！"
     );
   }
 };

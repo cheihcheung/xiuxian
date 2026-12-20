@@ -77,9 +77,9 @@ BMYL.State = (function () {
       status: { injury: null, injuryDays: 0, pillToxin: 0, heartDemon: 0, mood: 80 },
       buffs: { expBonus: 0, expBonusDays: 0 },
 
-      // 精力制（每 10 天 2 点精力）
-      ap: 2,
-      apMax: 2,
+      // 大数值精力池（凡人100 → 炼气120 → 筑基160 → 金丹220 → …）
+      ap: 120,
+      apMax: 120,
       actionCount: 0,
       chapterActions: 0,
 
@@ -247,8 +247,8 @@ BMYL.State = (function () {
     s.lifespan = { base: draft.lifeBase, bonus: 0, max: draft.lifeBase, lifePillUses: 0 };
     s.level = 0;
     s.exp = 0;
-    s.ap = 1;
-    s.apMax = 1;
+    s.ap = 100;
+    s.apMax = 100;
     s.root = {
       tierKey: draft.rootTier.key,
       name: draft.rootTier.name,
@@ -393,11 +393,17 @@ BMYL.State = (function () {
       });
     }
     if (!s.craftedRecipes) s.craftedRecipes = {};
-    // v5.0：动态同步精力上限 AP（随大境界质变 1→2→3→...→12！）
+    // 迁移与动态同步大数值精力上限（旧版 1~12 小数值存档按比例平滑缩放至新精力池！）
     const targetApMax = BMYL.Constants.getApMax(s.level);
     if (s.apMax !== targetApMax) {
+      const oldMax = Math.max(1, s.apMax || 1);
+      if (oldMax < 50 && targetApMax >= 100) {
+        const ratio = Math.max(0, Math.min(1, (s.ap ?? oldMax) / oldMax));
+        s.ap = Math.round(targetApMax * ratio);
+      } else if (s.ap > targetApMax) {
+        s.ap = targetApMax;
+      }
       s.apMax = targetApMax;
-      if (s.ap > s.apMax) s.ap = s.apMax;
     }
     if (!Array.isArray(s.extraEventsDone)) s.extraEventsDone = [];
     return s;

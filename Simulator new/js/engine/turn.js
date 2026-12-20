@@ -22,6 +22,15 @@ BMYL.Turn = (function () {
     if (eff.hpPct) { s.hp = Math.max(1, Math.min(st.hpMax, Math.round(s.hp + st.hpMax * eff.hpPct))); }
     if (eff.hpFlat) { s.hp = Math.max(1, Math.min(st.hpMax, s.hp + eff.hpFlat)); }
     if (eff.qiPct) { s.qi = Math.max(0, Math.min(st.qiMax, Math.round(s.qi + st.qiMax * eff.qiPct))); }
+    if (eff.apPct || eff.apFlat) {
+      const maxAp = s.apMax || BMYL.Constants.getApMax(s.level);
+      s.apMax = maxAp;
+      const gain = Math.round((eff.apFlat || 0) + (eff.apPct ? maxAp * eff.apPct : 0));
+      const before = s.ap || 0;
+      s.ap = Math.max(0, Math.min(maxAp, before + gain));
+      const actual = s.ap - before;
+      if (actual !== 0) notes.push(`精力${actual > 0 ? "+" : ""}${actual}`);
+    }
     if (eff.turbidity) { s.estate.turbidity = Math.max(0, s.estate.turbidity + eff.turbidity); notes.push(`浊气${eff.turbidity > 0 ? "+" : ""}${eff.turbidity}`); }
     if (eff.fieldFert) { s.estate.fieldFert = Math.max(0, Math.min(3, s.estate.fieldFert + eff.fieldFert)); notes.push(`田力+${eff.fieldFert}`); }
     if (eff.wallAdd) { s.furnace.wall = Math.max(0, Math.min(s.furnace.wallMax, s.furnace.wall + eff.wallAdd)); notes.push(`炉壁${eff.wallAdd > 0 ? "+" : ""}${eff.wallAdd}`); }
@@ -79,7 +88,7 @@ BMYL.Turn = (function () {
       s.ap = s.apMax;
       const st = BMYL.Math.calcStats(s);
       s.hp = st.hpMax; s.qi = st.qiMax;
-      BMYL.State.addLog(s, "感气开脉成功！正式踏入【炼气一层】，精力 1→2，寿元升至 100 岁！", "epic");
+      BMYL.State.addLog(s, `感气开脉成功！正式踏入【炼气一层】，精力上限 100→${s.apMax}，寿元升至 100 岁！`, "epic");
       BMYL.State.recordChronicle(s, "入道", "完成凡人序章，踏入炼气一层。");
       BMYL.Audio.breakthrough();
     }
@@ -103,7 +112,7 @@ BMYL.Turn = (function () {
     }
   }
 
-  // 执行单次精力行动（1 精力），用尽后自动推进 10 天
+  // 执行单次精力行动（大数值精力池 10~35，归零后绝不静默自动过天！）
   function performAction(s, actKey) {
     if (s.ended) return { ok: false, msg: "此生已至终局。" };
     const def = BMYL.Constants.ACTIONS.find(a => a.key === actKey);
@@ -112,9 +121,11 @@ BMYL.Turn = (function () {
       const rule = BMYL.Constants.UNLOCK_RULES.find(r => r.key === def.unlockKey);
       return { ok: false, msg: `未解锁：${rule ? rule.hint : "请推进主线"}` };
     }
-    if (s.ap < def.ap) return { ok: false, msg: "精力不足，即将进入下一个 10 天。" };
+    if (def.ap > 0 && s.ap < def.ap) {
+      return { ok: false, msg: `精力不足（当前 ${BMYL.Constants.fmtNum(s.ap)}/${BMYL.Constants.fmtNum(s.apMax)}，需 ${def.ap}）！请点【休整调息】、【过10天】或服用【回气丹】恢复。` };
+    }
 
-    s.ap -= def.ap;
+    s.ap = Math.max(0, s.ap - def.ap);
     s.actionCount += 1;
     s.chapterActions += 1;
     const st = BMYL.Math.calcStats(s);
@@ -132,14 +143,29 @@ BMYL.Turn = (function () {
       s.items["CAO-002"] = (s.items["CAO-002"] || 0) + 1;
       s.items["CAO-075"] = (s.items["CAO-075"] || 0) + 1;
       s.exp += herbExp;
-      msg = `采药寻材：青芜草+${qty}、回春花+1、灵泉水+1、修为+${BMYL.Constants.fmtNum(herbExp)}${petB.spdPct > 0 ? "（灰羽鹤+1）" : ""}`;
+      msg = `采药寻材（-${def.ap}精力）：青芜草+${qty}、回春花+1、灵泉水+1、修为+${BMYL.Constants.fmtNum(herbExp)}${petB.spdPct > 0 ? "（灰羽鹤+1）" : ""}`;
     } else if (actKey === "rest") {
+      const recAp = Math.round(s.apMax * 0.5);
+      const beforeAp = s.ap;
+      s.ap = Math.min(s.apMax, s.ap + recAp);
+      const gainAp = s.ap - beforeAp;
       s.hp = st.hpMax;
       s.qi = st.qiMax;
       s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.5));
       s.status.pillToxin = Math.max(0, +(s.status.pillToxin - 1).toFixed(1));
       s.status.heartDemon = Math.max(0, s.status.heartDemon - 8);
-      msg = "休整调息：气血灵力回满，丹毒-1，负荷大幅回落。";
+      // 休整耗时 3 天（真实流逝时间与寿元，不触发静默 10 天跳转！）
+      s.time.totalDays += 3;
+      s.time.seasonIdx = Math.floor((s.time.totalDays % 120) / 30) % 4;
+      s.ageExact = +((typeof s.ageExact === "number" ? s.ageExact : s.age) + 3 / 120).toFixed(4);
+      s.age = Math.floor(s.ageExact);
+      if (s.ageExact >= s.lifespan.max) {
+        s.ended = true; s.endingKey = "zuohua";
+        s.age = Math.floor(s.lifespan.max);
+        BMYL.State.recordChronicle(s, "坐化", `${s.name}调息间大限已至，寿至 ${s.age} 岁力竭坐化。`);
+        followup = { kind: "death" };
+      }
+      msg = `休整调息（耗时3天）：精力+${BMYL.Constants.fmtNum(gainAp)}（${BMYL.Constants.fmtNum(s.ap)}/${BMYL.Constants.fmtNum(s.apMax)}），气血灵力回满，丹毒-1，负荷大幅回落。`;
     } else if (actKey === "cultivate") {
       const spd = BMYL.Math.calcCultSpeed(s);
       const gain = Math.round(spd.value * 1.0);
@@ -215,12 +241,7 @@ BMYL.Turn = (function () {
       }
     }
 
-    // 精力耗尽自动推进 10 天
-    if (s.ap <= 0) {
-      const stepRes = advanceDays(s, 10, true);
-      if (!followup && stepRes.followup) followup = stepRes.followup;
-    }
-
+    // 不再静默自动推进 10 天！精力见底时由玩家自主选择：休整调息 / 过10天 / 服回气丹
     BMYL.Audio.click();
     BMYL.State.save(s);
     return { ok: true, msg, followup };

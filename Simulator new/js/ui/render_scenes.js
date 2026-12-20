@@ -97,11 +97,12 @@ BMYL.RenderScenes = {
     // 首页百艺入口（严格循序渐进：Lv1 杂役开局仅开 6 项基础功能，其余随剧情/资源/境界解锁！）
     const claimableSq = ((BMYL.Quests && BMYL.Quests.SIDE_QUESTS) || []).filter(sq => BMYL.Turn.getSideQuestProgress(s, sq).ready).length;
     const hasGearUnlock = s.chapter >= 2 || (s.ownedTechs || []).length > 1 || (s.ownedTreasures || []).length > 0 || s.forgedItems.length > 0;
+    const metNpcCnt = BMYL.Turn.getAccessibleNpcs(s).length;
     const rawEntries = [
-      { key: "quests",    label: "任务中心", icon: "medal",   unlocked: true, sub: claimableSq ? `待领取 ${claimableSq}` : `支线24/主线84`, focal: claimableSq > 0, act: () => BMYL.RenderModals.openQuests(app, "side") },
+      { key: "quests",    label: "任务中心", icon: "medal",   unlocked: true, sub: claimableSq ? `待领取 ${claimableSq}` : `主线第${s.chapter}章`, focal: claimableSq > 0, act: () => BMYL.RenderModals.openQuests(app, "side") },
       { key: "bag",       label: "储物袋",   icon: "qi",      unlocked: true, sub: "4列格子", act: () => BMYL.RenderModals.openBag(app) },
       { key: "market",    label: "云梦坊市", icon: "stone",   unlocked: true, sub: "买卖/功法", act: () => BMYL.RenderModals.openMarket(app) },
-      { key: "npcs",      label: "人物志",   icon: "party",   unlocked: true, sub: `全${(BMYL.NPCs || []).length}人可交`, act: () => BMYL.RenderModals.openNpcs(app) },
+      { key: "npcs",      label: "人物志",   icon: "party",   unlocked: true, sub: `已识 ${metNpcCnt} 人`, act: () => BMYL.RenderModals.openNpcs(app) },
       { key: "catalog",   label: "百艺图鉴", icon: "map",     unlocked: true, sub: `谱${BMYL.GrandLibrary ? `${BMYL.GrandLibrary.countUnlocked(s.level)}/${BMYL.GrandLibrary.total}` : 731}`, act: () => BMYL.RenderModals.openCatalog(app) },
       { key: "map",       label: "四界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
       { key: "furnace",   label: "百炼炉",   icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
@@ -215,7 +216,7 @@ BMYL.RenderScenes = {
     if (tab === "dan") {
       const unlocked = s.unlockedRecipes || ["DAN-001", "DAN-002"];
       const allPills = Object.values(BMYL.Catalog.items).filter(it => it.cat === "pill" && it.recipe);
-      const pills = allPills.filter(p => unlocked.includes(p.id) || p.breakthrough);
+      const pills = allPills.filter(p => unlocked.includes(p.id) || (p.breakthrough && p.tier <= fTier.maxPillTier));
       const cores = ["CORE-10", "CORE-100", "CORE-1000", "CORE-10000"].filter(cid => (s.items[cid] || 0) > 0);
       const selCore = app.selectedCoreId && (s.items[app.selectedCoreId] || 0) > 0 ? app.selectedCoreId : "";
       bodyHtml = `
@@ -260,14 +261,21 @@ BMYL.RenderScenes = {
         </div>
         <div class="card-grid-2" style="max-height:260px;overflow-y:auto;">
           ${s.garden.slice(0, unlockedN).map((plot, idx) => {
-            const crop = plot.cropId ? BMYL.Constants.GARDEN_CROPS.find(c => c.id === plot.cropId) : null;
+            const preset = plot.cropId ? BMYL.Constants.GARDEN_CROPS.find(c => c.id === plot.cropId) : null;
+            const catItem = plot.cropId ? BMYL.Catalog.items[plot.cropId] : null;
+            const crop = preset || (catItem ? { id: plot.cropId, name: catItem.name } : null);
+            const maxTier = BMYL.Constants.getMaxTierForLevel(s.level);
+            const availCrops = BMYL.Constants.GARDEN_CROPS.filter(c => {
+              const it = BMYL.Catalog.items[c.id];
+              return (s.items[c.id] || 0) > 0 || !it || (it.tier || 1) <= maxTier;
+            });
             const yrs = Math.floor(plot.years || 0);
             return `<div class="craft-card">
               <strong>第 ${idx + 1} 垄 ${crop ? `<span class="tag-pill jade">${crop.name}</span>` : ""} ${yrs >= 1 ? `<span class="tag-pill gold">${yrs}年</span>` : ""}</strong>
               ${!crop
                 ? `<small>空置中。选择作物播下：</small>
                    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
-                     ${BMYL.Constants.GARDEN_CROPS.map(c => `<button class="jade-btn sm" data-plant="${idx}:${c.id}" ${(s.items[c.id] || 0) < 1 ? "disabled" : ""}>${c.name}</button>`).join("")}
+                     ${availCrops.map(c => `<button class="jade-btn sm" data-plant="${idx}:${c.id}" ${(s.items[c.id] || 0) < 1 ? "disabled" : ""}>${c.name}</button>`).join("")}
                    </div>`
                 : plot.dead
                   ? `<small style="color:var(--cinnabar-bright);">过燥烧根已枯死！</small><button class="jade-btn sm" data-clear-plot="${idx}">铲除重播</button>`
@@ -280,16 +288,21 @@ BMYL.RenderScenes = {
           }).join("")}
         </div>`;
     } else if (tab === "forge") {
+      const curName = BMYL.Constants.getCurrencyName(s.level);
+      const maxTier = BMYL.Constants.getMaxTierForLevel(s.level);
+      const fOrder = { "法器": 1, "灵器": 2, "灵宝": 4, "法宝": 6, "仙器": 8, "神器": 9 };
+      const shownForge = BMYL.Constants.FORGE_RECIPES.filter(r => s.forgedItems.includes(r.id) || (fOrder[r.tier] || 1) <= maxTier + 1);
+      const hidForge = BMYL.Constants.FORGE_RECIPES.length - shownForge.length;
       bodyHtml = `
-        <div class="cycle-ribbon">炉铸炼器：耗道源+灵石+灵材，永驻强化体魄四维！</div>
+        <div class="cycle-ribbon">炉铸炼器：耗道源+${curName}+灵材，永驻强化体魄四维！${hidForge > 0 ? `（尚有 ${hidForge} 件高阶器方待晋升后解锁）` : ""}</div>
         <div class="card-grid-2">
-          ${BMYL.Constants.FORGE_RECIPES.map(r => {
+          ${shownForge.map(r => {
             const done = s.forgedItems.includes(r.id);
-            const matName = BMYL.Catalog.items[r.mat].name;
+            const matName = (BMYL.Catalog.items[r.mat] || {}).name || r.mat;
             return `<div class="craft-card">
               <strong>${r.name} <span class="tag-pill gold">${r.tier}</span></strong>
               <small>${r.desc}</small>
-              <small style="color:var(--qi-bright);">道源${r.ess} · 石${r.stones} · ${matName}×${r.matQty}</small>
+              <small style="color:var(--qi-bright);">道源${r.ess} · ${curName}${r.stones} · ${matName}×${r.matQty}</small>
               <div class="craft-foot">
                 <small>${done ? "已铸成" : "未铸"}</small>
                 <button class="jade-btn sm primary" data-forge="${r.id}" ${done ? "disabled" : ""}>${done ? "已成" : "炉铸"}</button>
@@ -347,11 +360,12 @@ BMYL.RenderScenes = {
           ${BMYL.Catalog.FLAMES.filter(f => f.id !== "HY-12").map(f => {
             const owned = s.flames.includes(f.id);
             const fused = (s.fusedFlames || []).includes(f.id);
+            const revealed = owned || s.chapter >= (f.ch - 1);
             return `<div class="craft-card" style="opacity:${owned ? 1 : 0.48};">
-              <strong>${f.name} <span class="tag-pill ember">${f.kind}</span></strong>
-              <small>${f.spiritName ? `化形：${f.spiritName} · ` : ""}${f.desc}</small>
+              <strong>${revealed ? f.name : "🔒 未现世异火"} <span class="tag-pill ember">${revealed ? f.kind : "机缘未至"}</span></strong>
+              <small>${revealed ? `${f.spiritName ? `化形：${f.spiritName} · ` : ""}${f.desc}` : "随游历四界与主线推进逐步显露真名。"}</small>
               <div class="craft-foot">
-                <small>${fused ? "已融主修" : owned ? "已收服" : `Ch${f.ch}线索`}</small>
+                <small>${fused ? "已融主修" : owned ? "已收服" : revealed ? `Ch${f.ch}线索` : "未解锁"}</small>
                 <button class="jade-btn sm primary" data-fuse-flame="${f.id}" ${(!owned || fused) ? "disabled" : ""}>${fused ? "已融" : "融火进化"}</button>
               </div>
             </div>`;
@@ -385,9 +399,10 @@ BMYL.RenderScenes = {
           <button class="jade-btn sm" data-salvage="${info.id}">炉解</button>
         </div>`).join("") : `<p style="color:var(--text-dim);">暂无可炉解之物。</p>`;
     } else {
+      const curName = BMYL.Constants.getCurrencyName(s.level);
       bodyHtml = `
         <div class="item-card-row">
-          <div><strong>温炉修壁（${s.furnace.wall}/${fTier.maxWall}）</strong><small>耗粗灵铁×2+灵石×1 → 耐久+${fTier.warmGain}</small></div>
+          <div><strong>温炉修壁（${s.furnace.wall}/${fTier.maxWall}）</strong><small>耗粗灵铁×2+${curName}×1 → 耐久+${fTier.warmGain}</small></div>
           <button class="jade-btn sm primary" id="btn-do-warm">温炉</button>
         </div>
         ${BMYL.Story.SEAL_PAGES.map(p => {
@@ -500,6 +515,7 @@ BMYL.RenderScenes = {
   estate(app) {
     const s = app.state;
     const host = document.getElementById("view-estate");
+    const curName = BMYL.Constants.getCurrencyName(s.level);
     const sectInfo = BMYL.Constants.SECT_TIERS.find(t => t.key === s.sect.tierKey) || BMYL.Constants.SECT_TIERS[0];
     host.innerHTML = `
       <div class="estate-layout">
@@ -512,7 +528,7 @@ BMYL.RenderScenes = {
           <div class="th-metric"><small>宗门/香火</small><strong>${sectInfo.name} · ${BMYL.Math.getIncenseMul(s)}×</strong></div>
         </div>
         ${s.sect.unlocked ? `<div class="item-card-row" style="margin-bottom:8px;">
-          <div><strong>护山祭灵 ${s.sect.spiritLv || 1} 阶 · 香火愿力 ${s.sect.incense || 0} · 职位【${s.sect.role || "杂役"}】</strong><small>耗太清炉灰×2 + 灵石×${15 * (s.sect.spiritLv || 1)} 供奉祭灵；香火达标可晋升宗门职位提高分成！</small></div>
+          <div><strong>护山祭灵 ${s.sect.spiritLv || 1} 阶 · 香火愿力 ${s.sect.incense || 0} · 职位【${s.sect.role || "杂役"}】</strong><small>耗太清炉灰×2 + ${curName}×${15 * (s.sect.spiritLv || 1)} 供奉祭灵；香火达标可晋升宗门职位提高分成！</small></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="jade-btn sm" id="btn-recruit-disc">招收弟子(18)</button>
             <button class="jade-btn sm" id="btn-promote-role">晋升职位</button>
@@ -535,14 +551,14 @@ BMYL.RenderScenes = {
         <div class="facility-grid">
           ${BMYL.Constants.FACILITIES.map(f => {
             const lv = s.estate.facilities[f.key] || 0;
-            const unlocked = s.estate.unlocked || s.chapter >= f.unlockCh || lv > 0;
+            const unlocked = s.estate.unlocked || s.chapter >= f.unlockCh;
             const cost = f.costBase * (lv + 1);
             return `<div class="facility-card ${unlocked ? "" : "locked"}">
               <div class="fac-head"><strong>${f.name}</strong><span class="tag-pill gold">${"★".repeat(lv)}${"☆".repeat(f.maxLv - lv)}</span></div>
               <p class="fac-desc">${f.desc}</p>
               <div class="fac-footer">
-                <small style="color:var(--text-dim);">${unlocked ? (lv >= f.maxLv ? "已满级" : `${cost}灵石`) : `Ch${f.unlockCh}开启`}</small>
-                ${unlocked && lv < f.maxLv ? `<button class="jade-btn sm" data-upfac="${f.key}" data-cost="${cost}" ${s.stones < cost ? "disabled" : ""}>升级</button>` : ""}
+                <small style="color:var(--text-dim);">${unlocked ? (lv >= f.maxLv ? "已满级" : `${cost}${curName}`) : `Ch${f.unlockCh}开启`}</small>
+                ${unlocked && lv < f.maxLv ? `<button class="jade-btn sm" data-upfac="${f.key}" ${s.stones < cost ? "disabled" : ""}>升级</button>` : ""}
               </div>
             </div>`;
           }).join("")}
@@ -571,34 +587,40 @@ BMYL.RenderScenes = {
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
     });
     host.querySelectorAll("[data-upfac]").forEach(b => b.addEventListener("click", () => {
-      const cost = +b.dataset.cost; if (s.stones < cost) return;
-      s.stones -= cost; s.estate.facilities[b.dataset.upfac] = (s.estate.facilities[b.dataset.upfac] || 0) + 1;
-      BMYL.Audio.seal(); app.renderAll();
+      const res = BMYL.Turn.upgradeFacility(s, b.dataset.upfac);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
     }));
   },
 
   map(app) {
     const s = app.state;
     const host = document.getElementById("view-map");
+    const pOrder = BMYL.Constants.getWorldOrder(BMYL.Constants.getWorldForLevel(s.level));
     const locs = BMYL.Constants.LOCATIONS;
     const selLoc = locs.find(l => l.id === (app.selectedMapLoc || s.location)) || locs[0];
-    const lines = locs.slice(0, -1).map((l, i) => `<line x1="${l.x}%" y1="${l.y}%" x2="${locs[i + 1].x}%" y2="${locs[i + 1].y}%" stroke="rgba(230,179,85,0.28)" stroke-width="1.5" stroke-dasharray="4 4"/>`).join("");
+    const selKnown = s.mode === "sandbox" || BMYL.Constants.getWorldOrder(selLoc.realm) <= pOrder || s.chapter >= selLoc.unlockCh - 1;
+    const visibleLocs = locs.filter(l => s.mode === "sandbox" || BMYL.Constants.getWorldOrder(l.realm) <= pOrder || s.chapter >= l.unlockCh - 1);
+    const lines = visibleLocs.slice(0, -1).map((l, i) => `<line x1="${l.x}%" y1="${l.y}%" x2="${visibleLocs[i + 1].x}%" y2="${visibleLocs[i + 1].y}%" stroke="rgba(230,179,85,0.28)" stroke-width="1.5" stroke-dasharray="4 4"/>`).join("");
     host.innerHTML = `
       <div class="map-canvas-box">
         <svg class="map-lines-svg">${lines}</svg>
         ${locs.map(l => {
-          const unlocked = s.mode === "sandbox" || s.chapter >= l.unlockCh;
-          return `<div class="map-node ${l.id === s.location ? "current" : ""} ${!unlocked ? "locked" : ""}" style="left:${l.x}%;top:${l.y}%;" data-loc="${l.id}">
-            <strong>${l.name}</strong><small>${l.realm} · 灵机${l.qi}×</small>
+          const unlocked = s.mode === "sandbox" || (s.chapter >= l.unlockCh && BMYL.Constants.getWorldOrder(l.realm) <= pOrder);
+          const known = s.mode === "sandbox" || BMYL.Constants.getWorldOrder(l.realm) <= pOrder || s.chapter >= l.unlockCh - 1;
+          return `<div class="map-node ${l.id === s.location ? "current" : ""} ${!unlocked ? "locked" : ""}" style="left:${l.x}%;top:${l.y}%;${known ? "" : "opacity:0.28;"}" data-loc="${l.id}">
+            <strong>${known ? l.name : "🔒 未知界域"}</strong><small>${known ? `${l.realm} · 灵机${l.qi}×` : "未踏入"}</small>
           </div>`;
         }).join("")}
       </div>
       <div class="map-detail-bar">
-        <div><strong style="font-family:var(--font-title);color:var(--gold-bright);">${selLoc.realm} · ${selLoc.name}</strong><div style="font-size:11px;color:var(--text-sub);">${selLoc.desc}</div></div>
-        ${selLoc.id !== s.location ? `<button class="jade-btn primary sm" id="btn-travel-loc" ${(s.mode === "canon" && s.chapter < selLoc.unlockCh) ? "disabled" : ""}>赶路前往（10天）</button>` : `<span class="tag-pill jade">当前所在</span>`}
+        <div><strong style="font-family:var(--font-title);color:var(--gold-bright);">${selKnown ? `${selLoc.realm} · ${selLoc.name}` : "🔒 未知界域"}</strong><div style="font-size:11px;color:var(--text-sub);">${selKnown ? selLoc.desc : "修为与剧情尚未踏足此界，飞升或推进主线后逐步显露！"}</div></div>
+        ${selLoc.id !== s.location ? `<button class="jade-btn primary sm" id="btn-travel-loc" ${(s.mode === "canon" && (s.chapter < selLoc.unlockCh || BMYL.Constants.getWorldOrder(selLoc.realm) > pOrder)) ? "disabled" : ""}>赶路前往（10天）</button>` : `<span class="tag-pill jade">当前所在</span>`}
       </div>`;
     host.querySelectorAll("[data-loc]").forEach(el => el.addEventListener("click", () => { app.selectedMapLoc = el.dataset.loc; this.map(app); }));
     document.getElementById("btn-travel-loc")?.addEventListener("click", () => {
+      if (s.mode === "canon" && (s.chapter < selLoc.unlockCh || BMYL.Constants.getWorldOrder(selLoc.realm) > pOrder)) {
+        app.toast("界域未通，暂不可前往！", "bad"); return;
+      }
       s.location = selLoc.id; BMYL.Turn.advanceDays(s, 10, false);
       app.toast(`抵达 ${selLoc.name}`, "good"); app.renderAll();
     });
@@ -620,11 +642,21 @@ BMYL.RenderScenes = {
         <div class="party-grid">
           ${BMYL.Story.COMPANIONS.map(c => {
             const joined = s.companions.includes(c.id);
+            const revealed = joined || s.chapter >= c.joinCh - 1;
             const q = (BMYL.CompanionQuests || {})[c.id];
             const stg = (s.compStage && s.compStage[c.id]) || 0;
             const nextStg = q && q.stages[stg];
             const curName = BMYL.Constants.getCurrencyName(s.level);
-            return `<div class="party-card" style="opacity:${joined ? 1 : 0.52};">
+            if (!revealed) {
+              return `<div class="party-card" style="opacity:0.42;border-style:dashed;">
+                <div class="party-card-head">
+                  <div class="comp-avatar">${BMYL.Icons.avatar("unknown", "#6c7a80", "?")}</div>
+                  <div><strong>🔒 未结识同行者</strong><div style="font-size:10px;color:var(--text-dim);">机缘未至（第${c.joinCh}章后）</div></div>
+                </div>
+                <p class="fac-desc">随境界提升与游历他界逐步相逢。</p>
+              </div>`;
+            }
+            return `<div class="party-card" style="opacity:${joined ? 1 : 0.62};">
               <div class="party-card-head">
                 <div class="comp-avatar">${BMYL.Icons.avatar(c.id, c.color)}</div>
                 <div><strong>${c.name} <span class="tag-pill gold">${stg}/4</span></strong><div style="font-size:10px;color:var(--text-sub);">${c.title}</div></div>
@@ -640,9 +672,12 @@ BMYL.RenderScenes = {
             </div>`;
           }).join("")}
         </div>
-        <h3 style="font-family:var(--font-title);color:var(--gold-bright);">◈ 四灵与奇焰</h3>
+        <h3 style="font-family:var(--font-title);color:var(--gold-bright);">◈ 四灵护道</h3>
         <div class="party-grid">
-          ${BMYL.Catalog.FOUR_SPIRITS.map(sp => `<div class="party-card" style="opacity:${s.spirits.includes(sp.id) ? 1 : 0.45};"><strong>${sp.name}</strong><small style="color:var(--text-sub);">${sp.skill}</small></div>`).join("")}
+          ${BMYL.Catalog.FOUR_SPIRITS.map(sp => {
+            const has = s.spirits.includes(sp.id);
+            return `<div class="party-card" style="opacity:${has ? 1 : 0.42};"><strong>${has ? sp.name : "🔒 未现世古灵"}</strong><small style="color:var(--text-sub);">${has ? sp.skill : "随主线游历灵界/归墟寻回"}</small></div>`;
+          }).join("")}
         </div>
       </div>`;
     host.querySelectorAll("[data-bond]").forEach(b => b.addEventListener("click", () => BMYL.RenderStory.play(app, b.dataset.bond)));

@@ -47,9 +47,32 @@ BMYL.Constants = {
     { key: "shendi",   world: "神界", name: "神帝",     minLv: 231, maxLv: 240, lifespan: 999999999,energy: "天道主宰", color: "#fff8db" }
   ],
 
-  // 三界正统货币与洞府称呼
+  // 三界正统货币、洞府称呼、界域与品阶映射（全项目唯一真源，严禁跨界泄漏！）
   getCurrencyName(lv) { return lv >= 181 ? "神晶" : lv >= 91 ? "仙晶" : "灵石"; },
   getAbodeName(lv)    { return lv >= 181 ? "神国" : lv >= 91 ? "仙府" : lv >= 51 ? "道场" : "洞府"; },
+  getWorldForLevel(lv) {
+    if (lv >= 181) return "神界";
+    if (lv >= 91) return "仙界";
+    if (lv >= 51) return "灵界";
+    return "人界";
+  },
+  getWorldOrder(world) {
+    if (world === "神界") return 4;
+    if (world === "仙界" || world === "归墟") return 3;
+    if (world === "灵界" || world === "地府") return 2;
+    return 1;
+  },
+  getMaxTierForLevel(lv) {
+    if (lv <= 10) return 1;
+    if (lv <= 20) return 2;
+    if (lv <= 30) return 3;
+    if (lv <= 40) return 4;
+    if (lv <= 50) return 5;
+    if (lv <= 70) return 6;
+    if (lv <= 90) return 7;
+    if (lv <= 180) return 8;
+    return 9;
+  },
 
   // 品级 × 品阶双轴（正统修仙口径：下品 → 中品 → 上品 → 极品，品阶越高副作用/丹毒越低！）
   QUALITY_GRADES: [
@@ -253,25 +276,41 @@ BMYL.Constants = {
     { key: "legacy",    name: "传承",   desc: "祖辈留下一口哑巴小炉与半页旧账，刻着极古的八道封纹。" }
   ],
 
-  // 逐步解锁规则（需求 05：绝不能上来全开！）
+  // 逐步解锁规则（全 20 项首页入口严格循序开放，绝不能上来全开！）
   UNLOCK_RULES: [
-    { key: "herb",      name: "采药",   hint: "开局可用" },
-    { key: "rest",      name: "休整",   hint: "开局可用" },
+    { key: "herb",      name: "采药",     hint: "开局可用" },
+    { key: "rest",      name: "休整",     hint: "开局可用" },
+    { key: "quests",    name: "任务中心", hint: "开局可用" },
+    { key: "bag",       name: "储物袋",   hint: "开局可用" },
+    { key: "market",    name: "云梦坊市", hint: "开局可用（仅售当前境界品阶）" },
+    { key: "npcs",      name: "人物志",   hint: "开局可用（仅展示已踏入界域且结识之角色）" },
+    { key: "catalog",   name: "百艺图鉴", hint: "开局可用（随等级激活万宝谱）" },
+    { key: "map",       name: "四界舆图", hint: "开局可用（未知界域暂隐藏）" },
     { key: "cultivate", name: "吐纳修炼", hint: "完成第1章第1幕《雨夜青芜宗》（行动2次）解锁" },
-    { key: "explore",   name: "历练战斗", hint: "完成第1章《丹炉殿的破炉》（行动4次）解锁" },
-    { key: "furnace",   name: "百炼炉台", hint: "获得八封破炉、人炉合一后解锁" },
+    { key: "explore",   name: "历练战斗", hint: "完成第1章《踢炉认主》解锁" },
+    { key: "furnace",   name: "百炼炉台", hint: "完成第1章踢炉滴血认主后解锁" },
+    { key: "garden",    name: "墙角药圃", hint: "完成第1章踢炉滴血认主后解锁" },
+    { key: "gear",      name: "心法灵宝", hint: "获得第2部功法或第1件灵宝后解锁" },
+    { key: "party",     name: "众灵道侣", hint: "第2章结识苏青梧等同伴后解锁" },
+    { key: "valley",    name: "秘境谷",   hint: "晋升 Lv2 或进入第2章后解锁" },
+    { key: "pets",      name: "灵宠进化", hint: "收服第一只灵宠后解锁" },
     { key: "alchemy",   name: "丹印炼丹", hint: "第3章《清序使上山》前后开启" },
     { key: "forge",     name: "炉铸炼器", hint: "第3章开器坊后解锁" },
     { key: "body",      name: "淬体炼体", hint: "第4章《废弃灵祠》悟《百炼锻骨篇》解锁" },
     { key: "estate",    name: "洞府道场", hint: "第6章《丹霞百草》获歇云小院解锁" },
-    { key: "sect",      name: "百炉宗",   hint: "第15章《逆升神界》旧鲸坞开山解锁" }
+    { key: "guild",     name: "丹师公会", hint: "第6章或筑基(Lv11)后解锁" },
+    { key: "auction",   name: "坊市拍卖", hint: "第6章或筑基(Lv11)后解锁" },
+    { key: "pagoda",    name: "炼气塔",   hint: "第8章或 Lv15 后解锁" },
+    { key: "arena",     name: "强榜擂台", hint: "第8章或 Lv15 后解锁" },
+    { key: "sect",      name: "万炉宗",   hint: "第15章旧鲸坞开山立宗后解锁" },
+    { key: "diplomacy", name: "宗门外交", hint: "第15章开山立万炉宗后解锁" }
   ],
 
   FURNACE_TIERS: [
     { key: "fan",  name: "凡炉",      maxPillTier: 3, maxWall: 100, warmGain: 30, slotBase: 1, shieldMul: 3,  shelter: "3人/暖屋",   unlockLv: 1 },
     { key: "ling", name: "灵炉",      maxPillTier: 6, maxWall: 150, warmGain: 45, slotBase: 3, shieldMul: 7,  shelter: "8人/小院级", unlockLv: 31 },
-    { key: "xuan", name: "玄炉",      maxPillTier: 8, maxWall: 220, warmGain: 60, slotBase: 4, shieldMul: 10, shelter: "20人/洞府级", unlockLv: 55 },
-    { key: "tian", name: "天炉·归元", maxPillTier: 9, maxWall: 300, warmGain: 80, slotBase: 5, shieldMul: 14, shelter: "随身洞府",   unlockLv: 84 }
+    { key: "xuan", name: "玄炉",      maxPillTier: 8, maxWall: 220, warmGain: 60, slotBase: 4, shieldMul: 10, shelter: "20人/洞府级", unlockLv: 61 },
+    { key: "tian", name: "天炉·归元", maxPillTier: 9, maxWall: 300, warmGain: 80, slotBase: 5, shieldMul: 14, shelter: "随身洞府",   unlockLv: 141 }
   ],
 
   EIGHT_SEALS: [
@@ -290,7 +329,7 @@ BMYL.Constants = {
     { key: "small",    name: "小宗",             minLv: 55, members: 30,    veinSupply: 200,  wall: 1200, netRef: 150 },
     { key: "mountain", name: "山门",             minLv: 70, members: 150,   veinSupply: 700,  wall: 2000, netRef: 600 },
     { key: "great",    name: "大宗（四界分号）", minLv: 81, members: 1200,  veinSupply: 3000, wall: 3000, netRef: 2500 },
-    { key: "alliance", name: "圣地 · 万炉盟",    minLv: 90, members: 10000, veinSupply: 8000, wall: 9999, netRef: 6000 }
+    { key: "alliance", name: "圣地 · 万炉盟",    minLv: 201, members: 10000, veinSupply: 8000, wall: 9999, netRef: 6000 }
   ],
 
   // 四界一墟 17 处主要地点
@@ -306,16 +345,16 @@ BMYL.Constants = {
     { id: "fuguang",   name: "浮光海 · 鲸落",     realm: "灵界", cls: "realm-spirit",   qi: 2.3,  danger: 3, x: 48, y: 18, unlockCh: 12, desc: "海眼寒泉生寒溟焰，第二灵浮光沉睡于此。" },
     { id: "wanqi",     name: "万契林",            realm: "灵界", cls: "realm-spirit",   qi: 2.4,  danger: 4, x: 70, y: 18, unlockCh: 13, desc: "万兽契修圣地，猎契与护灵两派对峙，祖树契坛连接炼虚道试。" },
     { id: "cange",     name: "天工残阁",          realm: "灵界", cls: "realm-spirit",   qi: 2.2,  danger: 4, x: 62, y: 42, unlockCh: 14, desc: "漂浮于旧界壁残骸的古阁，藏《八封炉图》全卷与界钉图纸。" },
-    { id: "shenhuang", name: "神荒古战场",        realm: "神界", cls: "realm-god",      qi: 3.0,  danger: 4, x: 78, y: 34, unlockCh: 16, desc: "神界界压沉重，归灵派姜砺在此游击；南麓隐有朱明残巢。" },
-    { id: "shouling",  name: "守灵原 · 界缝",     realm: "神界", cls: "realm-god",      qi: 3.2,  danger: 5, x: 86, y: 48, unlockCh: 17, desc: "第三灵磐岳与蚀化檀母之地；底层界缝是父亲沈拙守炉之所。" },
-    { id: "tiangong",  name: "衡光天宫 · 主枢",   realm: "神界", cls: "realm-god",      qi: 3.5,  danger: 5, x: 75, y: 58, unlockCh: 19, desc: "衡钧镇守的天序主枢，重铸界钉、踏入太初之前最后一关。" },
+    { id: "shenhuang", name: "神荒古战场",        realm: "灵界", cls: "realm-spirit",   qi: 3.0,  danger: 4, x: 78, y: 34, unlockCh: 16, desc: "灵界界压沉重古战场，父亲沈拙隐居界缝废炉堆；南麓隐有朱明残巢。" },
+    { id: "shouling",  name: "守灵原 · 界缝",     realm: "灵界", cls: "realm-spirit",   qi: 3.2,  danger: 5, x: 86, y: 48, unlockCh: 17, desc: "第三灵磐岳与蚀化檀母之地；底层界缝是父亲沈拙守炉之所。" },
+    { id: "tiangong",  name: "衡光天宫 · 主枢",   realm: "灵界", cls: "realm-spirit",   qi: 3.5,  danger: 5, x: 75, y: 58, unlockCh: 19, desc: "灵界天序主枢，重铸界钉、逆闯南天界门飞升太初之前最后一关。" },
     { id: "taichu",    name: "太初仙域 · 清尘巷", realm: "仙界", cls: "realm-immortal", qi: 4.5,  danger: 5, x: 86, y: 20, unlockCh: 21, desc: "仙庭底层清尘巷，凡尘香火抗衡纯度天劫。" },
     { id: "wanludian", name: "万炉殿",            realm: "仙界", cls: "realm-immortal", qi: 4.8,  danger: 5, x: 91, y: 60, unlockCh: 22, desc: "仙庭以炼界炉抽灵之地；顶层隐有日炉残室（太阳真火）。" },
     { id: "youming",   name: "幽冥地府 · 忘川",   realm: "灵界", cls: "realm-ruin",     qi: 2.0,  danger: 4, x: 54, y: 36, unlockCh: 17, desc: "鬼门关、黑白无常、崔判官生死簿所在，渡劫散仙与救魂暗线。" },
     { id: "wuzhuang",  name: "五庄观 · 人参果园", realm: "仙界", cls: "realm-immortal", qi: 4.2,  danger: 4, x: 78, y: 12, unlockCh: 25, desc: "镇元子隐世道场，以太清净蚀灰救活果树获赠草还丹。" },
     { id: "yaochi",    name: "瑶池 · 蟠桃园",     realm: "仙界", cls: "realm-immortal", qi: 4.6,  danger: 4, x: 92, y: 12, unlockCh: 26, desc: "西王母仙园，三/六/九千年蟠桃助重塑老君仙尊躯体。" },
     { id: "shenyu",    name: "诸天神域 · 神墓",   realm: "神界", cls: "realm-god",      qi: 5.5,  danger: 5, x: 92, y: 42, unlockCh: 31, desc: "归灵古神族与荒古神墓所在，香火凝神国直逼晦天神庭！" },
-    { id: "huitian",   name: "晦天神庭 · 裂口",   realm: "神界", cls: "realm-god",      qi: 6.2,  danger: 5, x: 94, y: 74, unlockCh: 38, desc: "万古幕后黑手晦天神帝盘踞之地，补全《炉谱》终战舞台！" },
+    { id: "huitian",   name: "晦天神庭 · 裂口",   realm: "神界", cls: "realm-god",      qi: 6.2,  danger: 5, x: 94, y: 74, unlockCh: 35, desc: "万古幕后黑手晦天神帝盘踞之地，补全《炉谱》终战舞台！" },
     { id: "guixu",     name: "归墟炉心",          realm: "归墟", cls: "realm-ruin",     qi: 0.7,  danger: 5, x: 82, y: 78, unlockCh: 23, desc: "废灵与蚀海汇聚之地，第四灵墟莲归位、八印全亮之所；炉解收益+50%。" }
   ],
 

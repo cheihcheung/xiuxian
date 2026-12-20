@@ -140,10 +140,10 @@ BMYL.State = (function () {
       // 卷一核心：30天交丹之约（实时倒计时 + 双抉择）
       pact: { active: false, name: "三十日交丹之约", daysLeft: 30, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null },
 
-      // 极境神识 & 精神力意境（卷二化凡悟道后凝成 domain）
+      // 极境神识 & 神念意境（卷二化凡悟道后凝成 domain）
       spiritAttack: { extremeUnlocked: false, domain: null, extremeWarnCount: 0, huafanDone: false },
 
-      // 吞火进化主修已融化的火焰列表 & 丹师公会品阶（精神力定品）
+      // 吞火进化主修已融化的火焰列表 & 丹师公会品阶（神念定品）
       fusedFlames: [],
       alchemistRank: 0,
       valleyRuns: {},
@@ -160,11 +160,11 @@ BMYL.State = (function () {
       equippedTreasures: [],
       npcState: {},
       diplomacy: {
-        danxia: { name: "丹霞谷", rel: 0, allied: false, desc: "人界炼丹大宗，盛产灵草与丹方" },
-        tianxu: { name: "天序院", rel: -20, allied: false, desc: "巡查纯脉、收取供奉的冷面强宗" },
-        wanqi:  { name: "万契林", rel: 10, allied: false, desc: "灵兽与归灵契修聚集的古老山门" },
-        tiangong:{ name: "天工阁", rel: 5, allied: false, desc: "炼器阵法绝艺宗门，善修古炉界钉" },
-        huitian:{ name: "晦天哨站", rel: -50, allied: false, desc: "神界黑手下界暗桩，可讨伐掠夺" }
+        danxia:   { name: "丹霞谷",   world: "人界", minCh: 6,  minLv: 11,  rel: 0,   allied: false, tradeCd: 0, raidCd: 0, desc: "人界炼丹大宗，盛产灵草与丹方" },
+        tianxu:   { name: "天序院",   world: "人界", minCh: 10, minLv: 31,  rel: -20, allied: false, tradeCd: 0, raidCd: 0, desc: "巡查纯脉、收取供奉的冷面强宗" },
+        wanqi:    { name: "万契林",   world: "灵界", minCh: 13, minLv: 56,  rel: 10,  allied: false, tradeCd: 0, raidCd: 0, desc: "灵界灵兽与归灵契修聚集的古老山门" },
+        tiangong: { name: "天工阁",   world: "灵界", minCh: 14, minLv: 60,  rel: 5,   allied: false, tradeCd: 0, raidCd: 0, desc: "灵界炼器阵法绝艺宗门，善修古炉界钉" },
+        huitian:  { name: "晦天哨站", world: "神界", minCh: 31, minLv: 181, rel: -50, allied: false, tradeCd: 0, raidCd: 0, desc: "神界黑手前哨暗桩，踏入神界后方可讨伐" }
       },
       extraEventsDone: [],
 
@@ -211,7 +211,7 @@ BMYL.State = (function () {
         wall: 100,
         wallMax: 100,
         lastNet: 16.7,
-        facilities: { array: 1, farm: 1, alchemy: 1, forge: 0, talisman: 0, body: 0, pet: 0, kitchen: 1, ledger: 1 }
+        facilities: { array: 0, farm: 0, alchemy: 0, forge: 0, talisman: 0, body: 0, pet: 0, kitchen: 0, ledger: 0 }
       },
 
       sect: { unlocked: false, tierKey: "hut", members: 6, wallDur: 200, incense: 0, spiritLv: 1, role: "杂役" },
@@ -276,7 +276,7 @@ BMYL.State = (function () {
       s.stones += Math.round((legacy.stones || 0) * 0.2);
       s.ess += Math.round((legacy.ess || 0) * 0.2);
       s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 2;
-      addLog(s, `前世遗泽觉醒：承袭「${legacy.name}」的两成灵石/源质与悟性+3！`, "epic");
+      addLog(s, `前世遗泽觉醒：承袭「${legacy.name}」的两成资财、道源与悟性+3！`, "epic");
       recordChronicle(s, "传承", `承袭前世「${legacy.name}」遗泽。`);
     }
 
@@ -369,13 +369,28 @@ BMYL.State = (function () {
     }
     if (!Array.isArray(s.ownedTreasures)) s.ownedTreasures = [...(s.forgedItems || [])];
     if (!s.npcState) s.npcState = {};
-    if (!s.diplomacy) s.diplomacy = {
-      danxia: { name: "丹霞谷", rel: 0, allied: false, desc: "人界炼丹大宗，盛产灵草与丹方" },
-      tianxu: { name: "天序院", rel: -20, allied: false, desc: "巡查纯脉、收取供奉的冷面强宗" },
-      wanqi:  { name: "万契林", rel: 10, allied: false, desc: "灵兽与归灵契修聚集的古老山门" },
-      tiangong:{ name: "天工阁", rel: 5, allied: false, desc: "炼器阵法绝艺宗门，善修古炉界钉" },
-      huitian:{ name: "晦天哨站", rel: -50, allied: false, desc: "神界黑手下界暗桩，可讨伐掠夺" }
+    const defaultDip = {
+      danxia:   { name: "丹霞谷",   world: "人界", minCh: 6,  minLv: 11,  rel: 0,   allied: false, tradeCd: 0, raidCd: 0, desc: "人界炼丹大宗，盛产灵草与丹方" },
+      tianxu:   { name: "天序院",   world: "人界", minCh: 10, minLv: 31,  rel: -20, allied: false, tradeCd: 0, raidCd: 0, desc: "巡查纯脉、收取供奉的冷面强宗" },
+      wanqi:    { name: "万契林",   world: "灵界", minCh: 13, minLv: 56,  rel: 10,  allied: false, tradeCd: 0, raidCd: 0, desc: "灵界灵兽与归灵契修聚集的古老山门" },
+      tiangong: { name: "天工阁",   world: "灵界", minCh: 14, minLv: 60,  rel: 5,   allied: false, tradeCd: 0, raidCd: 0, desc: "灵界炼器阵法绝艺宗门，善修古炉界钉" },
+      huitian:  { name: "晦天哨站", world: "神界", minCh: 31, minLv: 181, rel: -50, allied: false, tradeCd: 0, raidCd: 0, desc: "神界黑手前哨暗桩，踏入神界后方可讨伐" }
     };
+    if (!s.diplomacy) s.diplomacy = defaultDip;
+    else {
+      Object.entries(defaultDip).forEach(([k, def]) => {
+        if (!s.diplomacy[k]) s.diplomacy[k] = Object.assign({}, def);
+        else {
+          s.diplomacy[k].world = def.world;
+          s.diplomacy[k].minCh = def.minCh;
+          s.diplomacy[k].minLv = def.minLv;
+          s.diplomacy[k].desc = def.desc;
+          if (typeof s.diplomacy[k].tradeCd !== "number") s.diplomacy[k].tradeCd = 0;
+          if (typeof s.diplomacy[k].raidCd !== "number") s.diplomacy[k].raidCd = 0;
+        }
+      });
+    }
+    if (!s.craftedRecipes) s.craftedRecipes = {};
     if (!Array.isArray(s.extraEventsDone)) s.extraEventsDone = [];
     return s;
   }

@@ -47,19 +47,19 @@ BMYL.Events = {
         { text: "收好贴身存放", tag: "护+0.2｜心魔-8", eff: { demon: -8, dao: { 护: 0.2 } } },
         { text: "细查信纸上的水渍地址", tag: "问+0.2｜修为+30", eff: { exp: 30, dao: { 问: 0.2 } } }
       ] },
-    { id: "EVT-08", tier: "small", realm: "any", title: "苏青梧熬夜改方",
+    { id: "EVT-08", tier: "small", realm: "any", minCh: 2, reqComp: "su", title: "苏青梧熬夜改方",
       text: "天快亮时丹房灯还亮着，苏青梧趴在案上睡着了，手边堆着十几种配伍草稿。",
       options: [
         { text: "给她披上外衫煮碗灵茶", tag: "护+0.2｜心情+8", eff: { mood: 8, dao: { 护: 0.2 } } },
         { text: "默默收拾药渣入灰堆", tag: "回元灰+1｜容+0.1", eff: { items: { "HUI-01": 1 }, dao: { 容: 0.1 } } }
       ] },
-    { id: "EVT-09", tier: "small", realm: "any", title: "白阿离擦拭百机匣",
+    { id: "EVT-09", tier: "small", realm: "any", minCh: 2, reqComp: "bai", title: "白阿离擦拭百机匣",
       text: "院中传来咔哒咔哒的机括声，白阿离正在给一只新做的机关小雀调校弹簧。",
       options: [
         { text: "帮她配一点粗灵铁", tag: "炉材-1｜道源+6｜修为+20", eff: { items: { "CAI-001": -1 }, ess: 6, exp: 20 } },
         { text: "请她演示拉桥机括", tag: "问+0.2｜悟性+1", eff: { insight: 1, dao: { 问: 0.2 } } }
       ] },
-    { id: "EVT-10", tier: "small", realm: "any", title: "桑禾与红绳",
+    { id: "EVT-10", tier: "small", realm: "any", minCh: 2, reqComp: "sang", title: "桑禾与红绳",
       text: "桑禾坐在门槛上编新的祈福红绳，说哪怕远离青芜坞，也要记得赤檀的颜色。",
       options: [
         { text: "一起编一条系在门环", tag: "容+0.2｜灵愿+2", eff: { wish: 2, dao: { 容: 0.2 } } },
@@ -77,7 +77,7 @@ BMYL.Events = {
         { text: "捞回器坊备用", tag: "炉材+2｜道源+8", eff: { items: { "CAI-001": 2 }, ess: 8 } },
         { text: "把小蟹海贝放回潮滩", tag: "容+0.2｜灵愿+2", eff: { wish: 2, dao: { 容: 0.2 } } }
       ] },
-    { id: "EVT-13", tier: "small", realm: "神界", title: "古战场残甲呜咽",
+    { id: "EVT-13", tier: "small", realm: "灵界", minCh: 16, title: "古战场残甲呜咽",
       text: "夜风掠过断矛与残甲，发出类似叹息的低响，似有旧魂不愿散去。",
       options: [
         { text: "点一炷安魂香默哀", tag: "功德+1｜灵愿+4", eff: { merit: 1, wish: 4 } },
@@ -140,7 +140,7 @@ BMYL.Events = {
         { text: "接下修炉零活", tag: "灵石+45｜道源+15", eff: { stones: 45, ess: 15 } },
         { text: "换取寒髓草一株", tag: "寒髓草+1", eff: { items: { "CAO-025": 1 } } }
       ] },
-    { id: "EVT-23", tier: "opportunity", realm: "神界", title: "归灵派暗哨送粮",
+    { id: "EVT-23", tier: "opportunity", realm: "灵界", minCh: 16, title: "归灵派暗哨送粮",
       text: "姜砺派来的斥候留下一包朱明火枣与一份巡逻路线图。",
       options: [
         { text: "收下火枣", tag: "朱明火枣+1｜修为+120", eff: { items: { "CAO-041": 1 }, exp: 120 } },

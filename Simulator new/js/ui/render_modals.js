@@ -51,6 +51,7 @@ BMYL.RenderModals = {
   // 卷一核心：三十日交丹之约双抉择弹窗
   openPactChoice(app) {
     const s = app.state;
+    const curName = BMYL.Constants.getCurrencyName(s.level);
     const need = s.pact.targetQty || 10;
     const have = s.items[s.pact.targetItem] || 0;
     this.open(`
@@ -58,9 +59,9 @@ BMYL.RenderModals = {
       <div class="modal-body">
         <div class="modal-story-text">周衍带执事上门逼债，索要 <strong>${need} 枚回春丹</strong>（你当前持有 <strong>${have}</strong> 枚）。\n\n此刻决定青芜宗命运，也决定你的财露风险：</div>
         <div class="modal-choices">
-          <button class="event-choice-btn" data-pact="face" ${have < need ? "disabled" : ""}><strong>当众拍出丹纹极品狠打脸！</strong><small>耗丹×${need} · 声望+30 · 灵石+30 · 财露+35（小心截杀！）</small></button>
-          <button class="event-choice-btn" data-pact="hide" ${have < need ? "disabled" : ""}><strong>只交上品丹藏拙过关</strong><small>耗丹×${need} · 灵石+12 · 财露仅+6（稳妥潜伏）</small></button>
-          <button class="event-choice-btn" data-pact="pay"><strong>暂缺丹药 · 忍痛赔灵石保山门</strong><small>赔最多18灵石 · 卧薪尝胆</small></button>
+          <button class="event-choice-btn" data-pact="face" ${have < need ? "disabled" : ""}><strong>当众拍出丹纹极品狠打脸！</strong><small>耗丹×${need} · 声望+30 · ${curName}+30 · 财露+35（小心截杀！）</small></button>
+          <button class="event-choice-btn" data-pact="hide" ${have < need ? "disabled" : ""}><strong>只交上品丹藏拙过关</strong><small>耗丹×${need} · ${curName}+12 · 财露仅+6（稳妥潜伏）</small></button>
+          <button class="event-choice-btn" data-pact="pay"><strong>暂缺丹药 · 忍痛赔${curName}保山门</strong><small>赔最多18${curName} · 卧薪尝胆</small></button>
         </div>
       </div>`);
     document.querySelectorAll("[data-pact]").forEach(btn => btn.addEventListener("click", () => {
@@ -152,24 +153,29 @@ BMYL.RenderModals = {
 
   openMarket(app) {
     const s = app.state;
-    const maxTier = Math.min(9, Math.max(2, Math.ceil(s.level / 10) + 1));
+    const curName = BMYL.Constants.getCurrencyName(s.level);
+    const maxTier = BMYL.Constants.getMaxTierForLevel(s.level);
     const tab = this.marketTab || "buy";
-    const tFilt = this.marketTier || 1;
+    const tFilt = Math.min(maxTier, this.marketTier || 1);
     let body = "";
     if (tab === "grand" && BMYL.GrandLibrary) {
       const gl = BMYL.GrandLibrary;
       const gCat = this.grandCat || "herb";
-      const gRank = this.grandRank || 1;
+      const rankOpen = (r) => gl.query({ cat: gCat, rank: r, qual: -1, maxLv: s.level, limit: 1 }).length > 0;
+      let gRank = this.grandRank || 1;
+      if (!rankOpen(gRank)) gRank = 1;
       const gQual = typeof this.grandQual === "number" ? this.grandQual : -1;
       const list = gl.query({ cat: gCat, rank: gRank, qual: gQual, maxLv: s.level, limit: 40 });
-      const curName = BMYL.Constants.getCurrencyName(s.level);
       body = `
         <p style="font-size:12.5px;color:var(--text-sub);">万宝阁仅售当前境界（Lv${s.level}）已激活之物（总库 <strong>${gl.total}</strong> 件，已激活 <strong>${gl.countUnlocked(s.level)}</strong> 件）！</p>
         <div class="filter-pills">
           ${gl.CATS.map(c => `<button class="filter-pill ${gCat === c.key ? "active" : ""}" data-gcat="${c.key}">${c.label}</button>`).join("")}
         </div>
         <div class="filter-pills">
-          ${[1,2,3,4,5,6,7,8,9].map(r => `<button class="filter-pill ${gRank === r ? "active" : ""}" data-grank="${r}">${gl.RANKS[r]}</button>`).join("")}
+          ${[1,2,3,4,5,6,7,8,9].map(r => {
+            const okR = rankOpen(r);
+            return `<button class="filter-pill ${gRank === r ? "active" : ""}" data-grank="${r}" ${okR ? "" : "disabled"} style="${okR ? "" : "opacity:0.4;"}">${okR ? "" : "🔒"}${gl.RANKS[r]}</button>`;
+          }).join("")}
           <button class="filter-pill ${gQual === -1 ? "active" : ""}" data-gqual="-1">全品质</button>
           ${gl.QUALS.map((q, qi) => `<button class="filter-pill ${gQual === qi ? "active" : ""}" data-gqual="${qi}">${q}</button>`).join("")}
         </div>
@@ -182,38 +188,35 @@ BMYL.RenderModals = {
             </div>`).join("") : `<p style="color:var(--text-dim);">当前等级尚无此品阶/品质已激活商品，升级后自动解锁！</p>`}
         </div>`;
     } else if (tab === "techs") {
-      const list = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).filter(t => (t.price || 0) > 0 && (t.rank || 1) <= maxTier + 1);
-      const curName = BMYL.Constants.getCurrencyName(s.level);
-      body = `<p style="font-size:13px;color:var(--text-sub);">按<strong>品阶（一品→九品）× 品质（下/中/上/极品）</strong>出售，购得后方可在【心法灵宝】装配！</p>
+      const list = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).filter(t => (t.price || 0) > 0 && (t.rank || 1) <= maxTier);
+      body = `<p style="font-size:13px;color:var(--text-sub);">当前境界开放至 <strong>${maxTier} 品</strong>功法（品阶×品质），购得后方可在【心法灵宝】装配！</p>
         <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
-          ${list.map(t => {
+          ${list.length ? list.map(t => {
             const owned = (s.ownedTechs || []).includes(t.id);
             return `<div class="craft-card" style="opacity:${owned ? 0.58 : 1};">
               <strong>${t.name} <span class="tag-pill gold">${t.rankLabel}·${t.quality}</span></strong>
-              <small>${t.kind} · ${t.desc}</small>
+              <small>${t.kind} · ${(t.desc || "").replace(/\{name\}/g, s.name)}</small>
               <div class="craft-foot"><small>${t.price} ${curName}</small><button class="jade-btn sm primary" data-buy-tech="${t.id}" ${(owned || s.stones < t.price) ? "disabled" : ""}>${owned ? "已习得" : "购入"}</button></div>
             </div>`;
-          }).join("")}
+          }).join("") : `<p style="color:var(--text-dim);">暂无此境界可购功法。</p>`}
         </div>`;
     } else if (tab === "treasures") {
-      const list = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).filter(t => (t.rank || 1) <= maxTier + 1);
-      const curName = BMYL.Constants.getCurrencyName(s.level);
-      body = `<p style="font-size:13px;color:var(--text-sub);">购得灵宝后可穿戴生效，亦可于炉台「炉铸炼器」自锻！</p>
+      const list = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).filter(t => (t.rank || 1) <= maxTier);
+      body = `<p style="font-size:13px;color:var(--text-sub);">当前境界开放至 <strong>${maxTier} 品</strong>法器灵宝，购得后可穿戴生效，亦可炉铸自锻！</p>
         <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
-          ${list.map(t => {
+          ${list.length ? list.map(t => {
             const owned = (s.ownedTreasures || []).includes(t.id);
             return `<div class="craft-card" style="opacity:${owned ? 0.58 : 1};">
               <strong>${t.name} <span class="tag-pill cyan">${t.rankLabel}·${t.quality}</span></strong>
               <small>${t.desc}</small>
               <div class="craft-foot"><small>${t.price} ${curName}</small><button class="jade-btn sm primary" data-buy-tr="${t.id}" ${(owned || s.stones < t.price) ? "disabled" : ""}>${owned ? "已拥有" : "购入"}</button></div>
             </div>`;
-          }).join("")}
+          }).join("") : `<p style="color:var(--text-dim);">暂无此境界可购法器。</p>`}
         </div>`;
     } else if (tab === "scrolls") {
-      const allSc = Object.values(BMYL.Catalog.SCROLLS || {}).filter(sc => (sc.tier || 1) <= maxTier + 1);
-      const curName = BMYL.Constants.getCurrencyName(s.level);
+      const allSc = Object.values(BMYL.Catalog.SCROLLS || {}).filter(sc => (sc.tier || 1) <= maxTier);
       body = `
-        <p style="font-size:11.5px;color:var(--text-sub);">参悟玉简永久掌握对应丹方 / 符方 / 阵图，并提升神魂+1！当前已悟 <strong>${(s.unlockedRecipes || []).length}</strong> 部。</p>
+        <p style="font-size:11.5px;color:var(--text-sub);">当前境界开放至 <strong>${maxTier} 阶</strong>玉简，参悟永久掌握丹方/符方/阵图并提升神魂+1！当前已悟 <strong>${(s.unlockedRecipes || []).length}</strong> 部。</p>
         <div class="card-grid-2" style="max-height:300px;overflow-y:auto;">
           ${allSc.slice(0, 36).map(sc => {
             const done = (s.unlockedRecipes || []).includes(sc.targetId);
@@ -240,7 +243,7 @@ BMYL.RenderModals = {
               <strong>${it.name} <span class="tag-pill gold">${it.grade || "下~极品"}</span></strong>
               <small>${(it.desc || "").slice(0, 44)}</small>
               <div class="craft-foot">
-                <small>${p} 灵石｜有 ${s.items[it.id] || 0}</small>
+                <small>${p} ${curName}｜有 ${s.items[it.id] || 0}</small>
                 <button class="jade-btn sm primary" data-buy-id="${it.id}" ${s.stones < p ? "disabled" : ""}>购买</button>
               </div>
             </div>`;
@@ -255,7 +258,7 @@ BMYL.RenderModals = {
             <strong>${info.name} <span class="tag-pill">×${q}</span></strong>
             <small>${info.tier || 1}阶 · ${info.grade || "下~极品"}</small>
             <div class="craft-foot">
-              <small>回收 ${sellP} 灵石</small>
+              <small>回收 ${sellP} ${curName}</small>
               <button class="jade-btn sm" data-sell-id="${id}">出售×1</button>
             </div>
           </div>`;
@@ -263,7 +266,7 @@ BMYL.RenderModals = {
       </div>` : `<p style="color:var(--text-dim);">暂无可售之物。</p>`;
     }
     this.open(`
-      <div class="modal-head"><h3>⚖️ 云梦坊市 · 灵石 ${s.stones}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>⚖️ 云梦坊市 · ${curName} ${s.stones}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="filter-pills">
           <button class="filter-pill ${tab === "buy" ? "active" : ""}" data-mtab="buy">采购物资</button>
@@ -309,6 +312,7 @@ BMYL.RenderModals = {
   // 丹师公会认证（神念定品！）
   openAlchemistGuild(app) {
     const s = app.state;
+    const curName = BMYL.Constants.getCurrencyName(s.level);
     this.open(`
       <div class="modal-head"><h3>🏛️ 丹师公会 · 当前 ${s.alchemistRank ? `${s.alchemistRank}品` : "未认证"}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
@@ -318,7 +322,7 @@ BMYL.RenderModals = {
             const done = (s.alchemistRank || 0) >= r.rank;
             const locked = r.rank > (s.alchemistRank || 0) + 1;
             return `<div class="craft-card" style="opacity:${locked ? 0.55 : 1};">
-              <strong>${r.name} <span class="tag-pill gold">${r.stonesFee}灵石</span></strong>
+              <strong>${r.name} <span class="tag-pill gold">${r.stonesFee}${curName}</span></strong>
               <small>${r.desc}</small>
               <div class="craft-foot">
                 <small>需神魂 ≥ ${r.spiritReq}</small>
@@ -337,12 +341,14 @@ BMYL.RenderModals = {
   // 限级历练秘境谷（严格等级门禁！）
   openSecretValleys(app) {
     const s = app.state;
+    const shown = BMYL.Constants.SECRET_VALLEYS.filter(v => v.minLv <= s.level + 15);
+    const hiddenCnt = BMYL.Constants.SECRET_VALLEYS.length - shown.length;
     this.open(`
       <div class="modal-head"><h3>⛰️ 限级秘境谷（三层深入）· 当前 Lv${s.level}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <p style="font-size:12px;color:var(--text-sub);">严格遵循修仙门禁，超阶禁入！<strong>外围 → 深处 → 核心禁地</strong>风险递增，产出更多年份内丹与灵草。</p>
+        <p style="font-size:12px;color:var(--text-sub);">严格遵循修仙门禁，超阶禁入！${hiddenCnt > 0 ? `（尚有 ${hiddenCnt} 座高界秘境未显露）` : ""}</p>
         <div class="card-grid-2">
-          ${BMYL.Constants.SECRET_VALLEYS.map(v => {
+          ${shown.map(v => {
             const inRange = s.level >= v.minLv && s.level <= v.maxLv;
             return `<div class="craft-card" style="opacity:${inRange ? 1 : 0.55};">
               <strong>${v.name} <span class="tag-pill ${inRange ? "jade" : "red"}">Lv${v.minLv}–${v.maxLv}</span></strong>
@@ -448,17 +454,21 @@ BMYL.RenderModals = {
   // 强榜擂台挑战
   openArena(app) {
     const s = app.state;
+    const curName = BMYL.Constants.getCurrencyName(s.level);
+    const shown = BMYL.Constants.ARENA_RANKINGS.filter(r => r.lv <= s.level + 15 || (s.arenaBeaten || []).includes(r.rank));
+    const hiddenCnt = BMYL.Constants.ARENA_RANKINGS.length - shown.length;
     this.open(`
       <div class="modal-head"><h3>⚔️ 强榜擂台 · 已胜 ${(s.arenaBeaten || []).length}/${BMYL.Constants.ARENA_RANKINGS.length}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
+        ${hiddenCnt > 0 ? `<p style="font-size:12px;color:var(--text-sub);">尚有 ${hiddenCnt} 位高境榜首未踏足该界域，晋升后陆续揭榜！</p>` : ""}
         <div class="card-grid-2">
-          ${BMYL.Constants.ARENA_RANKINGS.map(r => {
+          ${shown.map(r => {
             const done = (s.arenaBeaten || []).includes(r.rank);
             return `<div class="craft-card" style="opacity:${done ? 0.65 : 1};">
               <strong>第${r.rank}名 · ${r.name} <span class="tag-pill gold">Lv${r.lv}</span></strong>
               <small>${r.desc}</small>
               <div class="craft-foot">
-                <small>灵石+${r.rewardStones} · 香火+${r.rewardIncense}</small>
+                <small>${curName}+${r.rewardStones} · 香火+${r.rewardIncense}</small>
                 <button class="jade-btn sm primary" data-arena="${r.rank}" ${done ? "disabled" : ""}>${done ? "已胜" : "挑战"}</button>
               </div>
             </div>`;
@@ -494,11 +504,11 @@ BMYL.RenderModals = {
           <button class="event-choice-btn" id="m-char"><strong>🧬 修士面板</strong><small>四界240级</small></button>
           <button class="event-choice-btn" id="m-gear" ${hasGear ? "" : "disabled"}><strong>${hasGear ? "" : "🔒 "}心法灵宝灵食</strong><small>${hasGear ? "装配/烹饪" : "获功法/灵宝解锁"}</small></button>
           <button class="event-choice-btn" id="m-dip" ${hasDip ? "" : "disabled"}><strong>${hasDip ? "" : "🔒 "}宗门外交</strong><small>${hasDip ? "互市/盟约/征伐" : "第15章立宗解锁"}</small></button>
-          <button class="event-choice-btn" id="m-npcs"><strong>👥 人物志</strong><small>全${(BMYL.NPCs || []).length}人可交</small></button>
+          <button class="event-choice-btn" id="m-npcs"><strong>👥 人物志</strong><small>已识 ${BMYL.Turn.getAccessibleNpcs(s).length} 人</small></button>
           <button class="event-choice-btn" id="m-pets" ${hasPet ? "" : "disabled"}><strong>${hasPet ? "" : "🔒 "}灵宠进化</strong><small>${hasPet ? "三阶仙宠" : "收服首宠解锁"}</small></button>
-          <button class="event-choice-btn" id="m-replay"><strong>🎬 剧情回放</strong><small>共${Object.keys(BMYL.Dialogue.SCENES).length}段</small></button>
+          <button class="event-choice-btn" id="m-replay"><strong>🎬 剧情回放</strong><small>已阅 ${(s.seenScenes || []).length} 段</small></button>
           <button class="event-choice-btn" id="m-chr"><strong>📖 传记导出</strong><small>小说卷纲</small></button>
-          <button class="event-choice-btn" id="m-cat"><strong>📚 百艺生灵谱</strong><small>21类·${BMYL.Compendium ? BMYL.Compendium.total : 731}条</small></button>
+          <button class="event-choice-btn" id="m-cat"><strong>📚 百艺生灵谱</strong><small>已活 ${BMYL.GrandLibrary ? `${BMYL.GrandLibrary.countUnlocked(s.level)}/${BMYL.GrandLibrary.total}` : 731}</small></button>
           <button class="event-choice-btn" id="m-save"><strong>💾 手动存档</strong><small>写本地</small></button>
           <button class="event-choice-btn" id="m-set"><strong>⚙️ 游戏设置</strong><small>文字速度</small></button>
           <button class="event-choice-btn" id="m-title"><strong>🏠 返回标题</strong><small>保留存档</small></button>
@@ -530,15 +540,17 @@ BMYL.RenderModals = {
     const curPs = (BMYL.Playstyles || []).find(p => p.key === (s.playstyle || "alchemy")) || { name: "丹道宗师流" };
     let body = "";
     if (tab === "side") {
-      // 排序权重：待领奖(0) → 当前等级进行中(1) → 未达等级(2) → 已领取沉底(3)
-      const ranked = sideQuests.map(sq => {
+      // 仅展示当前等级 +10 以内可接触或已领的支线，杜绝炼气期看到神荒/仙域/归元订单！
+      const visSq = sideQuests.filter(sq => (s.claimedSideQuests || []).includes(sq.id) || (sq.lvReq || 1) <= s.level + 10);
+      const hidSq = sideQuests.length - visSq.length;
+      const ranked = visSq.map(sq => {
         const p = BMYL.Turn.getSideQuestProgress(s, sq);
         const rank = p.ready ? 0 : p.claimed ? 3 : (s.level >= (sq.lvReq || 1) ? 1 : 2);
         return { sq, p, rank };
       }).sort((a, b) => a.rank - b.rank || (a.sq.lvReq || 1) - (b.sq.lvReq || 1));
       const claimable = ranked.filter(x => x.p.ready).length;
       body = `
-        <p style="font-size:13px;color:var(--text-sub);">共 <strong>${sideQuests.length}</strong> 条支线/悬赏/订单（待领奖：<strong style="color:var(--jade-bright);">${claimable}</strong> 条，已完成 <strong>${(s.claimedSideQuests || []).length}</strong> 条）· 已自动将「待领取」置顶、「已领」沉底。</p>
+        <p style="font-size:13px;color:var(--text-sub);">当前开放 <strong>${visSq.length}</strong> 条支线/悬赏（待领奖：<strong style="color:var(--jade-bright);">${claimable}</strong> 条，已完成 <strong>${(s.claimedSideQuests || []).length}</strong> 条${hidSq > 0 ? `，尚有 ${hidSq} 条高境悬赏未开放` : ""}）· 「待领取」已置顶。</p>
         <div class="card-grid-2" style="max-height:380px;overflow-y:auto;">
           ${ranked.map(({ sq, p }) => {
             return `<div class="craft-card" style="opacity:${p.claimed ? 0.55 : 1};border-color:${p.ready ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};${p.ready ? "background:linear-gradient(135deg,rgba(42,96,74,0.42),rgba(19,36,42,0.92));box-shadow:0 0 14px rgba(131,236,208,0.22);" : ""}">
@@ -552,14 +564,16 @@ BMYL.RenderModals = {
           }).join("")}
         </div>`;
     } else if (tab === "main") {
-      // 主线排序：当前章(0) → 后续章(1) → 已完成章(2)
-      const rankedMain = mainSteps.map(ms => {
+      // 主线排序：当前章置顶，未来 > chapter+1 遮罩防剧透！
+      const visMain = mainSteps.filter(ms => ms.ch <= s.chapter + 1);
+      const hidMain = mainSteps.length - visMain.length;
+      const rankedMain = visMain.map(ms => {
         const done = ms.ch < s.chapter;
         const cur = ms.ch === s.chapter;
         return { ms, done, cur, rank: cur ? 0 : done ? 2 : 1 };
       }).sort((a, b) => a.rank - b.rank || a.ms.ch - b.ms.ch);
       body = `
-        <p style="font-size:13px;color:var(--text-sub);">完整 <strong>${mainSteps.length}</strong> 步主线历程（当前：<strong>第 ${s.chapter} 章 · Lv${s.level}</strong>，当前章已置顶）。</p>
+        <p style="font-size:13px;color:var(--text-sub);">当前历程：<strong>第 ${s.chapter} 章 · Lv${s.level}</strong>（已解锁 ${visMain.length}/${mainSteps.length} 步${hidMain > 0 ? `，余 ${hidMain} 步随推进揭晓` : ""}）。</p>
         <div style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;">
           ${rankedMain.map(({ ms, done, cur }) => {
             return `<div class="item-card-row" style="border-color:${cur ? "var(--gold-bright)" : done ? "rgba(82,196,132,0.4)" : "rgba(198,158,88,0.18)"};opacity:${done ? 0.62 : 1};">
@@ -590,17 +604,20 @@ BMYL.RenderModals = {
     } else {
       const nextTrialKey = Object.keys(BMYL.Story.TRIALS).find(k => BMYL.Story.TRIALS[k].targetLv > s.level) || "zhuji";
       const prof = BMYL.Turn.getTribulationProfile(s, nextTrialKey);
+      const gateLv = prof ? prof.trial.targetLv - 1 : 999;
+      const expNeed = BMYL.Math.getExpNext(s.level);
+      const canTribNow = !!prof && s.level === gateLv && s.exp >= expNeed;
       body = `
-        <p style="font-size:11.5px;color:var(--text-sub);">每升一个大境界均需渡【雷劫/心魔劫/天道罚印】！低阶警示为主，高阶失败将<strong>身死道消</strong>（渡劫期可兵解转散仙）。</p>
+        <p style="font-size:11.5px;color:var(--text-sub);">每升一个大境界均需渡【雷劫/心魔劫/天道罚印】！<strong>必须达到该境圆满且修为攒满</strong>方可引雷渡劫。</p>
         ${prof ? `<div class="item-card-row" style="border-color:var(--ember);">
           <div>
             <strong>下一场天劫：${prof.tierName}（${prof.trial.name} → ${prof.trial.targetRealm}）</strong>
-            <small>共 ${prof.waves} 道天雷｜单雷基础伤 ${Math.round(prof.basePct * 100)}% 血｜业力惩罚 +${Math.round(prof.karmaPenalty * 100)}%｜阵法/流派减伤 -${Math.round((prof.arrayResist + prof.styleResist) * 100)}%｜${prof.fatal ? "致命！可身死道消" : "低阶警示"}</small>
+            <small>门槛 Lv${gateLv} 满修为（当前 Lv${s.level} · ${s.exp}/${expNeed}）｜共 ${prof.waves} 道天雷｜业力罚 +${Math.round(prof.karmaPenalty * 100)}%｜${prof.fatal ? "致命！可身死道消" : "低阶警示"}</small>
           </div>
-          <button class="jade-btn sm primary" id="btn-q-try-trib">体验渡劫</button>
+          <button class="jade-btn sm primary" id="btn-q-try-trib" ${canTribNow ? "" : "disabled"}>${canTribNow ? "引雷突破！" : `需Lv${gateLv}满修`}</button>
         </div>` : ""}
         <div class="card-grid-2" style="max-height:240px;overflow-y:auto;">
-          ${Object.keys(BMYL.Story.TRIALS).slice(0, 12).map(k => {
+          ${Object.keys(BMYL.Story.TRIALS).filter(k => BMYL.Story.TRIALS[k].targetLv <= s.level + 30).slice(0, 12).map(k => {
             const p = BMYL.Turn.getTribulationProfile(s, k);
             return `<div class="craft-card"><strong>${p.trial.targetRealm} · ${p.tierName}</strong><small>Lv${p.trial.targetLv} · ${p.waves}道雷 · ${p.fatal ? "致命天罚" : "轻度警示"}</small></div>`;
           }).join("")}
@@ -632,34 +649,45 @@ BMYL.RenderModals = {
     });
   },
 
-  // 👥 全四界人物志·交互殿（44位具名角色：拜访/赠礼/切磋/私下委任！）
+  // 👥 四界人物志·交互殿（严格界域隔离：只显示已踏入界域且结识之角色，杜绝筑基对话神帝！）
   npcFilter: "all",
   openNpcs(app) {
     const s = app.state;
     const raw = BMYL.NPCs || [];
+    const accessible = BMYL.Turn.getAccessibleNpcs(s);
+    const hiddenCnt = raw.length - accessible.length;
+    const curWorld = BMYL.Constants.getWorldForLevel(s.level);
+    const pOrder = BMYL.Constants.getWorldOrder(curWorld);
     const filt = this.npcFilter || "all";
-    const list = filt === "all" ? raw : raw.filter(n => (n.realm || "").includes(filt) || (n.faction || "").includes(filt));
+    const worldTabs = [["all","已识全部"],["人界","人界"]];
+    if (pOrder >= 2) { worldTabs.push(["灵界","灵界"]); if (s.chapter >= 17 || s.level >= 74) worldTabs.push(["地府","地府"]); }
+    if (pOrder >= 3) worldTabs.push(["仙界","仙界"]);
+    if (pOrder >= 4) worldTabs.push(["神界","神界"]);
+    const validFilt = worldTabs.some(([k]) => k === filt) ? filt : "all";
+    const list = validFilt === "all" ? accessible : accessible.filter(n => (n.world || "人界") === validFilt);
     this.open(`
-      <div class="modal-head"><h3>👥 四界人物志 · 交互殿（共 ${raw.length} 位）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>👥 人物志 · 当前【${curWorld}】（已识 ${accessible.length}/${raw.length} 位）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
+        ${hiddenCnt > 0 ? `<p style="font-size:12.5px;color:var(--text-sub);">尚有 <strong>${hiddenCnt}</strong> 位未遇或他界（灵/仙/神界）人物，随境界飞升与剧情推进逐步结识！</p>` : ""}
         <div class="filter-pills">
-          ${[["all","全部"],["炼气","人界"],["灵","灵界"],["仙","仙界"],["神","神界"],["地府","地府"]].map(([k,n]) =>
-            `<button class="filter-pill ${filt === k ? "active" : ""}" data-nfilt="${k}">${n}</button>`
+          ${worldTabs.map(([k,n]) =>
+            `<button class="filter-pill ${validFilt === k ? "active" : ""}" data-nfilt="${k}">${n}</button>`
           ).join("")}
         </div>
         <div class="party-grid" style="max-height:360px;overflow-y:auto;">
           ${list.map(n => {
             const ns = (s.npcState && s.npcState[n.id]) || { affinity: 10, enmity: 0 };
-            return `<div class="party-card">
+            const canSocial = BMYL.Turn.isNpcSocialAllowed(s, n);
+            return `<div class="party-card" style="opacity:${canSocial ? 1 : 0.72};">
               <strong style="color:${n.color};">${n.icon} ${(n.name || "").replace(/\{name\}/g, s.name)} <span class="tag-pill">${n.rel}</span></strong>
-              <small>${n.faction} · ${n.realm}｜好感 <strong style="color:var(--jade-bright);">${ns.affinity}</strong> 怨 ${ns.enmity}</small>
+              <small>${n.world || "人界"} · ${n.faction} · ${n.realm}｜好感 <strong style="color:var(--jade-bright);">${ns.affinity}</strong> 怨 ${ns.enmity}</small>
               <small style="color:var(--text-sub);">${n.bio}</small>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+              ${canSocial ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
                 <button class="jade-btn sm" data-npc-act="visit" data-npc-id="${n.id}">拜访</button>
                 <button class="jade-btn sm" data-npc-act="gift" data-npc-id="${n.id}">赠礼</button>
                 <button class="jade-btn sm" data-npc-act="spar" data-npc-id="${n.id}">切磋</button>
                 <button class="jade-btn sm primary" data-npc-act="comm" data-npc-id="${n.id}">委任</button>
-              </div>
+              </div>` : `<small style="color:var(--ember);margin-top:4px;">立场敌对 / 尚未冰释，暂不可私下交往</small>`}
             </div>`;
           }).join("")}
         </div>
@@ -680,20 +708,24 @@ BMYL.RenderModals = {
   openGear(app) {
     const s = app.state;
     const tab = this.gearTab || "tech";
+    const maxTier = BMYL.Constants.getMaxTierForLevel(s.level);
     let body = "";
     if (tab === "tech") {
-      const techs = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || [])
+      const allTechs = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []);
+      const techs = allTechs
+        .filter(t => (s.ownedTechs || []).includes(t.id) || (t.rank || 1) <= maxTier)
         .slice()
         .sort((a, b) => Number((s.ownedTechs || []).includes(b.id)) - Number((s.ownedTechs || []).includes(a.id)) || (a.rank || 1) - (b.rank || 1));
-      const ownedCnt = techs.filter(t => (s.ownedTechs || []).includes(t.id)).length;
-      body = `<p style="font-size:13px;color:var(--text-sub);">当前主修：<strong>${s.techName}</strong>（已获 <strong>${ownedCnt}/${techs.length}</strong> 部，其余须经坊市购入、打怪掉落或主线任务获取！）。</p>
+      const hidTech = allTechs.length - techs.length;
+      const ownedCnt = allTechs.filter(t => (s.ownedTechs || []).includes(t.id)).length;
+      body = `<p style="font-size:13px;color:var(--text-sub);">当前主修：<strong>${s.techName}</strong>（已获 <strong>${ownedCnt}/${allTechs.length}</strong> 部${hidTech > 0 ? `，余 ${hidTech} 部高品秘籍待境界提升后显露` : ""}）。</p>
         <div class="card-grid-2" style="max-height:360px;overflow-y:auto;">
           ${techs.map(t => {
             const owned = (s.ownedTechs || []).includes(t.id);
             const on = s.equippedTech === t.id;
             return `<div class="craft-card" style="opacity:${owned ? 1 : 0.48};border-style:${owned ? "solid" : "dashed"};border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
               <strong>${owned ? "" : "🔒 "}${t.name} <span class="tag-pill ${on ? "gold" : owned ? "cyan" : ""}">${t.rankLabel || "一品"}·${t.quality || "下品"}</span></strong>
-              <small>${t.kind || "心法"} · ${t.desc || ""}</small>
+              <small>${t.kind || "心法"} · ${(t.desc || "").replace(/\{name\}/g, s.name)}</small>
               <div class="craft-foot">
                 <small>${owned ? `属性：${t.elem || "归元"}` : (t.price ? `未获 · 坊市${t.price}` : "未获 · 主线/奇遇")}</small>
                 <button class="jade-btn sm ${on || !owned ? "" : "primary"}" data-eq-tech="${t.id}" ${(!owned || on) ? "disabled" : ""}>${on ? "主修中" : owned ? "装配" : "未获得"}</button>
@@ -705,15 +737,17 @@ BMYL.RenderModals = {
       const eq = s.equippedTreasures || [];
       const trs = (BMYL.Compendium && BMYL.Compendium.coreTreasures12) || [];
       const forged = BMYL.Constants.FORGE_RECIPES.filter(r => s.forgedItems.includes(r.id));
+      const visTrs = trs.filter(x => (s.ownedTreasures || []).includes(x.id) || (x.rank || 1) <= maxTier);
+      const hidTr = trs.length - visTrs.length;
       const allTr = [
         ...forged.map(x => ({ id: x.id, name: x.name, badge: x.tier, desc: x.desc, owned: true, hint: "已炉铸" })),
-        ...trs.map(x => {
+        ...visTrs.map(x => {
           const own = (s.ownedTreasures || []).includes(x.id);
           return { id: x.id, name: x.name, badge: `${x.rankLabel || "一品"}·${x.quality || "下品"}`, desc: x.desc || "", owned: own, hint: `未获 · 坊市${x.price}/掉落` };
         })
       ].sort((a, b) => Number(b.owned) - Number(a.owned));
-      const ownedTrCnt = allTr.filter(x => x.owned).length;
-      body = `<p style="font-size:13px;color:var(--text-sub);">已穿戴：<strong>${eq.length}/4</strong>（已获 <strong>${ownedTrCnt}/${allTr.length}</strong> 件，未获须经炉铸、坊市或打怪掉落！）。</p>
+      const ownedTrCnt = forged.length + trs.filter(x => (s.ownedTreasures || []).includes(x.id)).length;
+      body = `<p style="font-size:13px;color:var(--text-sub);">已穿戴：<strong>${eq.length}/4</strong>（已获 <strong>${ownedTrCnt}</strong> 件${hidTr > 0 ? `，尚有 ${hidTr} 件高品灵宝未显露` : ""}）。</p>
         <div class="card-grid-2" style="max-height:360px;overflow-y:auto;">
           ${allTr.map(t => {
             const on = eq.includes(t.id);
@@ -768,18 +802,20 @@ BMYL.RenderModals = {
     this.open(`
       <div class="modal-head"><h3>🚩 宗门外交与攻伐 · 业力 ${s.karma.debt || 0}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <p style="font-size:12px;color:var(--text-sub);">互市增好感、缔盟涨香火，征伐可掠夺巨资但会<strong>加重业力令雷劫更凶</strong>！</p>
+        <p style="font-size:12px;color:var(--text-sub);">互市增好感（30天冷却）、缔盟涨香火，征伐可掠夺巨资（90天冷却）但会<strong>加重业力令雷劫更凶</strong>！仅开放已踏足界域之势力。</p>
         <div class="card-grid-2">
-          ${Object.entries(dip).map(([k, f]) => `
-            <div class="craft-card">
-              <strong>${f.name} <span class="tag-pill ${f.allied ? "jade" : f.rel < 0 ? "red" : "gold"}">${f.allied ? "已结盟" : `关系 ${f.rel}`}</span></strong>
-              <small>${f.desc}</small>
+          ${Object.entries(dip).map(([k, f]) => {
+            const ok = BMYL.Turn.isFactionAccessible(s, k);
+            return `<div class="craft-card" style="opacity:${ok ? 1 : 0.45};">
+              <strong>${ok ? f.name : `🔒 ${f.world || "他界"}势力`} <span class="tag-pill ${!ok ? "" : f.allied ? "jade" : f.rel < 0 ? "red" : "gold"}">${!ok ? `需${f.world}` : f.allied ? "已结盟" : `关系 ${f.rel}`}</span></strong>
+              <small>${ok ? f.desc : `踏入【${f.world || "他界"}】（Ch${f.minCh || 1}/Lv${f.minLv || 1}）后方可交涉。`}</small>
               <div class="craft-foot" style="gap:4px;flex-wrap:wrap;">
-                <button class="jade-btn sm" data-dip-k="${k}" data-dip-a="trade">互市</button>
-                <button class="jade-btn sm primary" data-dip-k="${k}" data-dip-a="ally" ${f.allied ? "disabled" : ""}>结盟</button>
-                <button class="jade-btn sm" data-dip-k="${k}" data-dip-a="raid">征伐</button>
+                <button class="jade-btn sm" data-dip-k="${k}" data-dip-a="trade" ${!ok ? "disabled" : ""}>互市</button>
+                <button class="jade-btn sm primary" data-dip-k="${k}" data-dip-a="ally" ${(!ok || f.allied) ? "disabled" : ""}>结盟</button>
+                <button class="jade-btn sm" data-dip-k="${k}" data-dip-a="raid" ${!ok ? "disabled" : ""}>征伐</button>
               </div>
-            </div>`).join("")}
+            </div>`;
+          }).join("")}
         </div>
       </div>`, true);
     document.querySelectorAll("[data-dip-k]").forEach(b => b.addEventListener("click", () => {
@@ -919,17 +955,17 @@ BMYL.RenderModals = {
   },
 
   openReplayMenu(app) {
-    const entries = Object.entries(BMYL.Dialogue.SCENES);
+    const allEntries = Object.entries(BMYL.Dialogue.SCENES);
+    const seenList = allEntries.filter(([k]) => (app.state.seenScenes || []).includes(k));
     this.open(`
-      <div class="modal-head"><h3>🎬 剧情回放（像看小说一样重温）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>🎬 剧情回放（已阅 ${seenList.length}/${allEntries.length} 段）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
+        <p style="font-size:12.5px;color:var(--text-sub);">仅支持回看已亲历剧情，未触发章节随修行推进解锁（严禁提前剧透终战！）。</p>
         <div class="card-grid-2">
-          ${entries.map(([k, sc]) => {
-            const seen = app.state.seenScenes.includes(k);
-            return `<button class="event-choice-btn" data-replay="${k}" style="opacity:${seen ? 1 : 0.65};">
-              <strong>${sc.title}</strong><small>${seen ? "已阅" : "试看"} · ${sc.lines.length}句</small>
-            </button>`;
-          }).join("")}
+          ${seenList.length ? seenList.map(([k, sc]) => `
+            <button class="event-choice-btn" data-replay="${k}">
+              <strong>${sc.title}</strong><small>已阅 · ${sc.lines.length}句</small>
+            </button>`).join("") : `<p style="color:var(--text-dim);">尚未经历剧情，推进主线后将在此收录！</p>`}
         </div>
       </div>`, true);
     document.querySelectorAll("[data-replay]").forEach(b => b.addEventListener("click", () => {
@@ -959,7 +995,7 @@ BMYL.RenderModals = {
         <div class="bag-grid">
           ${entries.map(({ id, q, info }) => `
             <div class="bag-cell t${info.tier || 1}" data-bag-detail="${id}">
-              <span class="bc-tier">${info.tier || 1}阶</span>
+              <span class="bc-tier">${info.grade ? `${info.tier || 1}品·${info.grade}` : `${info.tier || 1}阶`}</span>
               <span class="bc-ico">${icoMap[info.cat] || "📦"}</span>
               <span class="bc-name">${info.name}</span>
               <span class="bc-qty">×${q}</span>
@@ -1136,14 +1172,17 @@ BMYL.RenderModals = {
         </div>`;
     } else {
       const cats = (comp && comp.categories) || ["灵草灵植"];
-      const tab = this.catalogTab && cats.includes(this.catalogTab) ? this.catalogTab : cats[0];
+      const catLvGate = { "秘术禁术": 21, "仙宠终态": 91, "特殊灵体": 15, "符宝": 21 };
+      const shownCats = this.catShowAll ? cats : cats.filter(c => playerLv >= (catLvGate[c] || 1));
+      const tab = this.catalogTab && shownCats.includes(this.catalogTab) ? this.catalogTab : shownCats[0];
       const entries = ((comp && comp.entries) || []).filter(e => e.cat === tab);
       body = `
         <div class="filter-pills" style="max-height:92px;overflow-y:auto;">
-          ${cats.map(c => {
+          ${shownCats.map(c => {
             const cnt = ((comp && comp.entries) || []).filter(x => x.cat === c).length;
             return `<button class="filter-pill ${tab === c ? "active" : ""}" data-ctab="${c}">${c} ${cnt}</button>`;
           }).join("")}
+          <button class="filter-pill ${this.catShowAll ? "active" : ""}" id="btn-cat-toggle-all">${this.catShowAll ? "当前: 全谱预览" : "当前: 仅已解锁类"}</button>
         </div>
         <div class="party-grid" style="max-height:320px;overflow-y:auto;">
           ${entries.map(e => `<div class="party-card"><strong>${e.name} <span class="tag-pill gold">${e.id}</span></strong><small style="color:var(--text-sub);">${(e.raw || []).filter(Boolean).slice(0, 4).join(" ｜ ")}</small></div>`).join("")}
@@ -1217,8 +1256,8 @@ BMYL.RenderModals = {
   },
 
   openLoreOverview() {
-    this.openSimpleScroll(null, "关于《炉天问道》v3.0",
-      "· **正统四界 24 境 × 10 层 = 240 级**：人界（炼气→化神）→ 灵界（炼虚→渡劫/散仙）→ 仙界（人仙→仙帝）→ 神界（神人→神帝）→ **天道主宰**！\n· **自定义主角姓名**：开局自由输入道号/姓名，全部对白、头像首字、战报、传记实时替换！\n· **核心融合玩法**：太上老君残魂魂力条、灰团器灵搭档、财露值与黑吃黑截杀、随身炉中界避祸、炉影重铸（倍化提纯禁套娃）、30天交丹倒计时双抉择、5人小队（4位道侣+谢观澜）、极境神识、坊市拍卖行、宗门香火反哺与祭灵养成！\n· **三端全适配**：电脑宽屏、手机竖屏、手机横屏皆清晰流畅！"
+    this.openSimpleScroll(null, "关于《炉天问道》v4.6",
+      "· **正统四界 24 境 × 10 层 = 240 级**：人界（炼气→化神）→ 灵界（炼虚→渡劫/散仙）→ 仙界（人仙→仙帝）→ 神界（神人→神帝）→ **天道主宰**！\n· **严格循序渐进**：人物志、宗门外交、坊市品阶、万宝大库（2,880件+731生灵谱）、秘境谷、强榜擂台、剧情回放与渡劫天雷全部按当前境界与章节严格门禁，绝无跨界提前剧透！\n· **自定义主角姓名**：开局自由输入道号/姓名，全部对白、头像首字、战报、传记实时替换！\n· **核心融合玩法**：太上老君残魂、灰团器灵、财露与黑吃黑、炉中界避祸、炉影重铸、30天交丹之约、5人小队（左侧英姿立绘对峙）、极境神识、拍卖行与宗门香火！"
     );
   }
 };

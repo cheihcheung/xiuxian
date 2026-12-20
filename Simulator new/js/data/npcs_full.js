@@ -9,7 +9,11 @@ BMYL.NPCs = [
     "faction": "青芜宗/万炉宗",
     "realm": "凡人→天道主宰",
     "rel": "主角",
-    "bio": "五行杂灵根废籍起步，踢炉认主太清八卦炉，执掌万炉终证天道主宰。"
+    "bio": "五行杂灵根废籍起步，踢炉认主太清八卦炉，执掌万炉终证天道主宰。",
+    "world": "人界",
+    "minLv": 0,
+    "minCh": 1,
+    "allowSocial": true
   },
   {
     "id": "apo",
@@ -19,7 +23,11 @@ BMYL.NPCs = [
     "faction": "青芜宗",
     "realm": "筑基残损",
     "rel": "恩师",
-    "bio": "青芜宗代掌门，一柄烧火棍护短到底，雨夜收留杂役弟子。"
+    "bio": "青芜宗代掌门，一柄烧火棍护短到底，雨夜收留杂役弟子。",
+    "world": "人界",
+    "minLv": 1,
+    "minCh": 1,
+    "allowSocial": true
   },
   {
     "id": "he",
@@ -29,7 +37,11 @@ BMYL.NPCs = [
     "faction": "青芜宗/万炉宗",
     "realm": "炼气→仙尊",
     "rel": "道侣/同伴",
-    "bio": "末代守灵人，认死理却极温柔，执掌赤檀枝与四灵共生。"
+    "bio": "末代守灵人，认死理却极温柔，执掌赤檀枝与四灵共生。",
+    "world": "人界",
+    "minLv": 1,
+    "minCh": 1,
+    "allowSocial": true
   },
   {
     "id": "su",
@@ -39,7 +51,11 @@ BMYL.NPCs = [
     "faction": "丹霞谷→万炉宗",
     "realm": "炼气→仙尊",
     "rel": "道侣/同伴",
-    "bio": "高傲心软丹道天才，拒炼燃寿丹，双焰槽执栖梧炉。"
+    "bio": "高傲心软丹道天才，拒炼燃寿丹，双焰槽执栖梧炉。",
+    "world": "人界",
+    "minLv": 2,
+    "minCh": 2,
+    "allowSocial": true
   },
   {
     "id": "bai",
@@ -49,7 +65,11 @@ BMYL.NPCs = [
     "faction": "白牙部→万炉宗",
     "realm": "炼气→仙尊",
     "rel": "道侣/同伴",
-    "bio": "荒骨原好胜少女，携吞金貂阿团与百机匣，终成归灵猎手。"
+    "bio": "荒骨原好胜少女，携吞金貂阿团与百机匣，终成归灵猎手。",
+    "world": "人界",
+    "minLv": 2,
+    "minCh": 2,
+    "allowSocial": true
   },
   {
     "id": "xie",
@@ -59,7 +79,11 @@ BMYL.NPCs = [
     "faction": "天工阁弃徒",
     "realm": "金丹→仙尊",
     "rel": "挚友/同伴",
-    "bio": "蒙眼器修，识破古炉八道卦纹，主修界钉与温炉。"
+    "bio": "蒙眼器修，识破古炉八道卦纹，主修界钉与温炉。",
+    "world": "人界",
+    "minLv": 26,
+    "minCh": 9,
+    "allowSocial": true
   },
   {
     "id": "hui",
@@ -69,7 +93,11 @@ BMYL.NPCs = [
     "faction": "太清八卦炉",
     "realm": "道炉器灵",
     "rel": "本命炉灵",
-    "bio": "爱吃丹渣的古炉火种，嘴碎护主，牢记「灵机守恒」。"
+    "bio": "爱吃丹渣的古炉火种，嘴碎护主，牢记「灵机守恒」。",
+    "world": "人界",
+    "minLv": 1,
+    "minCh": 1,
+    "allowSocial": true
   },
   {
     "id": "zhu",
@@ -79,7 +107,11 @@ BMYL.NPCs = [
     "faction": "守炉匠一脉",
     "realm": "元婴→仙王",
     "rel": "父亲",
-    "bio": "伪装破炉藏于青芜坞三千年，神荒废炉堆重逢传下守炉锤。"
+    "bio": "伪装破炉藏于青芜坞三千年，神荒废炉堆重逢传下守炉锤。",
+    "world": "灵界",
+    "minLv": 70,
+    "minCh": 16,
+    "allowSocial": true
   },
   {
     "id": "wen",
@@ -89,7 +121,12 @@ BMYL.NPCs = [
     "faction": "天序院",
     "realm": "金丹→仙尊",
     "rel": "劲敌→反戈",
-    "bio": "冷面清序使，早年压制主角立下死仇，三证齐全时可反戈相助。"
+    "bio": "冷面清序使，早年压制主角立下死仇，三证齐全时可反戈相助。",
+    "world": "人界",
+    "minLv": 4,
+    "minCh": 3,
+    "allowSocial": false,
+    "flipCh": 24
   },
   {
     "id": "heng",
@@ -99,7 +136,11 @@ BMYL.NPCs = [
     "faction": "天序城/升仙台",
     "realm": "化神→仙尊",
     "rel": "宿敌",
-    "bio": "执掌升仙台抽灵续灯，冷酷奉行弱肉强食的旧秩序守门人。"
+    "bio": "执掌升仙台抽灵续灯，冷酷奉行弱肉强食的旧秩序守门人。",
+    "world": "人界",
+    "minLv": 35,
+    "minCh": 10,
+    "allowSocial": false
   },
   {
     "id": "xiaoman",
@@ -109,7 +150,11 @@ BMYL.NPCs = [
     "faction": "万炉丹房",
     "realm": "九转丹灵",
     "rel": "丹灵/弟子",
-    "bio": "九转孕灵丹化形的小姑娘，护之可稳九转清丹毒。"
+    "bio": "九转孕灵丹化形的小姑娘，护之可稳九转清丹毒。",
+    "world": "人界",
+    "minLv": 15,
+    "minCh": 7,
+    "allowSocial": true
   },
   {
     "id": "zhou",
@@ -119,7 +164,11 @@ BMYL.NPCs = [
     "faction": "玄溟潮滩",
     "realm": "炼虚散修",
     "rel": "引路前辈",
-    "bio": "灵界初入时搭救主角、点拨灵根容量上限的摆渡老人。"
+    "bio": "灵界初入时搭救主角、点拨灵根容量上限的摆渡老人。",
+    "world": "灵界",
+    "minLv": 51,
+    "minCh": 11,
+    "allowSocial": true
   },
   {
     "id": "asu",
@@ -129,7 +178,11 @@ BMYL.NPCs = [
     "faction": "清尘巷",
     "realm": "人仙",
     "rel": "盟友",
-    "bio": "仙界底层丹贩，暗中接应清尘巷众修建立香火网。"
+    "bio": "仙界底层丹贩，暗中接应清尘巷众修建立香火网。",
+    "world": "仙界",
+    "minLv": 91,
+    "minCh": 21,
+    "allowSocial": true
   },
   {
     "id": "pan",
@@ -139,7 +192,11 @@ BMYL.NPCs = [
     "faction": "云梦坊市",
     "realm": "筑基",
     "rel": "商贾",
-    "bio": "一秤斋老掌柜，嘴紧眼尖，长年发布灵草丹药订单。"
+    "bio": "一秤斋老掌柜，嘴紧眼尖，长年发布灵草丹药订单。",
+    "world": "人界",
+    "minLv": 1,
+    "minCh": 1,
+    "allowSocial": true
   },
   {
     "id": "zhuweng",
@@ -149,7 +206,11 @@ BMYL.NPCs = [
     "faction": "丹霞城",
     "realm": "金丹",
     "rel": "前辈",
-    "bio": "茶楼说书与古丹庭引路人，知晓不少上古残闻。"
+    "bio": "茶楼说书与古丹庭引路人，知晓不少上古残闻。",
+    "world": "人界",
+    "minLv": 11,
+    "minCh": 6,
+    "allowSocial": true
   },
   {
     "id": "chi",
@@ -159,7 +220,11 @@ BMYL.NPCs = [
     "faction": "四灵·木",
     "realm": "上古神灵",
     "rel": "护道四灵",
-    "bio": "栖霞古赤檀化灵，青芜一战最后鹿鸣逼退闻人镜。"
+    "bio": "栖霞古赤檀化灵，青芜一战最后鹿鸣逼退闻人镜。",
+    "world": "灵界",
+    "minLv": 51,
+    "minCh": 11,
+    "allowSocial": true
   },
   {
     "id": "tuan",
@@ -169,7 +234,11 @@ BMYL.NPCs = [
     "faction": "白牙部",
     "realm": "灵宠",
     "rel": "灵宠",
-    "bio": "吞金貂，嗅金属宝箱与秘矿极灵，白阿离随身搭档。"
+    "bio": "吞金貂，嗅金属宝箱与秘矿极灵，白阿离随身搭档。",
+    "world": "人界",
+    "minLv": 2,
+    "minCh": 2,
+    "allowSocial": true
   },
   {
     "id": "zhouyan",
@@ -179,7 +248,11 @@ BMYL.NPCs = [
     "faction": "周家/天序院",
     "realm": "炼气→金丹",
     "rel": "前期死敌",
-    "bio": "曾与主角称兄道弟，验脉台当众踩脸逼下三十日交丹之约。"
+    "bio": "曾与主角称兄道弟，验脉台当众踩脸逼下三十日交丹之约。",
+    "world": "人界",
+    "minLv": 1,
+    "minCh": 1,
+    "allowSocial": false
   },
   {
     "id": "liuruyan",
@@ -189,7 +262,11 @@ BMYL.NPCs = [
     "faction": "丹霞谷外门",
     "realm": "炼气→筑基",
     "rel": "退婚旧识",
-    "bio": "双品木火灵根，验脉台撕毁婚书，评鉴会上惨遭丹纹极品打脸。"
+    "bio": "双品木火灵根，验脉台撕毁婚书，评鉴会上惨遭丹纹极品打脸。",
+    "world": "人界",
+    "minLv": 1,
+    "minCh": 1,
+    "allowSocial": false
   },
   {
     "id": "jiangqi",
@@ -199,7 +276,11 @@ BMYL.NPCs = [
     "faction": "丹霞谷",
     "realm": "元婴",
     "rel": "反派长老",
-    "bio": "朱明赤霞炉之主，急功近利逼迫苏青梧炼制燃寿禁丹。"
+    "bio": "朱明赤霞炉之主，急功近利逼迫苏青梧炼制燃寿禁丹。",
+    "world": "人界",
+    "minLv": 15,
+    "minCh": 7,
+    "allowSocial": false
   },
   {
     "id": "jiangli",
@@ -209,7 +290,11 @@ BMYL.NPCs = [
     "faction": "丹霞谷",
     "realm": "金丹",
     "rel": "对手",
-    "bio": "丹霞谷核心弟子，恃强凌弱与主角多次交锋。"
+    "bio": "丹霞谷核心弟子，恃强凌弱与主角多次交锋。",
+    "world": "人界",
+    "minLv": 15,
+    "minCh": 7,
+    "allowSocial": false
   },
   {
     "id": "qian",
@@ -219,7 +304,11 @@ BMYL.NPCs = [
     "faction": "钱家商行",
     "realm": "金丹",
     "rel": "财阀",
-    "bio": "暗中操纵坊市拍品与财露眼线，既可合作也需防黑吃黑。"
+    "bio": "暗中操纵坊市拍品与财露眼线，既可合作也需防黑吃黑。",
+    "world": "人界",
+    "minLv": 11,
+    "minCh": 6,
+    "allowSocial": true
   },
   {
     "id": "xuan",
@@ -229,7 +318,11 @@ BMYL.NPCs = [
     "faction": "天工残阁",
     "realm": "合体",
     "rel": "隐藏人物",
-    "bio": "守阁旧修，藏有上古《共炉文明》留影秘辛。"
+    "bio": "守阁旧修，藏有上古《共炉文明》留影秘辛。",
+    "world": "灵界",
+    "minLv": 60,
+    "minCh": 14,
+    "allowSocial": true
   },
   {
     "id": "yan",
@@ -239,7 +332,11 @@ BMYL.NPCs = [
     "faction": "衡光台",
     "realm": "大乘",
     "rel": "强敌",
-    "bio": "封锁旧鲸坞的仙庭眼线，试图扼杀万炉宗开山。"
+    "bio": "封锁旧鲸坞的仙庭眼线，试图扼杀万炉宗开山。",
+    "world": "灵界",
+    "minLv": 65,
+    "minCh": 15,
+    "allowSocial": false
   },
   {
     "id": "lu",
@@ -249,7 +346,11 @@ BMYL.NPCs = [
     "faction": "上古遗影",
     "realm": "仙帝残影",
     "rel": "传承",
-    "bio": "剑丹双修古修留影，传下逆斩仙锁之锋芒。"
+    "bio": "剑丹双修古修留影，传下逆斩仙锁之锋芒。",
+    "world": "仙界",
+    "minLv": 98,
+    "minCh": 22,
+    "allowSocial": true
   },
   {
     "id": "tanmu",
@@ -259,7 +360,11 @@ BMYL.NPCs = [
     "faction": "万契林",
     "realm": "大乘残念",
     "rel": "试炼之主",
-    "bio": "守卫万契林与赤檀旧约的古老残念。"
+    "bio": "守卫万契林与赤檀旧约的古老残念。",
+    "world": "灵界",
+    "minLv": 74,
+    "minCh": 17,
+    "allowSocial": false
   },
   {
     "id": "laojun",
@@ -269,7 +374,12 @@ BMYL.NPCs = [
     "faction": "兜率宫",
     "realm": "仙尊→至高",
     "rel": "护道师尊",
-    "bio": "兜率宫主残魂寄居太清八卦炉，毒舌护短，卷六亲手重塑仙尊躯体。"
+    "bio": "兜率宫主残魂寄居太清八卦炉，毒舌护短，卷六亲手重塑仙尊躯体。",
+    "world": "人界",
+    "minLv": 1,
+    "minCh": 2,
+    "allowSocial": true,
+    "reqLaojun": true
   },
   {
     "id": "yunshu",
@@ -279,7 +389,11 @@ BMYL.NPCs = [
     "faction": "前兜率丹侍",
     "realm": "人仙→神尊",
     "rel": "道侣/同伴",
-    "bio": "太阴琴剑护持神魂抗心魔，人界留琴音伏笔，清尘巷重逢。"
+    "bio": "太阴琴剑护持神魂抗心魔，人界留琴音伏笔，清尘巷重逢。",
+    "world": "仙界",
+    "minLv": 91,
+    "minCh": 21,
+    "allowSocial": true
   },
   {
     "id": "yinxuanzi",
@@ -289,7 +403,11 @@ BMYL.NPCs = [
     "faction": "天工残阁",
     "realm": "合体",
     "rel": "夺舍反派",
-    "bio": "表面慈祥老祖，暗中夺舍弟子续命，终被主角反杀独吞秘库。"
+    "bio": "表面慈祥老祖，暗中夺舍弟子续命，终被主角反杀独吞秘库。",
+    "world": "灵界",
+    "minLv": 60,
+    "minCh": 14,
+    "allowSocial": false
   },
   {
     "id": "heibai",
@@ -299,7 +417,11 @@ BMYL.NPCs = [
     "faction": "幽冥地府",
     "realm": "大乘鬼差",
     "rel": "中立/试炼",
-    "bio": "鬼门关勾魂使者，渡劫兵解散仙时须设法避开其拘魂锁链。"
+    "bio": "鬼门关勾魂使者，渡劫兵解散仙时须设法避开其拘魂锁链。",
+    "world": "地府",
+    "minLv": 74,
+    "minCh": 17,
+    "allowSocial": true
   },
   {
     "id": "panguan",
@@ -309,7 +431,11 @@ BMYL.NPCs = [
     "faction": "幽冥地府",
     "realm": "渡劫→人仙",
     "rel": "关键人物",
-    "bio": "执掌生死簿，假判官遭伪仙庭收买篡改寿命，真判官协助查明因果。"
+    "bio": "执掌生死簿，假判官遭伪仙庭收买篡改寿命，真判官协助查明因果。",
+    "world": "地府",
+    "minLv": 74,
+    "minCh": 17,
+    "allowSocial": true
   },
   {
     "id": "yanluo",
@@ -319,7 +445,11 @@ BMYL.NPCs = [
     "faction": "幽冥地府",
     "realm": "玄仙→仙王",
     "rel": "地府主宰",
-    "bio": "维系六道轮回，厌恶仙庭窃取寿元与魂魄。"
+    "bio": "维系六道轮回，厌恶仙庭窃取寿元与魂魄。",
+    "world": "地府",
+    "minLv": 78,
+    "minCh": 18,
+    "allowSocial": true
   },
   {
     "id": "zhenyuan",
@@ -329,7 +459,11 @@ BMYL.NPCs = [
     "faction": "五庄观",
     "realm": "大罗金仙",
     "rel": "盟友",
-    "bio": "地仙之祖，感激主角以净蚀灰救活人参果树，赐予草还丹果。"
+    "bio": "地仙之祖，感激主角以净蚀灰救活人参果树，赐予草还丹果。",
+    "world": "仙界",
+    "minLv": 121,
+    "minCh": 25,
+    "allowSocial": true
   },
   {
     "id": "xiwangmu",
@@ -339,7 +473,11 @@ BMYL.NPCs = [
     "faction": "瑶池仙庭",
     "realm": "仙尊",
     "rel": "盟友",
-    "bio": "瑶池之主，助其净化业火后获赠九千年蟠桃。"
+    "bio": "瑶池之主，助其净化业火后获赠九千年蟠桃。",
+    "world": "仙界",
+    "minLv": 131,
+    "minCh": 26,
+    "allowSocial": true
   },
   {
     "id": "sitianwang",
@@ -349,7 +487,11 @@ BMYL.NPCs = [
     "faction": "南天门",
     "realm": "仙王",
     "rel": "强敌",
-    "bio": "镇守南天门重关，血战解放兜率宫之必经强敌。"
+    "bio": "镇守南天门重关，血战解放兜率宫之必经强敌。",
+    "world": "仙界",
+    "minLv": 161,
+    "minCh": 29,
+    "allowSocial": false
   },
   {
     "id": "ziwei",
@@ -359,7 +501,11 @@ BMYL.NPCs = [
     "faction": "旧天庭三帝",
     "realm": "仙帝",
     "rel": "被困盟友",
-    "bio": "掌北极星垣，凌霄一战获救后重整仙界旧序。"
+    "bio": "掌北极星垣，凌霄一战获救后重整仙界旧序。",
+    "world": "仙界",
+    "minLv": 171,
+    "minCh": 30,
+    "allowSocial": true
   },
   {
     "id": "gouchen",
@@ -369,7 +515,11 @@ BMYL.NPCs = [
     "faction": "旧天庭三帝",
     "realm": "仙帝",
     "rel": "被困盟友",
-    "bio": "执兵戈雷霆，联手讨伐晦天神庭。"
+    "bio": "执兵戈雷霆，联手讨伐晦天神庭。",
+    "world": "仙界",
+    "minLv": 171,
+    "minCh": 30,
+    "allowSocial": true
   },
   {
     "id": "faxiandi",
@@ -379,7 +529,11 @@ BMYL.NPCs = [
     "faction": "伪仙庭",
     "realm": "伪仙帝",
     "rel": "卷六终敌",
-    "bio": "霸占凌霄殿锁死「十二道位」，临死爆出神界黑手晦天神帝。"
+    "bio": "霸占凌霄殿锁死「十二道位」，临死爆出神界黑手晦天神帝。",
+    "world": "仙界",
+    "minLv": 171,
+    "minCh": 30,
+    "allowSocial": false
   },
   {
     "id": "huitian",
@@ -389,7 +543,11 @@ BMYL.NPCs = [
     "faction": "晦天神庭",
     "realm": "神帝",
     "rel": "最终宿敌",
-    "bio": "撕毁《太清天道炉谱》第一页并垄断归元源气之幕后黑手。"
+    "bio": "撕毁《太清天道炉谱》第一页并垄断归元源气之幕后黑手。",
+    "world": "神界",
+    "minLv": 220,
+    "minCh": 35,
+    "allowSocial": false
   },
   {
     "id": "diting",
@@ -399,7 +557,11 @@ BMYL.NPCs = [
     "faction": "幽冥地府",
     "realm": "仙兽",
     "rel": "情报神兽",
-    "bio": "善听万物心声与真伪，揭穿假判官与夺舍老祖。"
+    "bio": "善听万物心声与真伪，揭穿假判官与夺舍老祖。",
+    "world": "地府",
+    "minLv": 74,
+    "minCh": 17,
+    "allowSocial": true
   },
   {
     "id": "qingniu",
@@ -409,7 +571,11 @@ BMYL.NPCs = [
     "faction": "兜率宫",
     "realm": "仙王神宠",
     "rel": "老君坐骑",
-    "bio": "随老君征战四界，护持丹房与兜率遗宝。"
+    "bio": "随老君征战四界，护持丹房与兜率遗宝。",
+    "world": "仙界",
+    "minLv": 161,
+    "minCh": 29,
+    "allowSocial": true
   },
   {
     "id": "chenghuang",
@@ -419,7 +585,11 @@ BMYL.NPCs = [
     "faction": "人界神道",
     "realm": "香火小神",
     "rel": "奇遇人物",
-    "bio": "守土香火小神，常通过奇遇传信与交易香火。"
+    "bio": "守土香火小神，常通过奇遇传信与交易香火。",
+    "world": "人界",
+    "minLv": 1,
+    "minCh": 1,
+    "allowSocial": true
   },
   {
     "id": "leibu",
@@ -429,7 +599,11 @@ BMYL.NPCs = [
     "faction": "天庭雷部",
     "realm": "金仙",
     "rel": "天劫执法",
-    "bio": "渡劫期挥落私雷加害下界天才，被主角雷中逆斩。"
+    "bio": "渡劫期挥落私雷加害下界天才，被主角雷中逆斩。",
+    "world": "灵界",
+    "minLv": 81,
+    "minCh": 19,
+    "allowSocial": false
   },
   {
     "id": "gudaozu",
@@ -439,6 +613,10 @@ BMYL.NPCs = [
     "faction": "共炉文明",
     "realm": "至高残影",
     "rel": "最终真相",
-    "bio": "荒古神墓留碑揭示：炉谱缺页与万炉共燃之真正初衷。"
+    "bio": "荒古神墓留碑揭示：炉谱缺页与万炉共燃之真正初衷。",
+    "world": "神界",
+    "minLv": 211,
+    "minCh": 34,
+    "allowSocial": true
   }
 ];

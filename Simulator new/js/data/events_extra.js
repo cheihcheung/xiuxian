@@ -114,11 +114,11 @@ window.BMYL = window.BMYL || {};
       { text: "静坐参悟数载", tag: "神魂+35｜心魔-40｜修为+240000", eff: { body: { 神魂: 35 }, demon: -40, exp: 240000 } },
       { text: "拓印碑纹带回宗门", tag: "道源+1600｜功德+10", eff: { ess: 1600, merit: 10 } }
     ]},
-    { id: "EV-EX-29", tier: "small", realm: "any", title: "老君偷吃灵谷糕", text: "半夜回厨房，发现白发仙翁嘴角粘着灵谷糕屑，正一本正经背着手看月亮。", options: [
+    { id: "EV-EX-29", tier: "small", realm: "any", reqLaojun: true, title: "老君偷吃灵谷糕", text: "半夜回厨房，发现白发仙翁嘴角粘着灵谷糕屑，正一本正经背着手看月亮。", options: [
       { text: "装没看见再多蒸一笼", tag: "灵谷-1｜老君魂力+12｜心情+20", eff: { items: { "CAO-003": -1 }, soulAdd: 12, mood: 20 } },
       { text: "笑问老君再要一张古丹方", tag: "悟性+1｜修为+60", eff: { insight: 1, exp: 60 } }
     ]},
-    { id: "EV-EX-30", tier: "small", realm: "any", title: "道侣拌嘴分灵石", text: "苏青梧与白阿离为了“下趟拍卖先买火引还是买机关匣”吵得面红耳赤。", options: [
+    { id: "EV-EX-30", tier: "small", realm: "any", minCh: 2, reqComp: "su", title: "道侣拌嘴分灵石", text: "苏青梧与白阿离为了“下趟拍卖先买火引还是买机关匣”吵得面红耳赤。", options: [
       { text: "各发一半都哄开心", tag: "灵石-8｜心情+25｜心魔-12", eff: { stones: -8, mood: 25, demon: -12 } },
       { text: "提议一起炼丹赚翻倍再买", tag: "修为+55｜药渣灰+2", eff: { exp: 55, items: { "HUI-01": 2 } } }
     ]},

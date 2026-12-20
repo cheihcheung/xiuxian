@@ -160,8 +160,8 @@ BMYL.Math = {
     }
 
     let envPenalty = 1.0;
-    if (loc.realm === "神界" && s.level < 61) envPenalty = 0.8;
-    if (loc.realm === "仙界" && s.level < 81 && !s.root.harmonized) envPenalty = 0.7;
+    if (loc.realm === "神界" && s.level < 181) envPenalty = 0.8;
+    if (loc.realm === "仙界" && s.level < 91 && !s.root.harmonized) envPenalty = 0.7;
     if (loc.realm === "归墟" && !s.spirits.includes("xulian")) envPenalty = 0.5;
 
     // 炉中界静修微加成 + 香火愿力反哺修炼 + 已布阵法永久增幅

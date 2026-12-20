@@ -16,7 +16,7 @@ BMYL.Combat = (function () {
         key: "tech_sig",
         name: eqTech.name.replace(/[《》]/g, "").slice(0, 7),
         desc: `主修绝技(${eqTech.elem || "归元"})`,
-        mul: +(1.35 + (eqTech.tier || 1) * 0.14).toFixed(2),
+        mul: +(1.35 + (eqTech.rank || eqTech.tier || 1) * 0.14).toFixed(2),
         qiCost: 18,
         elem: eqTech.elem || "归元",
         type: "magic"
@@ -213,8 +213,8 @@ BMYL.Combat = (function () {
       // 炉解：+2 炉火，若敌方有 recordSkill 可炉录
       c.furnaceFire = Math.min(5, c.furnaceFire + 2);
       c.heartSync = Math.min(100, c.heartSync + 10);
-      const dmg = Math.max(4, Math.round(actor.atk * 0.7));
-      target.hp = Math.max(0, target.hp - dmg);
+      const dmg = target.isSuppressor ? 0 : Math.max(4, Math.round(actor.atk * 0.7));
+      if (!target.isSuppressor) target.hp = Math.max(0, target.hp - dmg);
       target.breakCur = Math.min(target.breakMax, target.breakCur + 1);
       if (target.recordSkill && !s.furnace.recordedSkills.some(r => r.name === target.recordSkill.name)) {
         s.furnace.recordedSkills.push(target.recordSkill);
@@ -237,7 +237,7 @@ BMYL.Combat = (function () {
       fxEvents.push({ text: `炉天罩 +${val}`, cls: "shield", side: "ally" });
       BMYL.Audio.shield();
     } else if (actionType === "fusion_fire") {
-      // 06 号圣经：多火融合爆发杀招「八卦融火印」（极吃精神力，弱神魂会炸手反噬！）
+      // 06 号圣经：多火融合爆发杀招「八卦融火印」（极吃神念，弱神魂会炸手反噬！）
       const fireCount = Math.max((s.flames || []).length, (s.fusedFlames || []).length);
       if (fireCount < 2 || c.furnaceFire < 2) return fxEvents;
       c.furnaceFire -= 2;
@@ -246,7 +246,7 @@ BMYL.Combat = (function () {
       if (backfire) {
         const selfDmg = Math.max(8, Math.round(actor.hpMax * 0.16));
         actor.hp = Math.max(1, actor.hp - selfDmg);
-        c.log.unshift(`精神力控火不稳！【八卦融火印】炸开反噬自身 -${selfDmg}！`);
+        c.log.unshift(`神念控火不稳！【八卦融火印】炸开反噬自身 -${selfDmg}！`);
         fxEvents.push({ text: `融火反噬 -${selfDmg}`, cls: "bad", side: "ally" });
       } else {
         const mul = 1.6 + fireCount * 0.65;
@@ -304,7 +304,7 @@ BMYL.Combat = (function () {
       c.heartSync = 0;
       const sumAtk = c.allies.filter(a => !a.dead).reduce((acc, a) => acc + a.atk, 0);
       c.enemies.forEach(e => {
-        if (e.hp <= 0) return;
+        if (e.hp <= 0 || e.isSuppressor) return;
         const dmg = Math.round(sumAtk * 1.15);
         e.hp = Math.max(0, e.hp - dmg);
         e.breakCur = Math.min(e.breakMax, e.breakCur + 2);
@@ -450,7 +450,7 @@ BMYL.Combat = (function () {
       }
       // 真实掉落：按境界品阶有几率从怪物/Boss 身上爆出未拥有的心法/术法或灵宝！
       const isBoss = c.enemies.some(e => e.isBoss);
-      const maxRank = Math.min(9, Math.max(1, Math.ceil(s.level / 15) + 1));
+      const maxRank = BMYL.Constants.getMaxTierForLevel(s.level);
       if (isBoss || Math.random() < 0.25) {
         const unownedTr = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || [])
           .filter(t => (t.rank || 1) <= maxRank && !(s.ownedTreasures || []).includes(t.id));
@@ -474,7 +474,8 @@ BMYL.Combat = (function () {
       if (c.meta && c.meta.isChapterBoss) {
         s.chapterBossCleared = true;
       }
-      BMYL.State.addLog(s, `灵台捷报！获修为+${exp}、道源+${ess}、灵石+${stones}、战利品${(BMYL.Catalog.items[dropId] || {}).name || dropId}+1。`, "epic");
+      const curName = BMYL.Constants.getCurrencyName(s.level);
+      BMYL.State.addLog(s, `灵台捷报！获修为+${exp}、道源+${ess}、${curName}+${stones}、战利品${(BMYL.Catalog.items[dropId] || {}).name || dropId}+1。`, "epic");
       BMYL.Audio.breakthrough();
     } else if (c.result === "retry") {
       s.hp = Math.round(BMYL.Math.calcStats(s).hpMax * 0.5);

@@ -117,12 +117,13 @@ BMYL.Turn = (function () {
     let followup = null;
 
     if (actKey === "herb") {
-      const qty = Math.max(1, Math.round(2 * season.farmMul));
+      const petB = BMYL.Math.getPetBonuses(s);
+      const qty = Math.max(1, Math.round(2 * season.farmMul) + (petB.spdPct > 0 ? 1 : 0));
       s.items["CAO-001"] = (s.items["CAO-001"] || 0) + qty;
       s.items["CAO-002"] = (s.items["CAO-002"] || 0) + 1;
       s.items["CAO-075"] = (s.items["CAO-075"] || 0) + 1;
       s.exp += 16;
-      msg = `采药寻材：青芜草+${qty}、回春花+1、灵泉水+1、修为+16`;
+      msg = `采药寻材：青芜草+${qty}、回春花+1、灵泉水+1、修为+16${petB.spdPct > 0 ? "（灰羽鹤+1）" : ""}`;
     } else if (actKey === "rest") {
       s.hp = st.hpMax;
       s.qi = st.qiMax;
@@ -141,12 +142,13 @@ BMYL.Turn = (function () {
         s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.35));
         msg = "负荷过高未敢硬练，改行卸力调息（负荷-35%）";
       } else {
-        const gain = Math.round((s.level >= 11 ? 4 : 2) * season.bodyMul);
+        const psBody = s.playstyle === "body" ? 1 : 0;
+        const gain = Math.round((s.level >= 11 ? 4 : 2) * season.bodyMul) + psBody;
         const cap = Math.round(BMYL.Math.getStdBody(s.level) * 1.25);
         s.body.筋骨 = Math.min(cap, s.body.筋骨 + gain);
         s.body.丹田 = Math.min(cap, s.body.丹田 + Math.max(1, Math.round(gain * 0.7)));
         s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.35));
-        msg = `淬体炼体：筋骨+${gain}，人身炉壁更加厚实！`;
+        msg = `淬体炼体：筋骨+${gain}${psBody ? "（体修+1）" : ""}，人身炉壁更加厚实！`;
       }
     } else if (actKey === "talk") {
       s.status.heartDemon = Math.max(0, s.status.heartDemon - 12);
@@ -174,9 +176,12 @@ BMYL.Turn = (function () {
         msg = `于${loc.name}遭遇敌袭！`;
       }
       if (!followup) {
-        const stones = Math.round((4 + loc.danger * 3 + Math.random() * 5) * season.exploreMul);
+        const petB = BMYL.Math.getPetBonuses(s);
+        const rogueMul = s.playstyle === "rogue" ? 1.2 : 1.0;
+        const stones = Math.round((4 + loc.danger * 3 + Math.random() * 5) * season.exploreMul * rogueMul * (1 + petB.dropPct));
         const ess = Math.round(5 + loc.danger * 3);
         s.stones += stones; s.ess += ess; s.exp += 24 + loc.danger * 14;
+        if (s.playstyle === "rogue") s.exposure = Math.max(0, (s.exposure || 0) - 2);
         msg = `游历采集：灵石+${stones}、道源+${ess}、修为+${24 + loc.danger * 14}`;
       }
     }
@@ -188,6 +193,14 @@ BMYL.Turn = (function () {
     if (s.mode === "canon" && s.chapter === 1 && s.chapterActions === 2 && !s.seenScenes.includes("ch1_open")) {
       BMYL.State.unlock(s, "cultivate");
       followup = followup || { kind: "scene", sceneKey: "ch1_open" };
+    }
+    // P1：章节中自然触发该章挂接的扩展剧本（令 86 段剧本真正可玩可见！）
+    if (s.mode === "canon" && !followup && s.chapterActions >= 1) {
+      const chObj = BMYL.Story.CHAPTERS.find(c => c.ch === s.chapter);
+      if (chObj && chObj.extraScenes && chObj.extraScenes.length) {
+        const nextEx = chObj.extraScenes.find(k => BMYL.Dialogue.SCENES[k] && !s.seenScenes.includes(k));
+        if (nextEx) followup = { kind: "scene", sceneKey: nextEx };
+      }
     }
 
     // 精力耗尽自动推进 10 天
@@ -214,13 +227,14 @@ BMYL.Turn = (function () {
       const dayInYear = s.time.totalDays % 120;
       s.time.seasonIdx = Math.floor(dayInYear / 30) % 4;
 
-      // 多槽药圃生长 + 成熟后留地继续攒【年份】（10年/百年/千年药材！）
+      // 多槽药圃生长 + 成熟后留地继续攒【年份】（10年/百年/千年药材！青木蚕额外加成！）
+      const petYr = BMYL.Math.getPetBonuses(s).yearPct;
       s.garden.forEach(plot => {
         if (!plot.cropId || plot.dead) return;
         if (plot.daysLeft > 0) {
           plot.daysLeft = Math.max(0, plot.daysLeft - 10);
         } else {
-          plot.years = +((plot.years || 0) + 1).toFixed(1);
+          plot.years = +((plot.years || 0) + 1 * (1 + petYr)).toFixed(1);
         }
       });
 
@@ -407,7 +421,14 @@ BMYL.Turn = (function () {
   }
 
   function pickEncounter(s) {
-    const pool = BMYL.Events.ENCOUNTERS.filter(e => e.minLv <= s.level && !s.encountersDone.includes(e.id));
+    const basePool = BMYL.Events.ENCOUNTERS.filter(e => e.minLv <= s.level && !s.encountersDone.includes(e.id));
+    const adv12 = ((BMYL.Compendium && BMYL.Compendium.adventures12) || [])
+      .filter(a => (a.minLv || 1) <= s.level && s.level <= (a.maxLv || 240) && !s.encountersDone.includes(a.id))
+      .map(a => ({
+        id: a.id, name: a.name, text: a.text, cost: "顺手收取",
+        eff: { stones: (a.effect && a.effect.stones) || 12, exp: 35, ess: 6 }
+      }));
+    const pool = [...basePool, ...adv12];
     if (!pool.length) return null;
     const enc = pool[Math.floor(Math.random() * pool.length)];
     s.encountersDone.push(enc.id);
@@ -431,7 +452,9 @@ BMYL.Turn = (function () {
   function plantCrop(s, plotIdx, cropId) {
     if (plotIdx >= (s.gardenUnlocked || 2)) return { ok: false, msg: "此垄尚未扩建开垦。" };
     const plot = s.garden[plotIdx];
-    const crop = BMYL.Constants.GARDEN_CROPS.find(c => c.id === cropId);
+    const preset = BMYL.Constants.GARDEN_CROPS.find(c => c.id === cropId);
+    const herbItem = BMYL.Catalog.items[cropId];
+    const crop = preset || (herbItem && herbItem.cat === "herb" ? { id: cropId, name: herbItem.name, growDays: 30 + (herbItem.tier || 1) * 15, baseYield: 2 } : null);
     if (!plot || !crop) return { ok: false, msg: "作物无效。" };
     if ((s.items[cropId] || 0) < 1) return { ok: false, msg: `需留 1 份【${crop.name}】作种！` };
     s.items[cropId] -= 1;
@@ -468,7 +491,9 @@ BMYL.Turn = (function () {
   function harvestPlot(s, plotIdx) {
     const plot = s.garden[plotIdx];
     if (!plot || !plot.cropId || plot.dead || plot.daysLeft > 0) return { ok: false, msg: "尚未成熟。" };
-    const crop = BMYL.Constants.GARDEN_CROPS.find(c => c.id === plot.cropId);
+    const preset = BMYL.Constants.GARDEN_CROPS.find(c => c.id === plot.cropId);
+    const herbItem = BMYL.Catalog.items[plot.cropId];
+    const crop = preset || { id: plot.cropId, name: herbItem ? herbItem.name : plot.cropId, baseYield: 2 };
     const yrs = Math.floor(plot.years || 0);
     const yearMul = yrs >= 1000 ? 4 : yrs >= 100 ? 3 : yrs >= 10 ? 2 : 1;
     const qty = (crop.baseYield + plot.ashCount) * yearMul;
@@ -594,22 +619,27 @@ BMYL.Turn = (function () {
     return { ok: true, msg };
   }
 
-  // 炉铸炼器（需求 07）
+  // 炉铸炼器（接通 forge 流派 9 折 + 铸成自动穿戴生效！）
   function forgeItem(s, recipeId) {
     const r = BMYL.Constants.FORGE_RECIPES.find(x => x.id === recipeId);
     if (!r) return { ok: false, msg: "无此器方。" };
     if (s.forgedItems.includes(r.id)) return { ok: false, msg: "已炉铸过此灵宝。" };
-    if (s.ess < r.ess) return { ok: false, msg: `道源不足（需 ${r.ess}）` };
-    if (s.stones < r.stones) return { ok: false, msg: `灵石不足（需 ${r.stones}）` };
+    const disc = s.playstyle === "forge" ? 0.9 : 1.0;
+    const essCost = Math.max(1, Math.round(r.ess * disc));
+    const stCost = Math.max(1, Math.round(r.stones * disc));
+    if (s.ess < essCost) return { ok: false, msg: `道源不足（需 ${essCost}）` };
+    if (s.stones < stCost) return { ok: false, msg: `灵石不足（需 ${stCost}）` };
     if ((s.items[r.mat] || 0) < r.matQty) return { ok: false, msg: `缺材 ${BMYL.Catalog.items[r.mat].name}×${r.matQty}` };
-    s.ess -= r.ess;
-    s.stones -= r.stones;
+    s.ess -= essCost;
+    s.stones -= stCost;
     s.items[r.mat] -= r.matQty;
     s.forgedItems.push(r.id);
+    s.equippedTreasures = s.equippedTreasures || [];
+    if (s.equippedTreasures.length < 4 && !s.equippedTreasures.includes(r.id)) s.equippedTreasures.push(r.id);
     Object.entries(r.bonus).forEach(([k, v]) => { s.body[k] += v; });
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
     BMYL.Audio.breakthrough();
-    BMYL.State.addLog(s, `炉铸成功！得【${r.name}】，体魄永驻强化，余灰+1。`, "epic");
+    BMYL.State.addLog(s, `炉铸成功！得【${r.name}】${s.playstyle === "forge" ? "（炼器流9折）" : ""}，体魄永驻强化，余灰+1。`, "epic");
     return { ok: true, msg: `铸成【${r.name}】！` };
   }
 
@@ -886,26 +916,34 @@ BMYL.Turn = (function () {
     return { ok: true, msg };
   }
 
-  // 限级秘境谷探索（严格门禁，超阶禁入！）
-  function enterSecretValley(s, valleyId) {
+  // 限级秘境谷探索（P3 多层深入：1外围 / 2深处 / 3核心禁地 + beast 流派额外兽核！）
+  function enterSecretValley(s, valleyId, depth = 1) {
     const v = BMYL.Constants.SECRET_VALLEYS.find(x => x.id === valleyId);
     if (!v) return { ok: false, msg: "未知秘境谷。" };
     if (s.level < v.minLv || s.level > v.maxLv) {
       return { ok: false, msg: `门禁阻拦！【${v.name}】仅限 Lv${v.minLv}–${v.maxLv} 修士进入（当前 Lv${s.level}）。` };
     }
-    if (s.stones < v.costStones) return { ok: false, msg: `入谷费不足（需 ${v.costStones} 灵石）。` };
-    s.stones -= v.costStones;
-    s.items[v.coreDrop] = (s.items[v.coreDrop] || 0) + 1;
-    s.items[v.herbDrop] = (s.items[v.herbDrop] || 0) + 2;
+    const d = Math.max(1, Math.min(3, depth));
+    const fee = Math.round(v.costStones * (1 + (d - 1) * 0.6));
+    if (s.stones < fee) return { ok: false, msg: `入谷费不足（需 ${fee} 灵石）。` };
+    s.stones -= fee;
+    const petB = BMYL.Math.getPetBonuses(s);
+    const coreQty = 1 + (d >= 3 ? 1 : 0) + (s.playstyle === "beast" ? 1 : 0);
+    const herbQty = 2 + d + (petB.dropPct > 0.15 ? 1 : 0);
+    s.items[v.coreDrop] = (s.items[v.coreDrop] || 0) + coreQty;
+    s.items[v.herbDrop] = (s.items[v.herbDrop] || 0) + herbQty;
     s.valleyRuns[valleyId] = (s.valleyRuns[valleyId] || 0) + 1;
     const coreInfo = BMYL.Catalog.items[v.coreDrop];
     const herbInfo = BMYL.Catalog.items[v.herbDrop];
-    s.exp += 60 + s.level * 12;
+    const expGain = (60 + s.level * 12) * d;
+    s.exp += expGain;
     checkAutoLevelUp(s);
-    const msg = `探秘【${v.name}】归来！获 ${coreInfo ? coreInfo.name : v.coreDrop}×1、${herbInfo ? herbInfo.name : v.herbDrop}×2！`;
+    const dName = ["", "外围", "深处", "核心禁地"][d];
+    const msg = `探秘【${v.name}·${dName}】归来！获 ${coreInfo ? coreInfo.name : v.coreDrop}×${coreQty}、${herbInfo ? herbInfo.name : v.herbDrop}×${herbQty}、修为+${expGain}！`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
-    return { ok: true, msg, combat: Math.random() < 0.55 ? BMYL.Enemies.makeExploreEncounter(BMYL.Constants.LOCATIONS[0], Math.max(v.minLv, s.level)) : null };
+    const combatChance = d === 1 ? 0.45 : d === 2 ? 0.68 : 0.9;
+    return { ok: true, msg, combat: Math.random() < combatChance ? BMYL.Enemies.makeExploreEncounter(BMYL.Constants.LOCATIONS[0], Math.max(v.minLv, s.level + d - 1)) : null };
   }
 
   // 丹灵小满道德抉择（卷二第 7 章）
@@ -1064,10 +1102,13 @@ BMYL.Turn = (function () {
       : (sp >= spNeed ? BMYL.Constants.QUALITY_GRADES[1] : BMYL.Constants.QUALITY_GRADES[0]);
     const spiritLvBonus = sp >= spNeed ? 1 : 0;
     const coreBonus = coreObj ? (coreObj.age >= 10000 ? 3 : coreObj.age >= 1000 ? 2 : 1) : 0;
-    const qtyOut = (hasDan ? (2 + (spiritLvBonus && Math.random() < 0.25 ? 1 : 0)) : 1) + coreBonus;
+    const psDan = s.playstyle === "alchemy" ? 1 : 0;
+    const petDan = BMYL.Math.getPetBonuses(s).healPct > 0 ? 1 : 0;
+    const qtyOut = (hasDan ? (2 + (spiritLvBonus && Math.random() < 0.25 ? 1 : 0)) : 1) + coreBonus + psDan;
     s.items[pillId] = (s.items[pillId] || 0) + qtyOut;
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
-    s.estate.turbidity = +(s.estate.turbidity + (s.xiaoman === "saved" ? 0.25 : 0.5)).toFixed(1);
+    const toxGain = s.xiaoman === "saved" ? 0.25 : Math.max(0.15, 0.5 - petDan * 0.15);
+    s.estate.turbidity = +(s.estate.turbidity + toxGain).toFixed(1);
     s.exp += 18 + pill.tier * 14 + coreBonus * 25;
     checkAutoLevelUp(s);
     BMYL.Audio.alchemy();
@@ -1087,7 +1128,7 @@ BMYL.Turn = (function () {
     const info = BMYL.Catalog.items[itemId];
     if (!info || (s.items[itemId] || 0) <= 0) return { ok: false, msg: "库存不足。" };
     s.items[itemId] -= 1;
-    const bonus = s.location === "guixu" ? 1.5 : 1.0;
+    const bonus = (s.location === "guixu" ? 1.5 : 1.0) * (s.playstyle === "forge" ? 1.15 : 1.0);
     const essGain = Math.max(1, Math.round(info.eq * 0.78 * bonus));
     s.ess += essGain;
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
@@ -1104,7 +1145,8 @@ BMYL.Turn = (function () {
     if (s.furnace.wall >= cap) return { ok: false, msg: s.chapter < 9 ? "炉壁当前最多温至 70，须第9章谢观澜精修！" : "炉壁完好无损！" };
     if ((s.items["CAI-001"] || 0) < 2 || s.stones < 1) return { ok: false, msg: "需炉材×2 + 灵石×1。" };
     s.items["CAI-001"] -= 2; s.stones -= 1;
-    s.furnace.wall = Math.min(cap, s.furnace.wall + fTier.warmGain);
+    const fMul = s.playstyle === "forge" ? 1.15 : 1.0;
+    s.furnace.wall = Math.min(cap, s.furnace.wall + Math.round(fTier.warmGain * fMul));
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
     s.items["HUI-02"] = (s.items["HUI-02"] || 0) + 1;
     BMYL.Audio.shield();
@@ -1549,6 +1591,182 @@ BMYL.Turn = (function () {
     return { ok: true, done: false, tribulation: tb };
   }
 
+  // ========= P0/P2/P3：心法灵宝装配 / 灵食烹饪 / 44人NPC真实交互 / 宗门外交 =========
+
+  function equipTech(s, techId) {
+    const t = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).find(x => x.id === techId);
+    if (!t) return { ok: false, msg: "无此心法。" };
+    s.equippedTech = techId;
+    s.techName = t.name;
+    BMYL.Audio.seal();
+    const msg = `改换主修心法为【${t.name}】（修速/神念/战斗绝技已生效）！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function equipTreasure(s, trId) {
+    const okInForge = BMYL.Constants.FORGE_RECIPES.some(r => r.id === trId);
+    const okInComp = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).some(t => t.id === trId);
+    if (!okInForge && !okInComp) return { ok: false, msg: "未知灵宝。" };
+    s.equippedTreasures = s.equippedTreasures || [];
+    if (s.equippedTreasures.includes(trId)) return { ok: false, msg: "已穿戴此灵宝。" };
+    if (s.equippedTreasures.length >= 4) return { ok: false, msg: "灵宝槽位已满（4/4），请先卸下一件。" };
+    s.equippedTreasures.push(trId);
+    BMYL.Audio.shield();
+    BMYL.State.save(s);
+    return { ok: true, msg: `穿戴灵宝成功（${s.equippedTreasures.length}/4）！` };
+  }
+
+  function unequipTreasure(s, trId) {
+    s.equippedTreasures = (s.equippedTreasures || []).filter(x => x !== trId);
+    BMYL.State.save(s);
+    return { ok: true, msg: "已卸下灵宝。" };
+  }
+
+  function cookFood(s, foodId) {
+    const foods = (BMYL.Compendium && BMYL.Compendium.coreFoods) || [];
+    const f = foods.find(x => x.id === foodId);
+    if (!f) return { ok: false, msg: "无此灵食方。" };
+    const mats = f.materials || [];
+    for (const [mid, qty] of mats) {
+      if ((s.items[mid] || 0) < qty) {
+        const info = BMYL.Catalog.items[mid];
+        return { ok: false, msg: `缺材：${info ? info.name : mid}×${qty}` };
+      }
+    }
+    for (const [mid, qty] of mats) s.items[mid] -= qty;
+    const out = f.output || 1;
+    // 若未录入 Catalog.items 则即时补齐可用效果
+    if (!BMYL.Catalog.items[f.id]) {
+      BMYL.Catalog.items[f.id] = { id: f.id, name: f.name, cat: "food", tier: 1, eq: 2, price: 6, elem: "土", effect: { qiPct: 0.25, hpPct: 0.2, mood: 10, expBuff: 0.1 }, desc: f.desc };
+    }
+    s.items[f.id] = (s.items[f.id] || 0) + out;
+    BMYL.Audio.alchemy();
+    const msg = `烹成灵食【${f.name}】×${out}！`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function ensureNpc(s, npcId) {
+    s.npcState = s.npcState || {};
+    if (!s.npcState[npcId]) s.npcState[npcId] = { affinity: 10, enmity: 0, visits: 0, gifts: 0, sparred: 0, commDone: 0 };
+    return s.npcState[npcId];
+  }
+
+  function visitNpc(s, npcId) {
+    const npc = (BMYL.NPCs || []).find(n => n.id === npcId);
+    if (!npc) return { ok: false, msg: "无此人物。" };
+    const ns = ensureNpc(s, npcId);
+    ns.visits += 1;
+    ns.affinity = Math.min(100, ns.affinity + 8);
+    s.exp += 15 + s.level * 3;
+    s.status.heartDemon = Math.max(0, s.status.heartDemon - 4);
+    checkAutoLevelUp(s);
+    const msg = `拜访【${npc.name.replace(/\{name\}/g, s.name)}】：好感+8（当前 ${ns.affinity}），听其一席道话，修为+${15 + s.level * 3}！`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg, npcState: ns };
+  }
+
+  function giftNpc(s, npcId) {
+    const npc = (BMYL.NPCs || []).find(n => n.id === npcId);
+    if (!npc) return { ok: false, msg: "无此人物。" };
+    const cost = Math.max(6, Math.round(6 + s.level * 0.4));
+    if (s.stones < cost) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（赠礼需 ${cost}）。` };
+    s.stones -= cost;
+    const ns = ensureNpc(s, npcId);
+    ns.gifts += 1;
+    ns.affinity = Math.min(100, ns.affinity + 18);
+    ns.enmity = Math.max(0, ns.enmity - 10);
+    s.karma.merit = (s.karma.merit || 0) + 2;
+    const msg = `向【${npc.name.replace(/\{name\}/g, s.name)}】赠礼（-${cost} 币）：好感+18（当前 ${ns.affinity}），恩怨-10！`;
+    BMYL.State.addLog(s, msg, "good");
+    BMYL.State.save(s);
+    return { ok: true, msg, npcState: ns };
+  }
+
+  function sparNpc(s, npcId) {
+    const npc = (BMYL.NPCs || []).find(n => n.id === npcId);
+    if (!npc) return { ok: false, msg: "无此人物。" };
+    const ns = ensureNpc(s, npcId);
+    ns.sparred += 1;
+    const st = BMYL.Math.calcStats(s);
+    const power = st.li + st.yu + st.shi;
+    const win = power >= (30 + s.level * 2.5) || Math.random() < 0.65;
+    if (win) {
+      s.body.筋骨 += 2; s.body.神魂 += 2; s.insightBonus = Math.min(20, (s.insightBonus || 0) + 1);
+      ns.affinity = Math.min(100, ns.affinity + 6);
+      if (s.sect) s.sect.incense = (s.sect.incense || 0) + 12;
+      const msg = `与【${npc.name.replace(/\{name\}/g, s.name)}】切磋获胜！筋骨+2、神魂+2、悟性+1、香火+12！`;
+      BMYL.State.addLog(s, msg, "epic");
+      BMYL.State.save(s);
+      return { ok: true, win: true, msg };
+    }
+    ns.enmity = Math.min(100, ns.enmity + 4);
+    s.hp = Math.max(1, Math.round(st.hpMax * 0.7));
+    s.exp += 20 + s.level * 4;
+    checkAutoLevelUp(s);
+    const msg = `与【${npc.name.replace(/\{name\}/g, s.name)}】切磋惜败，反悟几分破绽（修为+${20 + s.level * 4}）。`;
+    BMYL.State.addLog(s, msg, "warn");
+    BMYL.State.save(s);
+    return { ok: true, win: false, msg };
+  }
+
+  function requestNpcCommission(s, npcId) {
+    const npc = (BMYL.NPCs || []).find(n => n.id === npcId);
+    if (!npc) return { ok: false, msg: "无此人物。" };
+    const ns = ensureNpc(s, npcId);
+    if (ns.affinity < 20) return { ok: false, msg: "好感不足 20，对方不愿委任重事（先拜访或赠礼）。" };
+    if ((s.items["CAO-001"] || 0) < 2) return { ok: false, msg: "需携带 2 株青芜草作为信物酬劳。" };
+    s.items["CAO-001"] -= 2;
+    ns.commDone += 1;
+    ns.affinity = Math.min(100, ns.affinity + 10);
+    const stGain = 22 + s.level * 2;
+    const essGain = 8 + Math.round(s.level * 0.5);
+    s.stones += stGain; s.ess += essGain;
+    if (s.sect) s.sect.incense = (s.sect.incense || 0) + 20;
+    const msg = `完成【${npc.name.replace(/\{name\}/g, s.name)}】私下委任！得货币+${stGain}、道源+${essGain}、香火+20！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  function sectDiplomacyAction(s, factionKey, act) {
+    s.diplomacy = s.diplomacy || {};
+    const f = s.diplomacy[factionKey];
+    if (!f) return { ok: false, msg: "无此宗门势力。" };
+    if (act === "trade") {
+      if (s.stones < 20) return { ok: false, msg: "互市需 20 货币本金。" };
+      s.stones -= 20;
+      s.items["CAO-009"] = (s.items["CAO-009"] || 0) + 2;
+      s.items["CAI-001"] = (s.items["CAI-001"] || 0) + 2;
+      f.rel = Math.min(100, f.rel + 8);
+      const msg = `与【${f.name}】互市交易：得宁神花×2、粗灵铁×2，关系+8（${f.rel}）。`;
+      BMYL.State.addLog(s, msg, "good"); BMYL.State.save(s);
+      return { ok: true, msg };
+    }
+    if (act === "ally") {
+      if (f.rel < 30) return { ok: false, msg: `需先通过互市将【${f.name}】关系升至 ≥30（当前 ${f.rel}）。` };
+      f.allied = true;
+      if (s.sect) s.sect.incense = (s.sect.incense || 0) + 60;
+      const msg = `与【${f.name}】正式缔结仙盟！宗门香火+60！`;
+      BMYL.State.addLog(s, msg, "epic"); BMYL.State.save(s);
+      return { ok: true, msg };
+    }
+    // raid 征伐掠夺
+    const gainSt = 45 + s.level * 3;
+    const gainEss = 18 + Math.round(s.level * 0.6);
+    s.stones += gainSt; s.ess += gainEss;
+    s.karma.debt = (s.karma.debt || 0) + 6;
+    f.rel = Math.max(-100, f.rel - 25);
+    f.allied = false;
+    const msg = `率众征伐【${f.name}】！掠得货币+${gainSt}、道源+${gainEss}（业力+6，关系 ${f.rel}）！`;
+    BMYL.State.addLog(s, msg, "warn"); BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
   return {
     applyEffect, checkAutoLevelUp, performAction, advanceDays, tickLife,
     unlockGardenPlot, plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
@@ -1559,6 +1777,8 @@ BMYL.Turn = (function () {
     fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,
     setPlaystyle, getSideQuestProgress, claimSideQuest, evolvePet,
+    equipTech, equipTreasure, unequipTreasure, cookFood,
+    visitNpc, giftNpc, sparNpc, requestNpcCommission, sectDiplomacyAction,
     getTribulationProfile, startTribulation, stepTribulation,
     brewPill, salvageItem, warmFurnace, useItem, attemptTrial, advanceChapter
   };

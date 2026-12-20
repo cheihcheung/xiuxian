@@ -76,7 +76,7 @@ BMYL.RenderScenes = {
             <strong>◈ 沙盒仙途</strong>
             <span class="tag-pill cyan">${s.age}/${s.lifespan.max}岁</span>
           </div>
-          <p class="quest-desc">${s.level === 0 ? "凡人阶段：积攒 80 修为即可开脉踏入【炼气一层】！" : `真实寿元倒计时，共 90 级九大境界。`}</p>
+          <p class="quest-desc">${s.level === 0 ? "凡人阶段：积攒 80 修为即可开脉踏入【炼气一层】！" : `真实寿元倒计时，四界二十四境共 ${BMYL.Constants.MAX_LEVEL} 级。`}</p>
           <div class="quest-actions">
             ${canBreak && tk ? `<button class="jade-btn primary sm" id="btn-sb-trial">渡劫突破</button>` : ""}
             <button class="jade-btn sm" id="btn-sb-explore">就地历练</button>
@@ -91,7 +91,9 @@ BMYL.RenderScenes = {
       { key: "quests",  label: "任务中心", icon: "medal",   unlocked: true, sub: claimableSq ? `可领奖 ${claimableSq}` : `支线24/主线84`, focal: claimableSq > 0, act: () => BMYL.RenderModals.openQuests(app) },
       { key: "furnace", label: "百炼炉",  icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
       { key: "bag",     label: "储物袋",  icon: "qi",      unlocked: true, sub: "4列格子", act: () => BMYL.RenderModals.openBag(app) },
-      { key: "npcs",    label: "人物志",  icon: "party",   unlocked: true, sub: `全${(BMYL.NPCs || []).length}人`, act: () => BMYL.RenderModals.openNpcs(app) },
+      { key: "gear",    label: "心法灵宝", icon: "repair",  unlocked: true, sub: `戴${(s.equippedTreasures || []).length}/4`, act: () => BMYL.RenderModals.openGear(app) },
+      { key: "diplomacy",label: "宗门外交", icon: "wish",   unlocked: true, sub: "5方势力", act: () => BMYL.RenderModals.openSectDiplomacy(app) },
+      { key: "npcs",    label: "人物志",  icon: "party",   unlocked: true, sub: `全${(BMYL.NPCs || []).length}人可交`, act: () => BMYL.RenderModals.openNpcs(app) },
       { key: "pets",    label: "灵宠进化", icon: "wish",    unlocked: true, sub: `${(s.pets || []).length}/8 三阶`, act: () => BMYL.RenderModals.openPetEvo(app) },
       { key: "catalog", label: "百艺图鉴", icon: "map",     unlocked: true, sub: `${BMYL.Compendium ? BMYL.Compendium.total : 731}条全谱`, act: () => BMYL.RenderModals.openCatalog() },
       { key: "alchemy", label: "丹房炼丹", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "alchemy"), sub: "必出极品", act: () => { app.furnaceTab = "dan"; app.switchScene("furnace"); } },

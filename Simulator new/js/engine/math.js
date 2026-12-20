@@ -18,12 +18,61 @@ BMYL.Math = {
     return `${r.name}${cn}层`;
   },
 
-  // 香火反哺修炼倍率（03/04 号圣经：1.0 + ln(1 + 有效香火 / 100) × 祭灵等级系数）
+  // 灵宠三阶进化真实加成汇总（0=灵宠 1=仙兽 2=仙宠终态）
+  getPetBonuses(s) {
+    const out = { dropPct: 0, healPct: 0, spdPct: 0, defPct: 0, shiBonus: 0, yearPct: 0, firePct: 0, atkPct: 0 };
+    const stgMap = s.petEvoStage || {};
+    (s.pets || []).forEach(pid => {
+      const m = [1.0, 1.5, 2.2][Math.min(2, stgMap[pid] || 0)];
+      if (pid === "CH-01") out.dropPct += 0.15 * m;
+      if (pid === "CH-02") out.healPct += 0.10 * m;
+      if (pid === "CH-03") out.spdPct  += 0.10 * m;
+      if (pid === "CH-04") out.defPct  += 0.10 * m;
+      if (pid === "CH-05") out.shiBonus += Math.round(6 * m);
+      if (pid === "CH-06") out.yearPct += 0.10 * m;
+      if (pid === "CH-07") out.firePct += 0.10 * m;
+      if (pid === "CH-08") out.atkPct  += 0.10 * m;
+    });
+    return out;
+  },
+
+  // 已装配心法与灵宝真实加成汇总（打通 coreTechniques19 / coreTreasures12 / FORGE_RECIPES）
+  getGearBonuses(s) {
+    let atkAdd = 0, defAdd = 0, hpAdd = 0, shiAdd = 0, spdAdd = 0, convBonus = 0;
+    const eqList = s.equippedTreasures || [];
+    const trPool = (BMYL.Compendium && BMYL.Compendium.coreTreasures12) || [];
+    const fPool = BMYL.Constants.FORGE_RECIPES || [];
+    const tierMap = { "凡器": 1, "法器": 1, "灵器": 2, "灵宝": 3, "法宝": 4, "仙器": 6, "神器": 8 };
+    eqList.forEach(id => {
+      const t = trPool.find(x => x.id === id);
+      const f = fPool.find(x => x.id === id || x.outId === id);
+      const rawTier = (t && t.tier) || (f && f.tier) || 1;
+      const tier = typeof rawTier === "number" ? rawTier : (tierMap[rawTier] || 1);
+      const scale = Math.max(1, tier) * 6;
+      atkAdd += scale * 1.4;
+      defAdd += scale * 1.1;
+      hpAdd += scale * 8;
+      if (t && t.elem === "雷") spdAdd += scale * 0.8;
+      if (t && (t.elem === "净" || t.elem === "水")) shiAdd += scale * 0.9;
+    });
+    const tPool = (BMYL.Compendium && BMYL.Compendium.coreTechniques19) || [];
+    const tech = tPool.find(x => x.id === s.equippedTech);
+    if (tech) {
+      const tTier = tech.tier || 1;
+      convBonus = Math.min(0.95, 0.06 * tTier);
+      shiAdd += tTier * 3;
+      atkAdd += tTier * 2;
+    }
+    return { atkAdd: Math.round(atkAdd), defAdd: Math.round(defAdd), hpAdd: Math.round(hpAdd), shiAdd: Math.round(shiAdd), spdAdd: Math.round(spdAdd), convBonus };
+  },
+
+  // 香火反哺修炼倍率（03/04 号圣经 + 宗门香火流派加成 +15%！）
   getIncenseMul(s) {
     const inc = (s.sect && s.sect.incense) || 0;
     const spiritLv = (s.sect && s.sect.spiritLv) || 1;
     if (inc <= 0) return 1.0;
-    return +(1.0 + Math.log(1 + inc / 100) * (0.12 + spiritLv * 0.08)).toFixed(2);
+    const styleMul = s.playstyle === "sect" ? 1.15 : 1.0;
+    return +((1.0 + Math.log(1 + inc / 100) * (0.12 + spiritLv * 0.08)) * styleMul).toFixed(2);
   },
 
   getStdBody(lv) { return lv <= 0 ? 10 : this.getA(lv) * 2; },
@@ -32,15 +81,18 @@ BMYL.Math = {
     const b = s.body;
     const lv = s.level;
     const A = this.getA(lv);
-    const li = Math.round(0.30 * b.筋骨 + 0.20 * b.丹田);
-    const yu = Math.round(0.30 * b.筋骨);
+    const gear = this.getGearBonuses(s);
+    const pet = this.getPetBonuses(s);
+    const bodyMul = s.playstyle === "body" ? 1.10 : 1.0;
+    const li = Math.round((0.30 * b.筋骨 + 0.20 * b.丹田 + gear.atkAdd) * (1 + pet.atkPct) * bodyMul);
+    const yu = Math.round((0.30 * b.筋骨 + gear.defAdd) * (1 + pet.defPct) * bodyMul);
     const zai = Math.round(0.30 * b.丹田 + 0.20 * b.经脉);
-    const su = Math.round(0.20 * b.筋骨 + 0.20 * b.神魂);
-    const shi = Math.round(0.30 * b.神魂);
-    const lingfang = Math.round(0.20 * b.丹田 + 0.10 * b.神魂);
+    const su = Math.round((0.20 * b.筋骨 + 0.20 * b.神魂 + gear.spdAdd) * (1 + pet.spdPct));
+    const shi = Math.round(0.30 * b.神魂 + gear.shiAdd + pet.shiBonus);
+    const lingfang = Math.round(0.20 * b.丹田 + 0.10 * b.神魂 + gear.defAdd * 0.5);
     const wu = Math.round(Math.min(100, 25 + 50 * s.root.purity + 0.2 * b.神魂 + (s.insightBonus || 0)));
 
-    const hpMax = Math.max(40, Math.round(6 * b.筋骨));
+    const hpMax = Math.max(40, Math.round((6 * b.筋骨 + gear.hpAdd) * bodyMul));
     const qiMax = lv <= 0 ? 0 : Math.round(10 * zai + 20);
     const safeLoad = Math.max(40, Math.round(10 * zai));
     const loadPct = safeLoad > 0 ? Math.round((s.load / safeLoad) * 100) : 0;
@@ -93,7 +145,10 @@ BMYL.Math = {
     let rootEff = rootTier.eff;
     if (s.root.tierKey !== "wu" && !s.root.harmonized) rootEff *= rootTier.conflict;
 
-    const techMul = s.techConv || 0.66;
+    const gear = this.getGearBonuses(s);
+    const psObj = (BMYL.Playstyles || []).find(p => p.key === s.playstyle);
+    const styleExpMul = psObj ? (psObj.expMul || 1.0) : 1.0;
+    const techMul = (s.techConv || 0.66) + gear.convBonus;
     const control = Math.max(0.8, Math.min(1.2, 0.85 + st.shi / (4 * Math.max(1, st.A))));
     const moodMul = s.status.heartDemon >= 50 ? 0.65 : s.status.heartDemon >= 25 ? 0.85 : 1.0;
     const resMul = Math.min(1.5, 1.0 + (s.buffs.expBonus || 0));
@@ -119,7 +174,7 @@ BMYL.Math = {
 
     // 高境基数自然上浮避免后期只能点几千次
     const scaleBase = s.level >= 21 ? 60 * (1 + (s.level - 20) * 0.45) : 60;
-    const raw = scaleBase * conc * rootEff * techMul * control * moodMul * resMul * band.cultMul * bottle * envPenalty * insideBonus * incenseMul * formBonus;
+    const raw = scaleBase * conc * rootEff * techMul * control * moodMul * resMul * band.cultMul * bottle * envPenalty * insideBonus * incenseMul * formBonus * styleExpMul;
     const capObj = BMYL.Constants.CAPACITIES.find(c => c.key === s.root.capKey) || BMYL.Constants.CAPACITIES[1];
     const cap = Math.round(scaleBase * capObj.mul);
     const value = Math.max(10, Math.round(Math.min(raw, cap)));

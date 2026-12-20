@@ -1,4 +1,4 @@
-/* 卷轴弹窗集合 v2.0：☰菜单 / 设置 / 4列格子化背包 / 九境90级修士卡 / 精力说明 / 快进 / 剧情回放 / 结局 */
+/* 卷轴弹窗集合 v4.0：任务中心 / 人物志44 / 731图鉴 / 灵宠进化 / 多波天劫 / 4列格子背包 / 四界240级修士卡 */
 window.BMYL = window.BMYL || {};
 
 BMYL.RenderModals = {
@@ -267,25 +267,26 @@ BMYL.RenderModals = {
   openSecretValleys(app) {
     const s = app.state;
     this.open(`
-      <div class="modal-head"><h3>⛰️ 限级秘境谷 · 当前 Lv${s.level}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>⛰️ 限级秘境谷（三层深入）· 当前 Lv${s.level}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <p style="font-size:12px;color:var(--text-sub);">严格遵循修仙门禁，超阶禁止入内！产出对应年份<strong>兽核内丹</strong>与稀有灵草。</p>
+        <p style="font-size:12px;color:var(--text-sub);">严格遵循修仙门禁，超阶禁入！<strong>外围 → 深处 → 核心禁地</strong>风险递增，产出更多年份内丹与灵草。</p>
         <div class="card-grid-2">
           ${BMYL.Constants.SECRET_VALLEYS.map(v => {
             const inRange = s.level >= v.minLv && s.level <= v.maxLv;
             return `<div class="craft-card" style="opacity:${inRange ? 1 : 0.55};">
               <strong>${v.name} <span class="tag-pill ${inRange ? "jade" : "red"}">Lv${v.minLv}–${v.maxLv}</span></strong>
-              <small>${v.desc}</small>
-              <div class="craft-foot">
-                <small>入谷 ${v.costStones} 灵石</small>
-                <button class="jade-btn sm primary" data-valley="${v.id}" ${!inRange ? "disabled" : ""}>${inRange ? "进谷" : "禁入"}</button>
+              <small>${v.desc}（基费 ${v.costStones}）</small>
+              <div class="craft-foot" style="gap:4px;flex-wrap:wrap;">
+                <button class="jade-btn sm primary" data-valley="${v.id}" data-depth="1" ${!inRange ? "disabled" : ""}>外围</button>
+                <button class="jade-btn sm" data-valley="${v.id}" data-depth="2" ${!inRange ? "disabled" : ""}>深处</button>
+                <button class="jade-btn sm" data-valley="${v.id}" data-depth="3" ${!inRange ? "disabled" : ""}>核心</button>
               </div>
             </div>`;
           }).join("")}
         </div>
       </div>`, true);
     document.querySelectorAll("[data-valley]").forEach(b => b.addEventListener("click", () => {
-      const res = BMYL.Turn.enterSecretValley(s, b.dataset.valley);
+      const res = BMYL.Turn.enterSecretValley(s, b.dataset.valley, +b.dataset.depth || 1);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
       if (res.combat) { this.close(); app.startCombat(res.combat, {}); }
       else this.openSecretValleys(app);
@@ -416,7 +417,9 @@ BMYL.RenderModals = {
           <button class="event-choice-btn" id="m-quests"><strong>📜 任务中心</strong><small>主线84/支线24</small></button>
           <button class="event-choice-btn" id="m-bag"><strong>🎒 储物袋</strong><small>4列格子</small></button>
           <button class="event-choice-btn" id="m-char"><strong>🧬 修士面板</strong><small>四界240级</small></button>
-          <button class="event-choice-btn" id="m-npcs"><strong>👥 人物志</strong><small>全${(BMYL.NPCs || []).length}位角色</small></button>
+          <button class="event-choice-btn" id="m-gear"><strong>🗡 心法灵宝灵食</strong><small>装配/烹饪</small></button>
+          <button class="event-choice-btn" id="m-dip"><strong>🚩 宗门外交</strong><small>互市/盟约/征伐</small></button>
+          <button class="event-choice-btn" id="m-npcs"><strong>👥 人物志</strong><small>全${(BMYL.NPCs || []).length}人可交</small></button>
           <button class="event-choice-btn" id="m-pets"><strong>🐾 灵宠进化</strong><small>三阶仙宠</small></button>
           <button class="event-choice-btn" id="m-replay"><strong>🎬 剧情回放</strong><small>共${Object.keys(BMYL.Dialogue.SCENES).length}段</small></button>
           <button class="event-choice-btn" id="m-chr"><strong>📖 传记导出</strong><small>小说卷纲</small></button>
@@ -429,6 +432,8 @@ BMYL.RenderModals = {
     document.getElementById("m-quests").addEventListener("click", () => this.openQuests(app));
     document.getElementById("m-bag").addEventListener("click", () => this.openBag(app));
     document.getElementById("m-char").addEventListener("click", () => this.openCharSheet(app));
+    document.getElementById("m-gear").addEventListener("click", () => this.openGear(app));
+    document.getElementById("m-dip").addEventListener("click", () => this.openSectDiplomacy(app));
     document.getElementById("m-npcs").addEventListener("click", () => this.openNpcs(app));
     document.getElementById("m-pets").addEventListener("click", () => this.openPetEvo(app));
     document.getElementById("m-replay").addEventListener("click", () => this.openReplayMenu(app));
@@ -542,22 +547,142 @@ BMYL.RenderModals = {
     });
   },
 
-  // 👥 全四界人物志（44位具名角色）
+  // 👥 全四界人物志·交互殿（44位具名角色：拜访/赠礼/切磋/私下委任！）
+  npcFilter: "all",
   openNpcs(app) {
     const s = app.state;
-    const list = BMYL.NPCs || [];
+    const raw = BMYL.NPCs || [];
+    const filt = this.npcFilter || "all";
+    const list = filt === "all" ? raw : raw.filter(n => (n.realm || "").includes(filt) || (n.faction || "").includes(filt));
     this.open(`
-      <div class="modal-head"><h3>👥 四界人物志（共 ${list.length} 位具名人物）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>👥 四界人物志 · 交互殿（共 ${raw.length} 位）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <div class="party-grid" style="max-height:380px;overflow-y:auto;">
-          ${list.map(n => `
-            <div class="party-card">
+        <div class="filter-pills">
+          ${[["all","全部"],["炼气","人界"],["灵","灵界"],["仙","仙界"],["神","神界"],["地府","地府"]].map(([k,n]) =>
+            `<button class="filter-pill ${filt === k ? "active" : ""}" data-nfilt="${k}">${n}</button>`
+          ).join("")}
+        </div>
+        <div class="party-grid" style="max-height:360px;overflow-y:auto;">
+          ${list.map(n => {
+            const ns = (s.npcState && s.npcState[n.id]) || { affinity: 10, enmity: 0 };
+            return `<div class="party-card">
               <strong style="color:${n.color};">${n.icon} ${(n.name || "").replace(/\{name\}/g, s.name)} <span class="tag-pill">${n.rel}</span></strong>
-              <small>${n.faction} · ${n.realm}</small>
+              <small>${n.faction} · ${n.realm}｜好感 <strong style="color:var(--jade-bright);">${ns.affinity}</strong> 怨 ${ns.enmity}</small>
               <small style="color:var(--text-sub);">${n.bio}</small>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+                <button class="jade-btn sm" data-npc-act="visit" data-npc-id="${n.id}">拜访</button>
+                <button class="jade-btn sm" data-npc-act="gift" data-npc-id="${n.id}">赠礼</button>
+                <button class="jade-btn sm" data-npc-act="spar" data-npc-id="${n.id}">切磋</button>
+                <button class="jade-btn sm primary" data-npc-act="comm" data-npc-id="${n.id}">委任</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`, true);
+    document.querySelectorAll("[data-nfilt]").forEach(b => b.addEventListener("click", () => { this.npcFilter = b.dataset.nfilt; this.openNpcs(app); }));
+    document.querySelectorAll("[data-npc-act]").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.npcId, act = b.dataset.npcAct;
+      const res = act === "visit" ? BMYL.Turn.visitNpc(s, id)
+        : act === "gift" ? BMYL.Turn.giftNpc(s, id)
+        : act === "spar" ? BMYL.Turn.sparNpc(s, id)
+        : BMYL.Turn.requestNpcCommission(s, id);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openNpcs(app);
+    }));
+  },
+
+  // 🗡 心法 / 灵宝装备 / 灵食烹饪殿（彻底打通 P0 空壳！）
+  gearTab: "tech",
+  openGear(app) {
+    const s = app.state;
+    const tab = this.gearTab || "tech";
+    let body = "";
+    if (tab === "tech") {
+      const techs = (BMYL.Compendium && BMYL.Compendium.coreTechniques19) || [];
+      body = `<p style="font-size:11.5px;color:var(--text-sub);">当前主修：<strong>${s.techName}</strong>（切换即刻加成修速/神念与战斗绝技！）。</p>
+        <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
+          ${techs.map(t => {
+            const on = s.equippedTech === t.id;
+            return `<div class="craft-card" style="border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
+              <strong>${t.name} <span class="tag-pill ${on ? "gold" : "cyan"}">${t.tier || 1}阶</span></strong>
+              <small>${t.desc || ""}</small>
+              <div class="craft-foot"><small>属性：${t.elem || "归元"}</small><button class="jade-btn sm ${on ? "" : "primary"}" data-eq-tech="${t.id}" ${on ? "disabled" : ""}>${on ? "主修中" : "装配"}</button></div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    } else if (tab === "tr") {
+      const eq = s.equippedTreasures || [];
+      const trs = (BMYL.Compendium && BMYL.Compendium.coreTreasures12) || [];
+      const forged = BMYL.Constants.FORGE_RECIPES.filter(r => s.forgedItems.includes(r.id));
+      body = `<p style="font-size:11.5px;color:var(--text-sub);">已穿戴灵宝：<strong>${eq.length}/4</strong>（实算攻/防/血/速/神念加成！）。</p>
+        <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
+          ${[...forged.map(x => ({ id: x.id, name: x.name, tier: x.tier, desc: x.desc })), ...trs.map(x => ({ id: x.id, name: x.name, tier: `${x.tier || 1}阶`, desc: x.desc || "" }))].map(t => {
+            const on = eq.includes(t.id);
+            return `<div class="craft-card" style="border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
+              <strong>${t.name} <span class="tag-pill ${on ? "gold" : "jade"}">${t.tier}</span></strong>
+              <small>${t.desc}</small>
+              <div class="craft-foot"><small>${on ? "穿戴中" : "可穿戴"}</small><button class="jade-btn sm ${on ? "" : "primary"}" data-tg-tr="${t.id}" data-on="${on ? 1 : 0}">${on ? "卸下" : "穿戴"}</button></div>
+            </div>`;
+          }).join("")}
+        </div>`;
+    } else {
+      const foods = (BMYL.Compendium && BMYL.Compendium.coreFoods) || [];
+      body = `<p style="font-size:11.5px;color:var(--text-sub);">围炉烹制灵食，可直接从储物袋食用增益。</p>
+        <div class="card-grid-2">
+          ${foods.map(f => `<div class="craft-card">
+            <strong>${f.name} <span class="tag-pill jade">出×${f.output || 1}</span></strong>
+            <small>${f.desc}</small>
+            <div class="craft-foot"><small>${(f.materials || []).map(([id,q]) => `${(BMYL.Catalog.items[id] && BMYL.Catalog.items[id].name) || id}×${q}`).join(" ")}</small><button class="jade-btn sm primary" data-cook="${f.id}">烹制</button></div>
+          </div>`).join("")}
+        </div>`;
+    }
+    this.open(`
+      <div class="modal-head"><h3>🗡 心法 · 灵宝 · 灵食殿</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="filter-pills">
+          <button class="filter-pill ${tab === "tech" ? "active" : ""}" data-gtab="tech">心法19部</button>
+          <button class="filter-pill ${tab === "tr" ? "active" : ""}" data-gtab="tr">灵宝穿戴</button>
+          <button class="filter-pill ${tab === "food" ? "active" : ""}" data-gtab="food">灵食烹饪</button>
+        </div>
+        ${body}
+      </div>`, true);
+    document.querySelectorAll("[data-gtab]").forEach(b => b.addEventListener("click", () => { this.gearTab = b.dataset.gtab; this.openGear(app); }));
+    document.querySelectorAll("[data-eq-tech]").forEach(b => b.addEventListener("click", () => {
+      const r = BMYL.Turn.equipTech(s, b.dataset.eqTech); app.toast(r.msg, r.ok ? "good" : "bad"); app.renderAll(); this.openGear(app);
+    }));
+    document.querySelectorAll("[data-tg-tr]").forEach(b => b.addEventListener("click", () => {
+      const r = b.dataset.on === "1" ? BMYL.Turn.unequipTreasure(s, b.dataset.tgTr) : BMYL.Turn.equipTreasure(s, b.dataset.tgTr);
+      app.toast(r.msg, r.ok ? "good" : "bad"); app.renderAll(); this.openGear(app);
+    }));
+    document.querySelectorAll("[data-cook]").forEach(b => b.addEventListener("click", () => {
+      const r = BMYL.Turn.cookFood(s, b.dataset.cook); app.toast(r.msg, r.ok ? "good" : "bad"); app.renderAll(); this.openGear(app);
+    }));
+  },
+
+  // 🚩 宗门外交与攻伐
+  openSectDiplomacy(app) {
+    const s = app.state;
+    const dip = s.diplomacy || {};
+    this.open(`
+      <div class="modal-head"><h3>🚩 宗门外交与攻伐 · 业力 ${s.karma.debt || 0}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-sub);">互市增好感、缔盟涨香火，征伐可掠夺巨资但会<strong>加重业力令雷劫更凶</strong>！</p>
+        <div class="card-grid-2">
+          ${Object.entries(dip).map(([k, f]) => `
+            <div class="craft-card">
+              <strong>${f.name} <span class="tag-pill ${f.allied ? "jade" : f.rel < 0 ? "red" : "gold"}">${f.allied ? "已结盟" : `关系 ${f.rel}`}</span></strong>
+              <small>${f.desc}</small>
+              <div class="craft-foot" style="gap:4px;flex-wrap:wrap;">
+                <button class="jade-btn sm" data-dip-k="${k}" data-dip-a="trade">互市</button>
+                <button class="jade-btn sm primary" data-dip-k="${k}" data-dip-a="ally" ${f.allied ? "disabled" : ""}>结盟</button>
+                <button class="jade-btn sm" data-dip-k="${k}" data-dip-a="raid">征伐</button>
+              </div>
             </div>`).join("")}
         </div>
       </div>`, true);
+    document.querySelectorAll("[data-dip-k]").forEach(b => b.addEventListener("click", () => {
+      const r = BMYL.Turn.sectDiplomacyAction(s, b.dataset.dipK, b.dataset.dipA);
+      app.toast(r.msg, r.ok ? "good" : "bad"); app.renderAll(); this.openSectDiplomacy(app);
+    }));
   },
 
   // 🐾 灵宠三阶进化（灵宠 → 仙兽 → 仙宠终态）

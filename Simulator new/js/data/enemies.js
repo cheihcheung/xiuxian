@@ -98,6 +98,11 @@ BMYL.Enemies = {
 
   makeExploreEncounter(loc, playerLv = 2) {
     const lv = Math.max(1, Math.min(240, playerLv + (loc.danger >= 4 ? 1 : 0)));
+    const elems = ["金", "木", "水", "火", "土", "蚀"];
+    const weaks = { "金": "火", "木": "金", "水": "土", "火": "水", "土": "木", "蚀": "火" };
+    // 优先融入旧稿 39 种真实野生妖兽图鉴（按等级就近匹配！）
+    const e39 = (BMYL.Compendium && BMYL.Compendium.enemies39) || [];
+    const matched39 = e39.filter(x => !x.isBoss && Math.abs((x.lv || 1) - lv) <= 12);
     const names = {
       "人界": ["蚀雾灰狼", "野化赤獾", "荒山石傀", "流窜劫修"],
       "灵界": ["蚀潮鳐奴", "浮海铁蟹", "林间影狐", "衡光哨傀"],
@@ -106,13 +111,17 @@ BMYL.Enemies = {
       "归墟": ["无名蚀影", "碎器残灵", "寂海游魂", "废料凝体"]
     };
     const pool = names[loc.realm] || names["人界"];
-    const elems = ["金", "木", "水", "火", "土", "蚀"];
-    const weaks = { "金": "火", "木": "金", "水": "土", "火": "水", "土": "木", "蚀": "火" };
     const count = loc.danger >= 4 ? 3 : 2;
     const mobs = [];
     for (let i = 0; i < count; i++) {
-      const e = elems[(i + loc.danger) % elems.length];
-      mobs.push(BMYL.Enemies.makeMob(loc.realm, Math.max(1, lv - (i === 0 ? 0 : 1)), pool[(i + Math.floor(Math.random() * pool.length)) % pool.length], e, weaks[e]));
+      if (matched39.length && Math.random() < 0.7) {
+        const pick = matched39[Math.floor(Math.random() * matched39.length)];
+        const e = elems.includes(pick.elem) ? pick.elem : elems[(i + loc.danger) % elems.length];
+        mobs.push(BMYL.Enemies.makeMob(loc.realm, Math.max(1, lv - (i === 0 ? 0 : 1)), pick.name, e, weaks[e] || "火"));
+      } else {
+        const e = elems[(i + loc.danger) % elems.length];
+        mobs.push(BMYL.Enemies.makeMob(loc.realm, Math.max(1, lv - (i === 0 ? 0 : 1)), pool[(i + Math.floor(Math.random() * pool.length)) % pool.length], e, weaks[e]));
+      }
     }
     return mobs;
   }

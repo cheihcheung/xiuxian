@@ -331,23 +331,40 @@ BMYL.Constants = {
     { key: "ledger",   name: "天衡台",   maxLv: 3, unlockCh: 6, costBase: 16, desc: "监控地脉健康、储备、浊气与炉壁状态。" }
   ],
 
-  // 墙角药圃作物（需求 07：炉灰撒入早熟 20 天、产量+1，至多 2 次，第 3 次烧根！）
+  // 墙角药圃作物（核心速种表，engine 额外支持播种任意 BMYL.Catalog.items 中 cat==="herb" 的全部 86 种灵草！）
   GARDEN_CROPS: [
     { id: "CAO-001", name: "青芜草", growDays: 40, baseYield: 3, desc: "耐活易种，回春丹主材。" },
     { id: "CAO-002", name: "回春花", growDays: 50, baseYield: 3, desc: "生机盎然，炼丹常备。" },
     { id: "CAO-003", name: "灵谷",   growDays: 30, baseYield: 4, desc: "洞府主粮，可制灵谷糕。" },
     { id: "CAO-009", name: "宁神花", growDays: 60, baseYield: 2, desc: "二阶安神花，清心丹主材。" },
-    { id: "CAO-017", name: "地火芝", growDays: 80, baseYield: 2, desc: "三阶火性芝，金丹破境用。" }
+    { id: "CAO-014", name: "淬骨藤", growDays: 60, baseYield: 2, desc: "二阶炼体藤，锻骨丹主材。" },
+    { id: "CAO-017", name: "地火芝", growDays: 80, baseYield: 2, desc: "三阶火性芝，金丹破境用。" },
+    { id: "CAO-018", name: "雷击木", growDays: 90, baseYield: 2, desc: "三阶雷木，紫电淬脉用。" },
+    { id: "CAO-025", name: "寒髓草", growDays: 100, baseYield: 2, desc: "四阶寒眼灵草，元婴丹材。" },
+    { id: "CAO-041", name: "朱明火枣", growDays: 120, baseYield: 2, desc: "六阶至阳灵果，护心丹材。" },
+    { id: "CAO-049", name: "九节云芝", growDays: 130, baseYield: 2, desc: "七阶蕴灵灵药。" },
+    { id: "CAO-050", name: "月见草", growDays: 130, baseYield: 2, desc: "七阶安神抗业火灵草。" },
+    { id: "CAO-057", name: "玄玉参", growDays: 150, baseYield: 2, desc: "八阶固本仙参。" }
   ],
 
-  // 炉铸炼器配方（需求 07：道源+灵草+灵石→灵宝，直接加成六维！）
+  // 炉铸炼器配方（16件：法器 → 灵器 → 灵宝 → 仙器 → 神器，铸成可直接穿戴生效！）
   FORGE_RECIPES: [
-    { id: "FG-01", name: "赤目护腕",   tier: "法器", ess: 6,  stones: 8,  mat: "CAI-001", matQty: 2, bonus: { 筋骨: 4 }, desc: "外防护腕，筋骨+4。" },
-    { id: "FG-02", name: "青芜玉佩",   tier: "法器", ess: 8,  stones: 10, mat: "CAO-001", matQty: 2, bonus: { 经脉: 4 }, desc: "温养经脉，经脉+4。" },
-    { id: "FG-03", name: "铁纹百炼锤", tier: "灵器", ess: 16, stones: 22, mat: "CAI-001", matQty: 3, bonus: { 筋骨: 8, 丹田: 4 }, desc: "沉重炉兵，破绽与出力兼备。" },
-    { id: "FG-04", name: "观微铜镜",   tier: "灵器", ess: 20, stones: 28, mat: "CAO-009", matQty: 2, bonus: { 神魂: 10 }, desc: "稳固识海，神魂+10。" },
-    { id: "FG-05", name: "赤铜炉甲",   tier: "灵宝", ess: 36, stones: 55, mat: "CAO-017", matQty: 2, bonus: { 筋骨: 18, 丹田: 10 }, desc: "地火锻造，扛压极佳。" },
-    { id: "FG-06", name: "紫电穿云靴", tier: "灵宝", ess: 44, stones: 68, mat: "CAO-018", matQty: 2, bonus: { 经脉: 16, 神魂: 12 }, desc: "步法迅捷如雷。" }
+    { id: "FG-01", name: "赤目护腕",   tier: "法器", ess: 6,   stones: 8,    mat: "CAI-001", matQty: 2, bonus: { 筋骨: 4 }, desc: "外防护腕，筋骨+4。" },
+    { id: "FG-02", name: "青芜玉佩",   tier: "法器", ess: 8,   stones: 10,   mat: "CAO-001", matQty: 2, bonus: { 经脉: 4 }, desc: "温养经脉，经脉+4。" },
+    { id: "FG-03", name: "铁纹百炼锤", tier: "灵器", ess: 16,  stones: 22,   mat: "CAI-001", matQty: 3, bonus: { 筋骨: 8, 丹田: 4 }, desc: "沉重炉兵，破绽与出力兼备。" },
+    { id: "FG-04", name: "观微铜镜",   tier: "灵器", ess: 20,  stones: 28,   mat: "CAO-009", matQty: 2, bonus: { 神魂: 10 }, desc: "稳固识海，神魂+10。" },
+    { id: "FG-05", name: "赤铜炉甲",   tier: "灵宝", ess: 36,  stones: 55,   mat: "CAO-017", matQty: 2, bonus: { 筋骨: 18, 丹田: 10 }, desc: "地火锻造，扛压极佳。" },
+    { id: "FG-06", name: "紫电穿云靴", tier: "灵宝", ess: 44,  stones: 68,   mat: "CAO-018", matQty: 2, bonus: { 经脉: 16, 神魂: 12 }, desc: "步法迅捷如雷。" },
+    { id: "FG-07", name: "寒髓定心簪", tier: "灵宝", ess: 58,  stones: 90,   mat: "CAO-025", matQty: 2, bonus: { 神魂: 22, 经脉: 14 }, desc: "寒眼玉髓雕琢，稳护元婴。" },
+    { id: "FG-08", name: "赤檀镇魂印", tier: "灵宝", ess: 65,  stones: 110,  mat: "CAO-073", matQty: 3, bonus: { 丹田: 22, 神魂: 18 }, desc: "古赤檀心木刻就，护道压邪。" },
+    { id: "FG-09", name: "照胆玄雷剑", tier: "法宝", ess: 95,  stones: 180,  mat: "CAI-010", matQty: 4, bonus: { 筋骨: 30, 神魂: 24 }, desc: "残韵灵屑淬成，斩魔破妄。" },
+    { id: "FG-10", name: "太清护心镜", tier: "法宝", ess: 130, stones: 260,  mat: "CAO-041", matQty: 2, bonus: { 丹田: 36, 神魂: 32 }, desc: "化神渡劫护身宝镜。" },
+    { id: "FG-11", name: "九节蕴灵袍", tier: "仙器", ess: 190, stones: 420,  mat: "CAO-049", matQty: 2, bonus: { 经脉: 48, 丹田: 40 }, desc: "九节云芝织就，灵机循环生生不息。" },
+    { id: "FG-12", name: "望舒月轮环", tier: "仙器", ess: 240, stones: 540,  mat: "CAO-050", matQty: 2, bonus: { 神魂: 62, 经脉: 36 }, desc: "抗无明业火之太阴仙器。" },
+    { id: "FG-13", name: "玄玉混沌盾", tier: "仙器", ess: 310, stones: 720,  mat: "CAO-057", matQty: 2, bonus: { 筋骨: 75, 丹田: 55 }, desc: "八转固本仙盾，扛界压如无物。" },
+    { id: "FG-14", name: "定风辟雷珠", tier: "仙器", ess: 380, stones: 960,  mat: "CORE-1000", matQty: 2, bonus: { 筋骨: 60, 神魂: 70 }, desc: "渡劫避雷镇风仙宝。" },
+    { id: "FG-15", name: "万炉星河幡", tier: "神器", ess: 620, stones: 1600, mat: "CORE-10000", matQty: 2, bonus: { 筋骨: 120, 丹田: 120 }, desc: "引四界星火护持神国。" },
+    { id: "FG-16", name: "归元天道炉甲",tier: "神器", ess: 900, stones: 2400, mat: "MYTH-HZL", matQty: 1, bonus: { 筋骨: 180, 经脉: 160, 丹田: 160, 神魂: 160 }, desc: "至高神器，神帝终战战甲！" }
   ],
 
   // 行动栏：消耗精力（需求 13：清楚标明 1/2 精力，去掉“旬”）

@@ -160,6 +160,15 @@ BMYL.State = (function () {
       petEvoStage: {},
       equippedTech: "XG-01",
       equippedTreasures: [],
+      npcState: {},
+      diplomacy: {
+        danxia: { name: "丹霞谷", rel: 0, allied: false, desc: "人界炼丹大宗，盛产灵草与丹方" },
+        tianxu: { name: "天序院", rel: -20, allied: false, desc: "巡查纯脉、收取供奉的冷面强宗" },
+        wanqi:  { name: "万契林", rel: 10, allied: false, desc: "灵兽与归灵契修聚集的古老山门" },
+        tiangong:{ name: "天工阁", rel: 5, allied: false, desc: "炼器阵法绝艺宗门，善修古炉界钉" },
+        huitian:{ name: "晦天哨站", rel: -50, allied: false, desc: "神界黑手下界暗桩，可讨伐掠夺" }
+      },
+      extraEventsDone: [],
 
       // 丹霞学院丹道大比状态 + 地火炼气塔/强榜/散仙状态
       danCompDone: false,
@@ -354,6 +363,15 @@ BMYL.State = (function () {
     if (!s.petEvoStage) s.petEvoStage = {};
     if (!s.equippedTech) s.equippedTech = "XG-01";
     if (!Array.isArray(s.equippedTreasures)) s.equippedTreasures = [];
+    if (!s.npcState) s.npcState = {};
+    if (!s.diplomacy) s.diplomacy = {
+      danxia: { name: "丹霞谷", rel: 0, allied: false, desc: "人界炼丹大宗，盛产灵草与丹方" },
+      tianxu: { name: "天序院", rel: -20, allied: false, desc: "巡查纯脉、收取供奉的冷面强宗" },
+      wanqi:  { name: "万契林", rel: 10, allied: false, desc: "灵兽与归灵契修聚集的古老山门" },
+      tiangong:{ name: "天工阁", rel: 5, allied: false, desc: "炼器阵法绝艺宗门，善修古炉界钉" },
+      huitian:{ name: "晦天哨站", rel: -50, allied: false, desc: "神界黑手下界暗桩，可讨伐掠夺" }
+    };
+    if (!Array.isArray(s.extraEventsDone)) s.extraEventsDone = [];
     return s;
   }
 

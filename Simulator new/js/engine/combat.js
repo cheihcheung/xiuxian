@@ -4,16 +4,30 @@ window.BMYL = window.BMYL || {};
 BMYL.Combat = (function () {
   function buildAllies(s) {
     const st = BMYL.Math.calcStats(s);
+    const techList = (BMYL.Compendium && BMYL.Compendium.coreTechniques19) || [];
+    const eqTech = techList.find(x => x.id === s.equippedTech);
+    const pSkills = [
+      { key: "strike", name: "砧锤击", desc: "普攻·回8%灵", mul: 1.05, qiCost: 0, elem: "金", type: "phys" },
+      { key: "reverse", name: "炉爆·逆序", desc: "耗2炉火·破绽+", mul: 1.65, qiCost: 15, fireCost: 2, elem: "归元", type: "magic" },
+      { key: "woodfire", name: "木火通明", desc: "木火联动·高伤", mul: 1.45, qiCost: 22, elem: "火", type: "magic" }
+    ];
+    if (eqTech) {
+      pSkills.push({
+        key: "tech_sig",
+        name: eqTech.name.replace(/[《》]/g, "").slice(0, 7),
+        desc: `主修绝技(${eqTech.elem || "归元"})`,
+        mul: +(1.35 + (eqTech.tier || 1) * 0.14).toFixed(2),
+        qiCost: 18,
+        elem: eqTech.elem || "归元",
+        type: "magic"
+      });
+    }
     const allies = [{
       id: "player", name: s.name, isPlayer: true, elem: "归元",
       hpMax: st.hpMax, hp: Math.max(1, s.hp), qiMax: st.qiMax, qi: s.qi,
       atk: st.li, def: st.yu, mdef: st.lingfang, spd: st.su,
       shield: 0, guarding: false, dead: false,
-      skills: [
-        { key: "strike", name: "砧锤击", desc: "普攻·回8%灵", mul: 1.05, qiCost: 0, elem: "金", type: "phys" },
-        { key: "reverse", name: "炉爆·逆序", desc: "耗2炉火·破绽+", mul: 1.65, qiCost: 15, fireCost: 2, elem: "归元", type: "magic" },
-        { key: "woodfire", name: "木火通明", desc: "木火联动·高伤", mul: 1.45, qiCost: 22, elem: "火", type: "magic" }
-      ]
+      skills: pSkills
     }];
 
     // 同伴（最多 4 位同行者 = 5 人满编上阵！）
@@ -307,7 +321,8 @@ BMYL.Combat = (function () {
       else if (sk.qiCost === 0) actor.qi = Math.min(actor.qiMax, actor.qi + Math.round(actor.qiMax * 0.08));
 
       if (sk.type === "heal") {
-        const pct = sk.key === "sang_heal" ? 0.30 : 0.25;
+        const petB = BMYL.Math.getPetBonuses(s);
+        const pct = (sk.key === "sang_heal" ? 0.30 : 0.25) * (1 + petB.healPct);
         c.allies.forEach(a => {
           if (!a.dead) {
             const h = Math.round(a.hpMax * pct);

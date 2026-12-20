@@ -488,9 +488,15 @@ BMYL.RenderModals = {
 
   // 丹霞学院/拍卖会快捷说明保留
   openSimpleScroll(app, title, text) {
+    const formatted = String(text || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
     this.open(`
       <div class="modal-head"><h3>${title}</h3><button class="modal-close" data-close-modal>×</button></div>
-      <div class="modal-body"><div class="modal-story-text">${text}</div></div>
+      <div class="modal-body"><div class="modal-story-text">${formatted}</div></div>
       <div class="modal-foot"><button class="jade-btn primary" data-close-modal>知晓</button></div>`);
   },
 

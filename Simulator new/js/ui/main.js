@@ -389,11 +389,15 @@ BMYL.App = {
 
   toast(msg, cls = "") {
     const host = document.getElementById("toast-container");
+    if (!host) return;
+    while (host.children.length >= 2) {
+      host.firstElementChild.remove();
+    }
     const el = document.createElement("div");
     el.className = `toast ${cls}`;
     el.textContent = msg;
     host.appendChild(el);
-    setTimeout(() => el.remove(), 2650);
+    setTimeout(() => el.remove(), 2200);
   }
 };
 

@@ -128,11 +128,16 @@ window.BMYL = window.BMYL || {};
         chObj.scene = floating[fIdx++];
       }
     });
-    // 剩余漂浮剧本均匀分散到各章 extraScenes，确保 100% 挂接无遗漏！
-    while (fIdx < floating.length) {
-      const chObj = BMYL.Story.CHAPTERS[fIdx % BMYL.Story.CHAPTERS.length];
-      chObj.extraScenes = chObj.extraScenes || [];
-      chObj.extraScenes.push(floating[fIdx++]);
+    // 剩余漂浮剧本仅分散到中后期章节 (ch>=6) 的 extraScenes，严禁在前 5 章剧透天工残阁等中后期剧情！
+    const safeTargets = BMYL.Story.CHAPTERS.filter(c => c.ch >= 6);
+    if (safeTargets.length > 0) {
+      let idx = 0;
+      while (fIdx < floating.length) {
+        const chObj = safeTargets[idx % safeTargets.length];
+        chObj.extraScenes = chObj.extraScenes || [];
+        chObj.extraScenes.push(floating[fIdx++]);
+        idx++;
+      }
     }
   }
 })();

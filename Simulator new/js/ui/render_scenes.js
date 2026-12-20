@@ -447,14 +447,14 @@ BMYL.RenderScenes = {
         </div>
       </div>`;
 
-    host.querySelectorAll("[data-ftab]").forEach(b => b.addEventListener("click", () => { app.furnaceTab = b.dataset.ftab; BMYL.Audio.click(); this.furnace(app); }));
+    host.querySelectorAll("[data-ftab]").forEach(b => b.addEventListener("click", () => { app.furnaceTab = b.dataset.ftab; BMYL.Audio.click(); BMYL.RenderScenes.furnace(app); }));
     host.querySelectorAll("[data-seal-info]").forEach(b => b.addEventListener("click", () => {
       const sl = BMYL.Constants.EIGHT_SEALS.find(x => x.key === b.dataset.sealInfo);
       if (sl) BMYL.RenderModals.openSimpleScroll(app, sl.name, `${s.furnace.seals.includes(sl.key) ? "已开启" : `封印中（第${sl.unlockCh}章）`}\n\n${sl.desc}`);
     }));
     host.querySelectorAll("[data-pick-core]").forEach(b => b.addEventListener("click", () => {
       app.selectedCoreId = b.dataset.pickCore || "";
-      this.furnace(app);
+      BMYL.RenderScenes.furnace(app);
     }));
     host.querySelectorAll("[data-craft-fu]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.craftTalisman(s, b.dataset.craftFu);
@@ -483,7 +483,7 @@ BMYL.RenderScenes = {
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
     });
     host.querySelectorAll("[data-pick-ash]").forEach(b => b.addEventListener("click", () => {
-      app.selectedAshId = b.dataset.pickAsh; this.furnace(app);
+      app.selectedAshId = b.dataset.pickAsh; BMYL.RenderScenes.furnace(app);
     }));
     host.querySelectorAll("[data-fert]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.fertilizePlot(s, +b.dataset.fert, app.selectedAshId || "HUI-01");
@@ -494,7 +494,7 @@ BMYL.RenderScenes = {
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
     }));
     host.querySelectorAll("[data-clear-plot]").forEach(b => b.addEventListener("click", () => {
-      const p = s.garden[+b.dataset.clearPlot]; p.cropId = null; p.dead = false; p.ashCount = 0; this.furnace(app);
+      const p = s.garden[+b.dataset.clearPlot]; p.cropId = null; p.dead = false; p.ashCount = 0; BMYL.RenderScenes.furnace(app);
     }));
     host.querySelectorAll("[data-forge]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.forgeItem(s, b.dataset.forge);
@@ -577,7 +577,7 @@ BMYL.RenderScenes = {
     host.querySelectorAll("[data-drole]").forEach(b => b.addEventListener("click", () => {
       const [id, role] = b.dataset.drole.split(":");
       const res = BMYL.Turn.setDiscipleRole(s, id, role);
-      app.toast(res.msg, res.ok ? "good" : "bad"); this.estate(app);
+      app.toast(res.msg, res.ok ? "good" : "bad"); BMYL.RenderScenes.estate(app);
     }));
     host.querySelectorAll("[data-ddisp]").forEach(b => b.addEventListener("click", () => {
       const [id, vid] = b.dataset.ddisp.split(":");
@@ -622,7 +622,7 @@ BMYL.RenderScenes = {
         <div><strong style="font-family:var(--font-title);color:var(--gold-bright);">${selKnown ? `${selLoc.realm} · ${selLoc.name}` : "🔒 未知界域"}</strong><div style="font-size:11px;color:var(--text-sub);">${selKnown ? selLoc.desc : "修为与剧情尚未踏足此界，飞升或推进主线后逐步显露！"}</div></div>
         ${selLoc.id !== s.location ? `<button class="jade-btn primary sm" id="btn-travel-loc" ${(s.mode === "canon" && (s.chapter < selLoc.unlockCh || BMYL.Constants.getWorldOrder(selLoc.realm) > pOrder)) ? "disabled" : ""}>赶路前往（10天）</button>` : `<span class="tag-pill jade">当前所在</span>`}
       </div>`;
-    host.querySelectorAll("[data-loc]").forEach(el => el.addEventListener("click", () => { app.selectedMapLoc = el.dataset.loc; this.map(app); }));
+    host.querySelectorAll("[data-loc]").forEach(el => el.addEventListener("click", () => { app.selectedMapLoc = el.dataset.loc; BMYL.RenderScenes.map(app); }));
     document.getElementById("btn-travel-loc")?.addEventListener("click", () => {
       if (s.mode === "canon" && (s.chapter < selLoc.unlockCh || BMYL.Constants.getWorldOrder(selLoc.realm) > pOrder)) {
         app.toast("界域未通，暂不可前往！", "bad"); return;

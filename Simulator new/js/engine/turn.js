@@ -583,9 +583,12 @@ BMYL.Turn = (function () {
     if (s.stones < sc.price) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（需 ${sc.price}）。` };
     s.stones -= sc.price;
     s.unlockedRecipes.push(sc.targetId);
-    s.body.神魂 += 1;
+    const scTier = sc.tier || (BMYL.Catalog.items[sc.targetId] && BMYL.Catalog.items[sc.targetId].tier) || 1;
+    const std = BMYL.Math.getStdBody(s.level);
+    const spGain = Math.max(2 * scTier, Math.round(std * (0.015 + scTier * 0.015)));
+    s.body.神魂 += spGain;
     BMYL.Audio.seal();
-    const msg = `参悟【${sc.name}】！永久掌握制作之法，神魂+1！`;
+    const msg = `参悟${scTier}品【${sc.name}】！永久掌握制作之法，神魂+${BMYL.Constants.fmtNum(spGain)}！`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -601,18 +604,22 @@ BMYL.Turn = (function () {
     }
     for (const [matId, qty] of Object.entries(fu.recipe)) s.items[matId] -= qty;
     s.items[fuId] = (s.items[fuId] || 0) + 1;
-    const expGain = 12 + (fu.tier || 1) * 10;
+    const tier = fu.tier || 1;
+    const cb = BMYL.Constants.getCultBase(s.level);
+    const std = BMYL.Math.getStdBody(s.level);
+    const expGain = Math.max(12 + tier * 10, Math.round(cb * (0.12 + tier * 0.05)));
     s.exp += expGain;
     s.craftedRecipes = s.craftedRecipes || {};
     let spNote = "";
     if (!s.craftedRecipes[fuId]) {
       s.craftedRecipes[fuId] = true;
-      s.body.神魂 += 1;
-      spNote = "首绘悟纹神魂+1，";
+      const spGain = Math.max(2 * tier, Math.round(std * (0.012 + tier * 0.012)));
+      s.body.神魂 += spGain;
+      spNote = `首绘${tier}品悟纹神魂+${BMYL.Constants.fmtNum(spGain)}，`;
     }
     checkAutoLevelUp(s);
     BMYL.Audio.alchemy();
-    const msg = `绘成【${fu.name}】×1！${spNote}修为+${expGain}。`;
+    const msg = `绘成【${fu.name}】×1！${spNote}修为+${BMYL.Constants.fmtNum(expGain)}。`;
     BMYL.State.addLog(s, msg, "good");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -956,9 +963,14 @@ BMYL.Turn = (function () {
     const stage = BMYL.Constants.EVOLVE_STAGES.slice().reverse().find(st => count >= st.minFlames) || BMYL.Constants.EVOLVE_STAGES[0];
     s.techName = stage.name;
     s.techConv = stage.conv;
-    s.body.筋骨 += 4;
-    s.body.神魂 += 3;
-    s.exp += 60 + count * 80;
+    const std = BMYL.Math.getStdBody(s.level);
+    const cb = BMYL.Constants.getCultBase(s.level);
+    const bGain = Math.max(6, Math.round(std * 0.12));
+    const spGain = Math.max(5, Math.round(std * 0.10));
+    const expGain = Math.max(60 + count * 80, Math.round(cb * 1.2));
+    s.body.筋骨 += bGain;
+    s.body.神魂 += spGain;
+    s.exp += expGain;
     checkAutoLevelUp(s);
     BMYL.Audio.breakthrough();
     const msg = `成功融炼【${fObj ? fObj.name : flameId}】！主修进化为 ${stage.grade}·${stage.name}（转化率 ${stage.conv}×）！`;
@@ -1126,10 +1138,12 @@ BMYL.Turn = (function () {
     s.pagodaBest = Math.max(s.pagodaBest || 0, floor);
     s.exp += f.expBonus;
     s.ess += f.essGain;
-    s.body.筋骨 += 2; s.body.神魂 += 2;
+    const std = BMYL.Math.getStdBody(s.level);
+    const gStat = Math.max(f.floor * 2, Math.round(std * (0.04 + f.floor * 0.01)));
+    s.body.筋骨 += gStat; s.body.神魂 += gStat;
     checkAutoLevelUp(s);
     BMYL.Audio.breakthrough();
-    const msg = `闯过炼气塔【${f.name}】！修为+${f.expBonus}、道源+${f.essGain}、筋骨/神魂各+2！`;
+    const msg = `闯过炼气塔【${f.name}】！修为+${BMYL.Constants.fmtNum(f.expBonus)}、道源+${f.essGain}、筋骨/神魂各+${BMYL.Constants.fmtNum(gStat)}！`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -1233,11 +1247,22 @@ BMYL.Turn = (function () {
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
     const toxGain = s.xiaoman === "saved" ? 0.25 : Math.max(0.15, 0.5 - petDan * 0.15);
     s.estate.turbidity = +(s.estate.turbidity + toxGain).toFixed(1);
-    s.exp += 18 + pill.tier * 14 + coreBonus * 25;
+    const std = BMYL.Math.getStdBody(s.level);
+    const cb = BMYL.Constants.getCultBase(s.level);
+    const brewExp = Math.max(18 + pill.tier * 14 + coreBonus * 25, Math.round(cb * (0.14 + pill.tier * 0.06)));
+    s.exp += brewExp;
+    s.craftedRecipes = s.craftedRecipes || {};
+    let brewSpNote = "";
+    if (!s.craftedRecipes[pillId]) {
+      s.craftedRecipes[pillId] = true;
+      const spGain = Math.max(2 * pill.tier, Math.round(std * (0.015 + pill.tier * 0.015)));
+      s.body.神魂 += spGain;
+      brewSpNote = `、首炼悟火神魂+${BMYL.Constants.fmtNum(spGain)}`;
+    }
     checkAutoLevelUp(s);
     BMYL.Audio.alchemy();
     const gradeLabel = `${grade.name}${grade.key === "ji" ? "丹纹(低毒)" : `(${grade.recoil})`}`;
-    const msg = `丹印成丹！得${gradeLabel}【${pill.name}】×${qtyOut}${coreObj ? `（融入${coreObj.name}！）` : ""}，丹渣化太清炉灰+1。`;
+    const msg = `丹印成丹！得${gradeLabel}【${pill.name}】×${qtyOut}${coreObj ? `（融入${coreObj.name}！）` : ""}，修为+${BMYL.Constants.fmtNum(brewExp)}${brewSpNote}，丹渣化太清炉灰+1。`;
     BMYL.State.addLog(s, msg, "good");
     // 4转以上或千年+兽核炼丹触发多色丹雷！
     let thunder = null;
@@ -1758,9 +1783,10 @@ BMYL.Turn = (function () {
       }
     } else if (choice === "tank") {
       mit = 1.0;
-      s.body.筋骨 += 2;
-      s.insightBonus += 1;
-      note = "咬牙肉身淬雷（筋骨+2 · 悟性+1）！";
+      const bGain = Math.max(3, Math.round(BMYL.Math.getStdBody(s.level) * 0.05));
+      s.body.筋骨 += bGain;
+      s.insightBonus = Math.min(20, (s.insightBonus || 0) + 1);
+      note = `咬牙肉身淬雷（筋骨+${BMYL.Constants.fmtNum(bGain)} · 悟性+1）！`;
     }
 
     const dmg = Math.max(5, Math.round(rawDmg * mit));
@@ -2066,10 +2092,11 @@ BMYL.Turn = (function () {
     const npcPower = BMYL.Constants.getA(targetLv) * 2.2;
     const win = power >= npcPower * 0.9 || (power >= npcPower * 0.65 && Math.random() < 0.45);
     if (win) {
-      s.body.筋骨 += 1; s.body.神魂 += 1;
+      const gStat = Math.max(2, Math.round(BMYL.Math.getStdBody(s.level) * 0.04));
+      s.body.筋骨 += gStat; s.body.神魂 += gStat;
       ns.affinity = Math.min(100, ns.affinity + 5);
       if (s.sect && s.sect.unlocked) s.sect.incense = (s.sect.incense || 0) + 8;
-      const msg = `与【${npc.name.replace(/\{name\}/g, s.name)}】切磋获胜！筋骨+1、神魂+1${s.sect && s.sect.unlocked ? "、香火+8" : ""}（30天后可再战）！`;
+      const msg = `与【${npc.name.replace(/\{name\}/g, s.name)}】切磋获胜！筋骨+${BMYL.Constants.fmtNum(gStat)}、神魂+${BMYL.Constants.fmtNum(gStat)}${s.sect && s.sect.unlocked ? "、香火+8" : ""}（30天后可再战）！`;
       BMYL.State.addLog(s, msg, "epic");
       BMYL.State.save(s);
       return { ok: true, win: true, msg };

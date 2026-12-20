@@ -254,8 +254,9 @@ BMYL.App = {
   },
 
   renderActiveScene() {
-    const fn = BMYL.RenderScenes[this.scene];
-    if (fn) fn(this);
+    if (BMYL.RenderScenes && typeof BMYL.RenderScenes[this.scene] === "function") {
+      BMYL.RenderScenes[this.scene](this);
+    }
   },
 
   renderHUD() {

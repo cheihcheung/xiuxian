@@ -1402,7 +1402,8 @@ BMYL.Turn = (function () {
     if (chObj.boss && !s.chapterBossCleared) {
       return { ok: false, msg: "须先击败本章强敌！" };
     }
-    if (chObj.trialKey && !s.chapterTrialCleared) {
+    const trDef = chObj.trialKey ? BMYL.Story.TRIALS[chObj.trialKey] : null;
+    if (chObj.trialKey && !s.chapterTrialCleared && !(trDef && s.level >= trDef.targetLv)) {
       return { ok: false, msg: "须先通过本章突破道试！" };
     }
     const r = chObj.rewards || {};
@@ -1763,6 +1764,13 @@ BMYL.Turn = (function () {
       s.level = Math.max(s.level + 1, tb.targetLv);
       s.exp = Math.max(0, s.exp - BMYL.Math.getExpNext(oldLv));
       const leapInfo = applyMajorBreakthrough(s, oldLv, s.level, tb.targetRealm);
+      const curChObj = BMYL.Story.CHAPTERS.find(c => c.ch === s.chapter);
+      if (curChObj && curChObj.trialKey) {
+        const curTr = BMYL.Story.TRIALS[curChObj.trialKey];
+        if (curChObj.trialKey === tb.trialKey || (curTr && s.level >= curTr.targetLv)) {
+          s.chapterTrialCleared = true;
+        }
+      }
       s.karma.merit = (s.karma.merit || 0) + (tb.maxWaves >= 6 ? 15 : 5);
       tb.done = true; tb.passed = true;
       const msg = `挺过全部 ${tb.maxWaves} 道【${tb.tierName}】！晋入【${tb.targetRealm}】(Lv${s.level})！战力 ×${leapInfo.aRatio}、精力 ${leapInfo.oldAp}→${leapInfo.newAp}、寿元升至 ${BMYL.Constants.fmtNum(s.lifespan.max)} 岁！`;

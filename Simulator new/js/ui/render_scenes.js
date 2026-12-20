@@ -33,7 +33,9 @@ BMYL.RenderScenes = {
     if (s.mode === "canon" && chObj) {
       const needActs = chObj.minActions && s.chapterActions < chObj.minActions && !s.chapterBossCleared;
       const needBoss = chObj.boss && !s.chapterBossCleared && !needActs;
-      const needTrial = chObj.trialKey && !s.chapterTrialCleared && !needActs && !needBoss;
+      const trDef = chObj.trialKey ? BMYL.Story.TRIALS[chObj.trialKey] : null;
+      const trialDone = !!s.chapterTrialCleared || !!(trDef && s.level >= trDef.targetLv);
+      const needTrial = chObj.trialKey && !trialDone && !needActs && !needBoss;
       const canFinish = !needActs && !needBoss && !needTrial && !chObj.endingGate;
       const beatIdx = needActs ? 1 : needBoss ? 2 : needTrial ? 3 : 4;
       const beatNames = ["起·立矛盾", "承·蓄力", "转·强敌/卡点", "合·质变突破"];
@@ -49,7 +51,7 @@ BMYL.RenderScenes = {
           <div class="quest-req-row">
             ${chObj.minActions ? `<span class="tag-pill ${needActs ? "cyan" : "jade"}">行动 ${Math.min(s.chapterActions, chObj.minActions)}/${chObj.minActions}</span>` : ""}
             ${chObj.boss ? `<span class="tag-pill ${s.chapterBossCleared ? "jade" : "red"}">${s.chapterBossCleared ? "✓ 强敌已破" : "● 待破强敌"}</span>` : ""}
-            ${chObj.trialKey ? `<span class="tag-pill ${s.chapterTrialCleared ? "jade" : "ember"}">${s.chapterTrialCleared ? "✓ 道试已过" : "● 待渡道试"}</span>` : ""}
+            ${chObj.trialKey ? `<span class="tag-pill ${trialDone ? "jade" : "ember"}">${trialDone ? "✓ 道试已过" : "● 待渡道试"}</span>` : ""}
           </div>
           <div class="quest-actions">
             ${canBreakNow ? `<button class="jade-btn primary sm" id="btn-lv-break" style="box-shadow:0 0 14px rgba(255,217,130,0.55);">⚡ 引雷突破！</button>` : ""}

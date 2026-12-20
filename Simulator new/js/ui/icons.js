@@ -149,5 +149,162 @@ BMYL.Icons = {
       medal: `<svg viewBox="0 0 24 24" fill="#e6b355"><circle cx="12" cy="12" r="8"/><text x="12" y="16" text-anchor="middle" font-size="10" fill="#211406" font-weight="700">勋</text></svg>`
     };
     return icons[name] || icons.qi;
+  },
+
+  // 《仙剑 / 伏魔记》国风战斗远景与八卦演武台 SVG
+  combatBackdrop(realmCls = "") {
+    const pal = realmCls === "realm-spirit"
+      ? { top: "#071b28", mid: "#0f3348", glow: "#66ccf7", floor: "#142f3d", line: "rgba(102,204,247,0.28)" }
+      : realmCls === "realm-god"
+      ? { top: "#1e0d0a", mid: "#3d1e15", glow: "#ff9b54", floor: "#281611", line: "rgba(255,155,84,0.28)" }
+      : realmCls === "realm-immortal"
+      ? { top: "#1a1f31", mid: "#30364f", glow: "#ffe08c", floor: "#222536", line: "rgba(255,224,140,0.32)" }
+      : realmCls === "realm-ruin"
+      ? { top: "#14091e", mid: "#28143b", glow: "#b88cff", floor: "#1b1028", line: "rgba(184,140,255,0.28)" }
+      : { top: "#081820", mid: "#153438", glow: "#ffd982", floor: "#18282b", line: "rgba(230,179,85,0.26)" };
+    return `<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" class="rpg-bg-svg">
+      <defs>
+        <linearGradient id="cbSky" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${pal.top}"/>
+          <stop offset="56%" stop-color="${pal.mid}"/>
+          <stop offset="100%" stop-color="${pal.floor}"/>
+        </linearGradient>
+        <radialGradient id="cbMoon" cx="50%" cy="22%" r="28%">
+          <stop offset="0%" stop-color="${pal.glow}" stop-opacity="0.55"/>
+          <stop offset="45%" stop-color="${pal.glow}" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="${pal.glow}" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="cbFloor" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${pal.floor}" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#070f12" stop-opacity="0.98"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="520" fill="url(#cbSky)"/>
+      <rect width="1200" height="520" fill="url(#cbMoon)"/>
+      <!-- 皓月 -->
+      <circle cx="600" cy="112" r="56" fill="${pal.glow}" opacity="0.22"/>
+      <circle cx="600" cy="112" r="38" fill="#fff4d6" opacity="0.72"/>
+      <!-- 层云 -->
+      <path d="M80 150 Q160 128 260 148 Q330 135 410 152 L410 165 L80 165 Z" fill="rgba(255,244,214,0.06)"/>
+      <path d="M790 130 Q890 110 990 132 Q1080 120 1160 138 L1160 152 L790 152 Z" fill="rgba(255,244,214,0.06)"/>
+      <!-- 远山叠嶂 -->
+      <path d="M0 280 Q150 165 320 245 T640 205 T960 235 T1200 180 L1200 320 L0 320 Z" fill="rgba(10,22,28,0.68)"/>
+      <path d="M0 300 Q220 215 440 280 T880 245 T1200 270 L1200 330 L0 330 Z" fill="rgba(8,18,22,0.84)"/>
+      <!-- 远方古观飞檐 -->
+      <g fill="rgba(7,14,18,0.9)" transform="translate(960,185)">
+        <rect x="24" y="40" width="84" height="58"/>
+        <path d="M2 44 L66 12 L130 44 Z"/>
+        <path d="M18 24 L66 0 L114 24 Z"/>
+        <rect x="54" y="62" width="22" height="24" fill="${pal.glow}" opacity="0.38"/>
+      </g>
+      <!-- 左侧古松剪影 -->
+      <path d="M90 315 Q108 245 86 198 M86 198 Q50 176 26 184 M86 198 Q128 168 164 176" stroke="rgba(18,16,14,0.92)" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <ellipse cx="52" cy="172" rx="44" ry="18" fill="rgba(14,38,34,0.72)"/>
+      <ellipse cx="136" cy="164" rx="50" ry="20" fill="rgba(14,38,34,0.68)"/>
+      <!-- 演武石台地面（透视棋盘 + 八卦阵纹） -->
+      <polygon points="0,305 1200,305 1200,520 0,520" fill="url(#cbFloor)"/>
+      <line x1="0" y1="305" x2="1200" y2="305" stroke="${pal.line}" stroke-width="2"/>
+      <line x1="0" y1="355" x2="1200" y2="355" stroke="${pal.line}" stroke-width="1" opacity="0.5"/>
+      <line x1="0" y1="420" x2="1200" y2="420" stroke="${pal.line}" stroke-width="1" opacity="0.4"/>
+      <line x1="600" y1="305" x2="600" y2="520" stroke="${pal.line}" stroke-width="1" opacity="0.3"/>
+      <line x1="400" y1="305" x2="140" y2="520" stroke="${pal.line}" stroke-width="1" opacity="0.32"/>
+      <line x1="800" y1="305" x2="1060" y2="520" stroke="${pal.line}" stroke-width="1" opacity="0.32"/>
+      <line x1="200" y1="305" x2="-120" y2="520" stroke="${pal.line}" stroke-width="1" opacity="0.22"/>
+      <line x1="1000" y1="305" x2="1320" y2="520" stroke="${pal.line}" stroke-width="1" opacity="0.22"/>
+      <!-- 中央八卦灵阵 -->
+      <ellipse cx="600" cy="405" rx="230" ry="62" fill="none" stroke="${pal.line}" stroke-width="2.5"/>
+      <ellipse cx="600" cy="405" rx="178" ry="46" fill="none" stroke="${pal.line}" stroke-width="1.2" stroke-dasharray="10 8"/>
+      <ellipse cx="600" cy="405" rx="108" ry="26" fill="${pal.glow}" opacity="0.06"/>
+    </svg>`;
+  },
+
+  // 我方仙侠全身立绘 SVG（经典《仙剑》右下侧背影英姿）
+  heroSprite(id = "player", color = "#e6b355") {
+    const weapon = id === "su"
+      ? `<circle cx="18" cy="42" r="10" fill="#ff7043" opacity="0.5"/><path d="M18 30 Q26 42 18 52 Q10 42 18 30Z" fill="#ffd982"/>`
+      : id === "bai"
+      ? `<path d="M10 52 L34 36 L38 42 L14 58Z" fill="#c9b699" stroke="#e8c96c" stroke-width="1.5"/>`
+      : id === "sang"
+      ? `<path d="M20 76 Q18 44 26 22" stroke="#52c484" stroke-width="3.5" fill="none"/><circle cx="26" cy="20" r="6" fill="#a8f0c6"/>`
+      : id === "yunshu"
+      ? `<path d="M10 64 L32 32" stroke="#c9b6ff" stroke-width="4" stroke-linecap="round"/><line x1="12" y1="60" x2="30" y2="36" stroke="#fff" stroke-width="1"/>`
+      : `<line x1="14" y1="68" x2="30" y2="10" stroke="#ffe08c" stroke-width="3.2" stroke-linecap="round"/><path d="M10 54 L26 50" stroke="#c99b4f" stroke-width="4" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 88 110" class="rpg-sprite-svg hero">
+      <defs>
+        <linearGradient id="robe_${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${color}"/>
+          <stop offset="100%" stop-color="#17252b"/>
+        </linearGradient>
+      </defs>
+      <!-- 飘带 -->
+      <path d="M46 44 Q74 52 80 78" stroke="${color}" stroke-width="4.5" fill="none" opacity="0.65" stroke-linecap="round"/>
+      <path d="M44 50 Q70 64 76 92" stroke="#fff2d6" stroke-width="2" fill="none" opacity="0.45" stroke-linecap="round"/>
+      <!-- 兵器 / 法宝 -->
+      ${weapon}
+      <!-- 长袍裙裾 -->
+      <path d="M32 46 L56 46 L68 100 L22 100 Z" fill="url(#robe_${id})" stroke="rgba(255,232,175,0.6)" stroke-width="1.4"/>
+      <path d="M34 48 L22 72 L30 76 L38 56" fill="url(#robe_${id})" stroke="rgba(255,232,175,0.45)" stroke-width="1"/>
+      <path d="M54 48 L66 72 L58 76 L50 56" fill="url(#robe_${id})" stroke="rgba(255,232,175,0.45)" stroke-width="1"/>
+      <!-- 腰带金纹 -->
+      <rect x="33" y="62" width="22" height="5" rx="2" fill="#ffd982" opacity="0.85"/>
+      <!-- 头部与束发发冠 -->
+      <circle cx="44" cy="30" r="12" fill="#1b1a1c" stroke="${color}" stroke-width="1.5"/>
+      <path d="M35 28 Q44 12 53 28" fill="#111"/>
+      <rect x="39" y="12" width="10" height="7" rx="2" fill="#e6b355"/>
+      <line x1="34" y1="15" x2="54" y2="15" stroke="#fff2d6" stroke-width="1.6"/>
+      <!-- 脚下护体微光 -->
+      <ellipse cx="44" cy="102" rx="22" ry="5" fill="${color}" opacity="0.28"/>
+    </svg>`;
+  },
+
+  // 敌方妖兽/Boss 全身立绘 SVG（面向右下，按名称/Boss 智能区分狼/兽/傀儡/人形/巨龙！）
+  enemySprite(elem = "蚀", name = "", isBoss = false) {
+    const colors = { "金": "#e8c96c", "木": "#52c484", "水": "#4fa8e0", "火": "#f07043", "土": "#c29563", "雷": "#b488ff", "冰": "#8be0f7", "蚀": "#a468de", "净": "#7be3be" };
+    const c = colors[elem] || "#a468de";
+    const isHuman = /闻人|衡钧|仙帝|神帝|阴玄|判官|天王|剑修|典狱|神将|劫修/.test(name);
+    const isBeast = /狼|獾|豹|狐|虎|犴|貘|兽|鼠/.test(name);
+    if (isHuman) {
+      return `<svg viewBox="0 0 110 124" class="rpg-sprite-svg enemy">
+        <circle cx="55" cy="60" r="44" fill="${c}" opacity="0.16"/>
+        <path d="M40 36 L70 36 L82 110 L28 110 Z" fill="#18121f" stroke="${c}" stroke-width="2"/>
+        <path d="M36 46 L16 74 L24 80 L42 56" fill="#23192e" stroke="${c}" stroke-width="1.5"/>
+        <path d="M74 44 L96 66 L90 74 L68 54" fill="#23192e" stroke="${c}" stroke-width="1.5"/>
+        <line x1="88" y1="16" x2="96" y2="96" stroke="${c}" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="55" cy="24" r="13" fill="#241c24" stroke="${c}" stroke-width="2"/>
+        <circle cx="59" cy="23" r="2.2" fill="#ff7675"/><circle cx="51" cy="23" r="2.2" fill="#ff7675"/>
+        ${isBoss ? `<path d="M38 14 L55 2 L72 14" stroke="#ffd982" stroke-width="2.5" fill="none"/>` : ""}
+      </svg>`;
+    }
+    if (isBeast) {
+      return `<svg viewBox="0 0 120 100" class="rpg-sprite-svg enemy">
+        <ellipse cx="60" cy="60" rx="44" ry="28" fill="${c}" opacity="0.16"/>
+        <!-- 尾与四足 -->
+        <path d="M22 52 Q6 36 16 20" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M34 68 L28 92 L38 92 L44 70" fill="#1e1824" stroke="${c}" stroke-width="1.6"/>
+        <path d="M68 68 L74 92 L84 92 L78 70" fill="#1e1824" stroke="${c}" stroke-width="1.6"/>
+        <!-- 躯干 -->
+        <ellipse cx="56" cy="56" rx="30" ry="19" fill="#211c29" stroke="${c}" stroke-width="2"/>
+        <!-- 兽首尖耳獠牙 -->
+        <path d="M72 34 L82 14 L90 34 Z" fill="${c}" opacity="0.85"/>
+        <path d="M84 36 L96 18 L98 40 Z" fill="${c}" opacity="0.85"/>
+        <circle cx="84" cy="44" r="17" fill="#241d2e" stroke="${c}" stroke-width="2"/>
+        <circle cx="90" cy="42" r="3" fill="#ff5e57"/>
+        <path d="M90 52 L106 50 L96 58 Z" fill="#fff2d6"/>
+        <!-- 背刺灵纹 -->
+        <path d="M36 40 L44 30 L52 39 L60 28 L68 38" stroke="${c}" stroke-width="2.5" fill="none"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 116 116" class="rpg-sprite-svg enemy">
+      <circle cx="58" cy="58" r="44" fill="${c}" opacity="0.18"/>
+      <!-- 傀儡 / 异兽巨躯 -->
+      <polygon points="58,12 94,38 86,98 30,98 22,38" fill="#1c1824" stroke="${c}" stroke-width="2.5"/>
+      <polygon points="58,28 80,46 72,82 44,82 36,46" fill="${c}" opacity="0.32"/>
+      <path d="M18 44 L4 70 L18 76 L26 52" fill="#231c2e" stroke="${c}" stroke-width="2"/>
+      <path d="M98 44 L112 70 L98 76 L90 52" fill="#231c2e" stroke="${c}" stroke-width="2"/>
+      <circle cx="46" cy="50" r="5" fill="#fff3c4"/>
+      <circle cx="70" cy="50" r="5" fill="#fff3c4"/>
+      <path d="M42 70 Q58 80 74 70" stroke="#fff3c4" stroke-width="2.5" fill="none"/>
+      <text x="58" y="106" text-anchor="middle" font-family="STZhongsong,serif" font-size="13" fill="${c}" font-weight="700">${elem}</text>
+    </svg>`;
   }
 };

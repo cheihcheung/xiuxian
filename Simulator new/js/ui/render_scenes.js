@@ -218,6 +218,19 @@ BMYL.RenderScenes = {
       return `<button class="seal-node ${unlocked ? "unlocked" : ""}" style="left:${left}px;top:${top}px;" data-seal-info="${sl.key}"><strong>${sl.char}</strong><small>${unlocked ? "启" : "封"}</small></button>`;
     }).join("");
 
+    const renderMasteryStrip = (mKey) => {
+      const def = (BMYL.Constants.SKILL_MASTERY_DEFS || []).find(d => d.key === mKey);
+      if (!def) return "";
+      const r = BMYL.Constants.getMasteryRank((s.mastery && s.mastery[mKey]) || 0);
+      return `<div class="cycle-ribbon" style="display:flex;align-items:center;gap:10px;border-color:rgba(230,179,85,0.42);">
+        <strong style="color:var(--gold-bright);white-space:nowrap;">${def.name}熟练 · ${r.name}</strong>
+        <div style="flex:1;height:7px;border-radius:99px;background:rgba(0,0,0,0.5);overflow:hidden;border:1px solid rgba(230,179,85,0.35);">
+          <div style="width:${r.pct}%;height:100%;background:linear-gradient(90deg,#3ec9a7,#ffd97d);transition:width .3s;"></div>
+        </div>
+        <span style="font-size:11.5px;white-space:nowrap;color:var(--jade-bright);">${r.xp}${r.isMax ? "·宗师满" : `/${r.nextXp}`}｜${def.bonusDesc}+${r.bonusPct}%</span>
+      </div>`;
+    };
+
     let bodyHtml = "";
     if (tab === "dan") {
       const unlocked = s.unlockedRecipes || ["DAN-001", "DAN-002"];
@@ -226,6 +239,7 @@ BMYL.RenderScenes = {
       const cores = ["CORE-10", "CORE-100", "CORE-1000", "CORE-10000"].filter(cid => (s.items[cid] || 0) > 0);
       const selCore = app.selectedCoreId && (s.items[app.selectedCoreId] || 0) > 0 ? app.selectedCoreId : "";
       bodyHtml = `
+        ${renderMasteryStrip("alchemy")}
         <div class="cycle-ribbon">已悟丹方 <strong>${pills.length}/${allPills.length}</strong>（去【云梦坊市·玉简坊】参悟更多！）｜≤ ${fTier.maxPillTier} 转成丹100%</div>
         <div class="filter-pills" style="margin-bottom:6px;">
           <button class="filter-pill ${!selCore ? "active" : ""}" data-pick-core="">不用内丹</button>
@@ -255,6 +269,7 @@ BMYL.RenderScenes = {
       const selAsh = app.selectedAshId && (s.items[app.selectedAshId] || 0) > 0 ? app.selectedAshId : "HUI-01";
       const curName = BMYL.Constants.getCurrencyName(s.level);
       bodyHtml = `
+        ${renderMasteryStrip("garden")}
         <div class="cycle-ribbon" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
           <span>多槽药圃 <strong>${unlockedN}/12 垄</strong>｜成熟留地可继续攒<strong>年份(10/100/1000年倍增!)</strong></span>
           ${unlockedN < 12 ? `<button class="jade-btn sm primary" id="btn-expand-garden">扩建(${20 * unlockedN}${curName})</button>` : ""}
@@ -300,6 +315,7 @@ BMYL.RenderScenes = {
       const shownForge = BMYL.Constants.FORGE_RECIPES.filter(r => s.forgedItems.includes(r.id) || (fOrder[r.tier] || 1) <= maxTier + 1);
       const hidForge = BMYL.Constants.FORGE_RECIPES.length - shownForge.length;
       bodyHtml = `
+        ${renderMasteryStrip("forge")}
         <div class="cycle-ribbon">炉铸炼器：耗道源+${curName}+灵材，永驻强化体魄四维！${hidForge > 0 ? `（尚有 ${hidForge} 件高阶器方待晋升后解锁）` : ""}</div>
         <div class="card-grid-2">
           ${shownForge.map(r => {
@@ -321,6 +337,7 @@ BMYL.RenderScenes = {
       const allFu = Object.values(BMYL.Catalog.items).filter(it => it.cat === "talisman" && it.recipe);
       const fus = allFu.filter(f => unlocked.includes(f.id));
       bodyHtml = `
+        ${renderMasteryStrip("talisman")}
         <div class="cycle-ribbon">已悟符方 <strong>${fus.length}/${allFu.length}</strong>｜制符锻炼神念，多余可去坊市/拍卖变现！</div>
         <div class="card-grid-2">
           ${fus.map(f => {
@@ -342,6 +359,7 @@ BMYL.RenderScenes = {
       const curName = BMYL.Constants.getCurrencyName(s.level);
       const list = allZh.filter(z => unlocked.includes(z.id));
       bodyHtml = `
+        ${renderMasteryStrip("formation")}
         <div class="cycle-ribbon">已悟阵图 <strong>${list.length}/${allZh.length}</strong>｜已布大阵 <strong>${(s.activeFormations || []).length}</strong> 座（永久加修速与炉壁上限！）</div>
         <div class="card-grid-2">
           ${list.map(z => {

@@ -144,6 +144,8 @@ BMYL.State = (function () {
       spiritAttack: { extremeUnlocked: false, domain: null, extremeWarnCount: 0, huafanDone: false },
 
       // 吞火进化主修已融化的火焰列表 & 丹师公会品阶（神念定品）
+      // 百艺五道熟练度（灵植 / 炼丹 / 炼器 / 制符 / 布阵）
+      mastery: { garden: 0, alchemy: 0, forge: 0, talisman: 0, formation: 0 },
       fusedFlames: [],
       alchemistRank: 0,
       danWenCount: 0,
@@ -333,6 +335,10 @@ BMYL.State = (function () {
     if (!s.pact) s.pact = { active: false, name: "三十日交丹之约", daysLeft: 30, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null };
     if (!s.spiritAttack) s.spiritAttack = { extremeUnlocked: false, domain: null, extremeWarnCount: 0, huafanDone: false };
     if (typeof s.spiritAttack.huafanDone !== "boolean") s.spiritAttack.huafanDone = false;
+    if (!s.mastery) s.mastery = { garden: 0, alchemy: 0, forge: 0, talisman: 0, formation: 0 };
+    ["garden", "alchemy", "forge", "talisman", "formation"].forEach(k => {
+      if (typeof s.mastery[k] !== "number") s.mastery[k] = 0;
+    });
     if (!Array.isArray(s.fusedFlames)) s.fusedFlames = [];
     if (typeof s.alchemistRank !== "number") s.alchemistRank = 0;
     if (typeof s.danWenCount !== "number") s.danWenCount = 0;

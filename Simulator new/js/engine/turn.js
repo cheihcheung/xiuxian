@@ -2,6 +2,23 @@
 window.BMYL = window.BMYL || {};
 
 BMYL.Turn = (function () {
+  // 百艺熟练度结算（种药/炼丹/炼器/制符/布阵）：升级阶位并永久增强对应产出/属性！
+  function addMastery(s, key, amount) {
+    if (!s.mastery) s.mastery = { garden: 0, alchemy: 0, forge: 0, talisman: 0, formation: 0 };
+    const def = (BMYL.Constants.SKILL_MASTERY_DEFS || []).find(d => d.key === key);
+    const label = def ? def.name : key;
+    const beforeXp = s.mastery[key] || 0;
+    const beforeRank = BMYL.Constants.getMasteryRank(beforeXp);
+    const gain = Math.max(1, Math.round(amount || 0));
+    s.mastery[key] = beforeXp + gain;
+    const afterRank = BMYL.Constants.getMasteryRank(s.mastery[key]);
+    if (afterRank.idx > beforeRank.idx) {
+      BMYL.State.addLog(s, `百艺精进！【${label}】熟练度突破至【${afterRank.name}】（${def ? def.bonusDesc : "效果"} +${afterRank.bonusPct}%）！`, "epic");
+      return `${label}熟练+${gain}（晋升${afterRank.name}！）`;
+    }
+    return `${label}熟练+${gain}（${afterRank.name} ${afterRank.xp}${afterRank.isMax ? "·满" : `/${afterRank.nextXp}`}）`;
+  }
+
   function applyEffect(s, eff) {
     if (!eff) return [];
     const notes = [];
@@ -172,6 +189,21 @@ BMYL.Turn = (function () {
       s.exp += gain;
       s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.12));
       msg = `吐纳修炼：修为+${BMYL.Constants.fmtNum(gain)}${spd.capped ? "（触容量上限）" : ""}`;
+    } else if (actKey === "spirit") {
+      const std = BMYL.Math.getStdBody(s.level);
+      const cap = Math.round(std * 1.35);
+      const spGain = Math.max(4, Math.round(std * 0.10 * (1 + (s.insightBonus || 0) * 0.02)));
+      const beforeSp = s.body.神魂 || 20;
+      s.body.神魂 = Math.min(cap, beforeSp + spGain);
+      const actualSp = s.body.神魂 - beforeSp;
+      const expGain = Math.round(cb * 0.18);
+      s.exp += expGain;
+      s.status.heartDemon = Math.max(0, s.status.heartDemon - 5);
+      if (actualSp <= 0) {
+        msg = `凝神观想：神念已达本境圆满（${BMYL.Constants.fmtNum(cap)}），心魔-5，修为+${BMYL.Constants.fmtNum(expGain)}，破境后可继续拔升！`;
+      } else {
+        msg = `凝神观想（-${def.ap}精力）：神念+${BMYL.Constants.fmtNum(actualSp)}（${BMYL.Constants.fmtNum(s.body.神魂)}/${BMYL.Constants.fmtNum(cap)}），心魔-5，修为+${BMYL.Constants.fmtNum(expGain)}！`;
+      }
     } else if (actKey === "body") {
       if (st.loadPct > 80) {
         s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.35));
@@ -510,8 +542,9 @@ BMYL.Turn = (function () {
     plot.ashCount = 0;
     plot.years = 0;
     plot.dead = false;
+    const mNote = addMastery(s, "garden", 6);
     BMYL.Audio.click();
-    return { ok: true, msg: `药圃 ${plotIdx + 1} 垄播下【${crop.name}】，需 ${crop.growDays} 天成熟（成熟后留地可继续攒年份！）。` };
+    return { ok: true, msg: `药圃 ${plotIdx + 1} 垄播下【${crop.name}】，需 ${crop.growDays} 天成熟（${mNote}）。` };
   }
 
   function fertilizePlot(s, plotIdx, ashId = "HUI-01") {
@@ -529,9 +562,10 @@ BMYL.Turn = (function () {
     if (ashId === "HUI-02") { plot.years = +( (plot.years || 0) + 15 ).toFixed(1); }
     else if (ashId === "HUI-05") { plot.ashCount = Math.max(0, plot.ashCount - 1); }
     plot.daysLeft = Math.max(0, plot.daysLeft - (ashId === "HUI-03" ? 10 : 20));
+    const mNote = addMastery(s, "garden", 8);
     BMYL.Audio.alchemy();
     const extra = ashId === "HUI-02" ? "，年份暴涨+15年" : ashId === "HUI-05" ? "，净蚀护根不燥" : "";
-    return { ok: true, msg: `撒入【${ash.name}】！早熟催生${extra}（当前 ${plot.ashCount}/2 次）。` };
+    return { ok: true, msg: `撒入【${ash.name}】！早熟催生${extra}（当前 ${plot.ashCount}/2 次 · ${mNote}）。` };
   }
 
   function harvestPlot(s, plotIdx) {
@@ -542,13 +576,15 @@ BMYL.Turn = (function () {
     const crop = preset || { id: plot.cropId, name: herbItem ? herbItem.name : plot.cropId, baseYield: 2 };
     const yrs = Math.floor(plot.years || 0);
     const yearMul = yrs >= 1000 ? 4 : yrs >= 100 ? 3 : yrs >= 10 ? 2 : 1;
-    const qty = (crop.baseYield + plot.ashCount) * yearMul;
+    const gRank = BMYL.Constants.getMasteryRank((s.mastery && s.mastery.garden) || 0);
+    const qty = Math.max(1, Math.round((crop.baseYield + plot.ashCount) * yearMul * (1 + gRank.bonusPct / 100)));
     s.items[crop.id] = (s.items[crop.id] || 0) + qty;
     if (yrs >= 10) s.ess += yearMul * 8;
     plot.cropId = null; plot.ashCount = 0; plot.daysLeft = 0; plot.totalDays = 0; plot.years = 0;
     s.exp += 20 * yearMul;
+    const mNote = addMastery(s, "garden", 15 + Math.min(60, Math.round(yrs * 0.5)));
     BMYL.Audio.heal();
-    return { ok: true, msg: `喜获${yrs >= 10 ? `${yrs}年` : ""}【${crop.name}】×${qty}！修为+${20 * yearMul}。` };
+    return { ok: true, msg: `喜获${yrs >= 10 ? `${yrs}年` : ""}【${crop.name}】×${qty}！修为+${20 * yearMul}，${mNote}。` };
   }
 
   // 实时生命线心跳（一进游戏就会真实流逝寿元，啥也不干到 100 岁力竭坐化！）
@@ -604,6 +640,9 @@ BMYL.Turn = (function () {
     }
     for (const [matId, qty] of Object.entries(fu.recipe)) s.items[matId] -= qty;
     s.items[fuId] = (s.items[fuId] || 0) + 1;
+    const tRank = BMYL.Constants.getMasteryRank((s.mastery && s.mastery.talisman) || 0);
+    const extraFu = tRank.bonusPct > 0 && Math.random() < (tRank.bonusPct / 100) ? 1 : 0;
+    if (extraFu) s.items[fuId] += extraFu;
     const tier = fu.tier || 1;
     const cb = BMYL.Constants.getCultBase(s.level);
     const std = BMYL.Math.getStdBody(s.level);
@@ -617,9 +656,10 @@ BMYL.Turn = (function () {
       s.body.神魂 += spGain;
       spNote = `首绘${tier}品悟纹神魂+${BMYL.Constants.fmtNum(spGain)}，`;
     }
+    const mNote = addMastery(s, "talisman", 10 + tier * 8);
     checkAutoLevelUp(s);
     BMYL.Audio.alchemy();
-    const msg = `绘成【${fu.name}】×1！${spNote}修为+${BMYL.Constants.fmtNum(expGain)}。`;
+    const msg = `绘成【${fu.name}】×${1 + extraFu}${extraFu ? "（熟练触发双符！）" : ""}！${spNote}修为+${BMYL.Constants.fmtNum(expGain)}，${mNote}。`;
     BMYL.State.addLog(s, msg, "good");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -638,10 +678,13 @@ BMYL.Turn = (function () {
     s.stones -= zh.costStones;
     s.items[zh.costMat] -= zh.costMatQty;
     s.activeFormations.push(zhId);
-    s.furnace.wallMax += zh.wallBonus || 10;
-    s.furnace.wall = Math.min(s.furnace.wallMax, s.furnace.wall + (zh.wallBonus || 10));
+    const fmRank = BMYL.Constants.getMasteryRank((s.mastery && s.mastery.formation) || 0);
+    const wallGain = Math.max(zh.wallBonus || 10, Math.round((zh.wallBonus || 10) * (1 + fmRank.bonusPct / 100)));
+    s.furnace.wallMax += wallGain;
+    s.furnace.wall = Math.min(s.furnace.wallMax, s.furnace.wall + wallGain);
+    const mNote = addMastery(s, "formation", 25 + Math.round((zh.wallBonus || 10) * 1.2));
     BMYL.Audio.breakthrough();
-    const msg = `布成【${zh.name}】！修炼速度永久+${Math.round((zh.cultBonus || 0.05) * 100)}%，炉壁上限+${zh.wallBonus || 10}！`;
+    const msg = `布成【${zh.name}】！修炼速度永久+${Math.round((zh.cultBonus || 0.05) * 100)}%，炉壁上限+${wallGain}，${mNote}！`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -704,11 +747,15 @@ BMYL.Turn = (function () {
     if (!s.ownedTreasures.includes(r.id)) s.ownedTreasures.push(r.id);
     s.equippedTreasures = s.equippedTreasures || [];
     if (s.equippedTreasures.length < 4 && !s.equippedTreasures.includes(r.id)) s.equippedTreasures.push(r.id);
-    Object.entries(r.bonus).forEach(([k, v]) => { s.body[k] += v; });
+    const fRank = BMYL.Constants.getMasteryRank((s.mastery && s.mastery.forge) || 0);
+    const mul = 1 + fRank.bonusPct / 100;
+    Object.entries(r.bonus).forEach(([k, v]) => { s.body[k] += Math.max(v, Math.round(v * mul)); });
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
+    const fTierNum = BMYL.Constants.getForgeRank(r.tier);
+    const mNote = addMastery(s, "forge", 18 + fTierNum * 14);
     BMYL.Audio.breakthrough();
-    BMYL.State.addLog(s, `炉铸成功！得【${r.name}】${s.playstyle === "forge" ? "（炼器流9折）" : ""}，体魄永驻强化，余灰+1。`, "epic");
-    return { ok: true, msg: `铸成【${r.name}】！` };
+    BMYL.State.addLog(s, `炉铸成功！得【${r.name}】${s.playstyle === "forge" ? "（炼器流9折）" : ""}，体魄永驻强化（熟练加成+${fRank.bonusPct}%），${mNote}，余灰+1。`, "epic");
+    return { ok: true, msg: `铸成【${r.name}】！${mNote}` };
   }
 
   function startRecast(s, itemId) {
@@ -1242,10 +1289,12 @@ BMYL.Turn = (function () {
     const coreBonus = coreObj ? (coreObj.age >= 10000 ? 3 : coreObj.age >= 1000 ? 2 : 1) : 0;
     const psDan = s.playstyle === "alchemy" ? 1 : 0;
     const petDan = BMYL.Math.getPetBonuses(s).healPct > 0 ? 1 : 0;
-    const qtyOut = (hasDan ? (2 + (spiritLvBonus && Math.random() < 0.25 ? 1 : 0)) : 1) + coreBonus + psDan;
+    const alRank = BMYL.Constants.getMasteryRank((s.mastery && s.mastery.alchemy) || 0);
+    const extraByMastery = alRank.bonusPct > 0 && Math.random() < (alRank.bonusPct / 100) ? 1 : 0;
+    const qtyOut = (hasDan ? (2 + (spiritLvBonus && Math.random() < 0.25 ? 1 : 0)) : 1) + coreBonus + psDan + extraByMastery;
     s.items[pillId] = (s.items[pillId] || 0) + qtyOut;
     s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
-    const toxGain = s.xiaoman === "saved" ? 0.25 : Math.max(0.15, 0.5 - petDan * 0.15);
+    const toxGain = s.xiaoman === "saved" ? 0.25 : Math.max(0.10, (0.5 - petDan * 0.15) * (1 - alRank.bonusPct / 200));
     s.estate.turbidity = +(s.estate.turbidity + toxGain).toFixed(1);
     const std = BMYL.Math.getStdBody(s.level);
     const cb = BMYL.Constants.getCultBase(s.level);
@@ -1259,10 +1308,11 @@ BMYL.Turn = (function () {
       s.body.神魂 += spGain;
       brewSpNote = `、首炼悟火神魂+${BMYL.Constants.fmtNum(spGain)}`;
     }
+    const mNote = addMastery(s, "alchemy", 12 + pill.tier * 8 + coreBonus * 6);
     checkAutoLevelUp(s);
     BMYL.Audio.alchemy();
     const gradeLabel = `${grade.name}${grade.key === "ji" ? "丹纹(低毒)" : `(${grade.recoil})`}`;
-    const msg = `丹印成丹！得${gradeLabel}【${pill.name}】×${qtyOut}${coreObj ? `（融入${coreObj.name}！）` : ""}，修为+${BMYL.Constants.fmtNum(brewExp)}${brewSpNote}，丹渣化太清炉灰+1。`;
+    const msg = `丹印成丹！得${gradeLabel}【${pill.name}】×${qtyOut}${coreObj ? `（融入${coreObj.name}！）` : ""}，修为+${BMYL.Constants.fmtNum(brewExp)}${brewSpNote}，${mNote}。`;
     BMYL.State.addLog(s, msg, "good");
     // 4转以上或千年+兽核炼丹触发多色丹雷！
     let thunder = null;
@@ -2207,7 +2257,7 @@ BMYL.Turn = (function () {
   }
 
   return {
-    applyEffect, checkAutoLevelUp, performAction, advanceDays, tickLife, seclude, applyMajorBreakthrough,
+    applyEffect, addMastery, checkAutoLevelUp, performAction, advanceDays, tickLife, seclude, applyMajorBreakthrough,
     unlockGardenPlot, plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
     buyAndLearnScroll, craftTalisman, deployFormation,
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,

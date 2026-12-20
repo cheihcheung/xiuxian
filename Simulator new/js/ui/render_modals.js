@@ -1111,6 +1111,17 @@ BMYL.RenderModals = {
           <div class="stat-kv"><small>神识</small><strong>${BMYL.Constants.fmtNum(st.shi)}</strong></div>
           <div class="stat-kv"><small>精力</small><strong>${BMYL.Constants.fmtNum(s.ap)}/${BMYL.Constants.fmtNum(s.apMax)}</strong></div>
         </div>
+        <strong style="font-family:var(--font-title);color:var(--gold-bright);">◈ 百艺五道熟练度（种药 / 炼丹 / 炼器 / 制符 / 布阵）</strong>
+        <div class="stat-kv-grid" style="grid-template-columns:repeat(5,1fr);">
+          ${(BMYL.Constants.SKILL_MASTERY_DEFS || []).map(d => {
+            const mr = BMYL.Constants.getMasteryRank((s.mastery && s.mastery[d.key]) || 0);
+            return `<div class="stat-kv" style="border-color:rgba(123,227,190,0.35);">
+              <small>${d.name} · ${mr.name}</small>
+              <strong style="color:var(--jade-bright);font-size:13px;">${mr.xp}${mr.isMax ? "满" : `/${mr.nextXp}`}</strong>
+              <small style="color:var(--gold-bright);">+${mr.bonusPct}%</small>
+            </div>`;
+          }).join("")}
+        </div>
         <strong style="font-family:var(--font-title);color:var(--gold-bright);">◈ 四界二十四境总阶梯（每境 10 层，共 240 级 → 天道主宰）</strong>
         <div class="party-grid" style="grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;max-height:260px;overflow-y:auto;">
           ${BMYL.Constants.REALMS.filter(r => r.minLv > 0).map(r => {

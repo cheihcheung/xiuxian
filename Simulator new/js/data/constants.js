@@ -493,11 +493,40 @@ BMYL.Constants = {
     { id: "FG-16", name: "归元天道炉甲",tier: "神器", ess: 900, stones: 2400, mat: "MYTH-HZL", matQty: 1, bonus: { 筋骨: 180, 经脉: 160, 丹田: 160, 神魂: 160 }, desc: "至高神器，神帝终战战甲！" }
   ],
 
-  // 行动栏：大数值精力消耗（10~35，休整调息不耗精力并恢复 50% 精力/耗时 3 天，绝不静默自动过天！）
+  // 百艺五道熟练度阶位（灵植 / 炼丹 / 炼器 / 制符 / 布阵）
+  SKILL_MASTERY_DEFS: [
+    { key: "garden",    name: "灵植", bonusDesc: "药圃收获量" },
+    { key: "alchemy",   name: "炼丹", bonusDesc: "极品率/降浊" },
+    { key: "forge",     name: "炼器", bonusDesc: "锻造属性加成" },
+    { key: "talisman",  name: "制符", bonusDesc: "双符成符率" },
+    { key: "formation", name: "布阵", bonusDesc: "炉壁阵威加成" }
+  ],
+  MASTERY_RANKS: [
+    { idx: 0, name: "入门", min: 0,    bonusPct: 0 },
+    { idx: 1, name: "小成", min: 60,   bonusPct: 8 },
+    { idx: 2, name: "精通", min: 180,  bonusPct: 16 },
+    { idx: 3, name: "大成", min: 400,  bonusPct: 26 },
+    { idx: 4, name: "大师", min: 800,  bonusPct: 38 },
+    { idx: 5, name: "宗师", min: 1500, bonusPct: 52 }
+  ],
+  getMasteryRank(xp = 0) {
+    const val = Math.max(0, Math.floor(xp || 0));
+    const ranks = this.MASTERY_RANKS;
+    let cur = ranks[0];
+    for (const r of ranks) {
+      if (val >= r.min) cur = r;
+    }
+    const next = ranks[cur.idx + 1] || null;
+    const pct = next ? Math.min(100, Math.round(((val - cur.min) / Math.max(1, next.min - cur.min)) * 100)) : 100;
+    return { idx: cur.idx, name: cur.name, bonusPct: cur.bonusPct, xp: val, prevXp: cur.min, nextXp: next ? next.min : cur.min, nextName: next ? next.name : "满级", pct, isMax: !next };
+  },
+
+  // 行动栏：大数值精力消耗（10~35，休整调息不耗精力并恢复 50% 精力/耗时 3 天，新增「凝神观想」专练神念！）
   ACTIONS: [
     { key: "herb",      name: "采药寻材", sub: "15精力·获草", icon: "herb",     ap: 15, unlockKey: "herb" },
     { key: "rest",      name: "休整调息", sub: "回50%·耗3天", icon: "heal",     ap: 0,  unlockKey: "rest" },
     { key: "cultivate", name: "吐纳修炼", sub: "20精力·修为", icon: "qi",       ap: 20, unlockKey: "cultivate" },
+    { key: "spirit",    name: "凝神观想", sub: "20精力·神念", icon: "spirit",   ap: 20, unlockKey: "cultivate" },
     { key: "explore",   name: "外出历练", sub: "35精力·战/遇", icon: "compass", ap: 35, unlockKey: "explore" },
     { key: "body",      name: "淬体炼体", sub: "25精力·炉壁", icon: "body",     ap: 25, unlockKey: "body" },
     { key: "talk",      name: "围炉夜话", sub: "10精力·道心", icon: "tea",      ap: 10, unlockKey: "rest" },

@@ -136,6 +136,7 @@ BMYL.Icons = {
       party: `<svg viewBox="0 0 24 24" fill="none" stroke="#e8c96c" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6"/><path d="M15 15c2.5 0 5 1.8 5 5"/></svg>`,
       qi: `<svg viewBox="0 0 24 24" fill="none" stroke="#66ccf7" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><path d="M12 5c3 2 3 5 0 7s-3 5 0 7"/></svg>`,
       meditate: `<svg viewBox="0 0 24 24" fill="none" stroke="#c484ff" stroke-width="1.8"><circle cx="12" cy="6" r="2.5"/><path d="M5 19c2-4 5-6 7-6s5 2 7 6"/><path d="M7 18h10"/></svg>`,
+      spirit: `<svg viewBox="0 0 24 24" fill="none" stroke="#c484ff" stroke-width="1.8"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3" fill="#c484ff" fill-opacity="0.35"/><circle cx="12" cy="12" r="1" fill="#fff"/></svg>`,
       herb: `<svg viewBox="0 0 24 24" fill="none" stroke="#52c484" stroke-width="1.8"><path d="M12 21V9"/><path d="M12 13C7 13 4 9 4 5c4 0 8 3 8 8z"/><path d="M12 11c4 0 8-3 8-7-4 0-8 2.5-8 7z"/></svg>`,
       body: `<svg viewBox="0 0 24 24" fill="none" stroke="#f0a856" stroke-width="1.8"><path d="M6 12h12"/><path d="M8 7v10M16 7v10M4 9v6M20 9v6"/></svg>`,
       compass: `<svg viewBox="0 0 24 24" fill="none" stroke="#8ad4f5" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polygon points="10,10 16,8 14,14 8,16"/></svg>`,

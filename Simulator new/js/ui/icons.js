@@ -306,5 +306,247 @@ BMYL.Icons = {
       <path d="M42 70 Q58 80 74 70" stroke="#fff3c4" stroke-width="2.5" fill="none"/>
       <text x="58" y="106" text-anchor="middle" font-family="STZhongsong,serif" font-size="13" fill="${c}" font-weight="700">${elem}</text>
     </svg>`;
+  },
+
+  // 物品专属古风 SVG 图标（彻底告别 Windows 方框 □ 与现代红黄胶囊 💊，按品类+词根+属性+阶位精准匹配！）
+  itemIcon(info, size = 40) {
+    if (!info) return this.small("qi");
+    const cat = info.cat || "mat";
+    const name = info.name || "";
+    const tier = info.tier || 1;
+    const elem = info.elem || "";
+    const glowColor = tier >= 8 ? "#b488ff" : tier >= 6 ? "#ffd982" : tier >= 4 ? "#f0a856" : tier >= 2 ? "#52c484" : "#8ad4f5";
+    const uid = String(info.id || name).replace(/[^a-zA-Z0-9]/g, "") + "_" + size;
+    const wrap = (inner) => `<svg viewBox="0 0 48 48" width="${size}" height="${size}" class="item-svg-ico">${inner}</svg>`;
+
+    // 1. 灵丹妙药（pill）→ 东方鎏金/翠玉丹丸（高品双环丹纹）
+    if (cat === "pill") {
+      const cMain = /冰|寒|清心|净|化浊|水/.test(name) || elem === "水" || elem === "冰" ? ["#d8f6ff", "#4aa8e0", "#174366"]
+        : /火|赤|燃|炎|朱明|太阳/.test(name) || elem === "火" ? ["#ffe8b8", "#ee6c3f", "#662010"]
+        : /雷|紫|电|悟|元婴|问神|太清|归元/.test(name) || elem === "雷" || tier >= 6 ? ["#fff3cc", "#cfa0ff", "#47206e"]
+        : /回春|青芜|疗伤|木|续命|生机|解毒/.test(name) || elem === "木" ? ["#dcffe8", "#48c78a", "#175237"]
+        : ["#fff7d1", "#e6b355", "#694512"]; // 鎏金丹
+      return wrap(`
+        <defs><radialGradient id="pg_${uid}" cx="36%" cy="32%" r="68%">
+          <stop offset="0%" stop-color="${cMain[0]}"/><stop offset="52%" stop-color="${cMain[1]}"/><stop offset="100%" stop-color="${cMain[2]}"/>
+        </radialGradient></defs>
+        <circle cx="24" cy="24" r="18" fill="${cMain[1]}" opacity="0.16"/>
+        ${tier >= 3 ? `<circle cx="24" cy="24" r="16" fill="none" stroke="${cMain[0]}" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.8"/>` : ""}
+        <circle cx="24" cy="24" r="12.5" fill="url(#pg_${uid})" stroke="${cMain[0]}" stroke-width="1.4"/>
+        <path d="M16 25 Q24 18 32 25" fill="none" stroke="#fff6d6" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+        <path d="M17 29 Q24 33 31 28" fill="none" stroke="${cMain[0]}" stroke-width="1" opacity="0.6"/>
+        <circle cx="19" cy="18" r="3" fill="#fff" opacity="0.68"/>
+      `);
+    }
+
+    // 2. 太清炉灰（ash）→ 青瓷灰碟 + 温润香灰 + 缕缕灵烟（按五性配色）
+    if (cat === "ash") {
+      const tint = /净蚀/.test(name) ? "#7be3be" : /炉壁/.test(name) ? "#e6b355" : /矿渣/.test(name) ? "#9bb2c9" : /兽骨/.test(name) ? "#e8dcc4" : "#88c999";
+      return wrap(`
+        <path d="M19 19 Q16 14 20 9" fill="none" stroke="${tint}" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+        <path d="M27 18 Q31 12 27 7" fill="none" stroke="${tint}" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <path d="M10 31 Q24 16 38 31 Z" fill="${tint}" opacity="0.82" stroke="#f0e6cf" stroke-width="1.1"/>
+        <ellipse cx="24" cy="31" rx="16" ry="5" fill="#2c4a4f" stroke="#ffd982" stroke-width="1.4"/>
+        <path d="M8 31 Q10 40 24 41 Q38 40 40 31" fill="#1b3136" stroke="#c99b4f" stroke-width="1.4"/>
+        <circle cx="20" cy="26" r="1.4" fill="#fff3c4"/><circle cx="28" cy="27" r="1.2" fill="#fff3c4"/>
+      `);
+    }
+
+    // 3. 兽核内丹（core）→ 曜辉妖丹球（10年碧绿/100年琥珀/1000年紫电/10000年赤金）
+    if (cat === "core") {
+      const age = info.age || (tier >= 5 ? 10000 : tier >= 3 ? 1000 : tier >= 2 ? 100 : 10);
+      const col = age >= 10000 ? ["#fff4cc", "#ff6b4a", "#7a1414"]
+        : age >= 1000 ? ["#f4e0ff", "#a968ff", "#381466"]
+        : age >= 100 ? ["#fff0bf", "#f2a93b", "#6b3808"]
+        : ["#d6fff0", "#45c49a", "#124d3b"];
+      return wrap(`
+        <defs><radialGradient id="cg_${uid}" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="${col[0]}"/><stop offset="55%" stop-color="${col[1]}"/><stop offset="100%" stop-color="${col[2]}"/>
+        </radialGradient></defs>
+        <circle cx="24" cy="24" r="19" fill="${col[1]}" opacity="0.18"/>
+        <ellipse cx="24" cy="24" rx="18" ry="8" fill="none" stroke="${col[0]}" stroke-width="1.2" transform="rotate(-24 24 24)" opacity="0.72"/>
+        <polygon points="24,8 37,16 37,32 24,40 11,32 11,16" fill="url(#cg_${uid})" stroke="${col[0]}" stroke-width="1.5"/>
+        <polygon points="24,14 31,24 24,34 17,24" fill="${col[0]}" opacity="0.45"/>
+        <circle cx="21" cy="19" r="2.6" fill="#fff" opacity="0.82"/>
+      `);
+    }
+
+    // 4. 灵符（talisman）→ 朱砂黄纸道符（按属性画符纹）
+    if (cat === "talisman") {
+      const ink = /冰|寒|水|甘霖|清露/.test(name) ? "#2b6cb0" : /木|藤|催芽/.test(name) ? "#276749" : /雷|电/.test(name) ? "#6b46c1" : "#b82923";
+      const paper = tier >= 5 ? "#fff1ba" : "#f2d28b";
+      return wrap(`
+        <rect x="13" y="5" width="22" height="38" rx="2.5" fill="${paper}" stroke="${tier >= 4 ? "#ffe08c" : "#b8893a"}" stroke-width="1.6"/>
+        <rect x="16" y="8" width="16" height="32" rx="1" fill="none" stroke="${ink}" stroke-width="0.9" opacity="0.55"/>
+        <path d="M24 11 v26 M19 16 h10 M18 22 q6 -4 12 0 M19 28 h10 M20 34 q4 -3 8 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="24" cy="12" r="2" fill="${ink}"/>
+      `);
+    }
+
+    // 5. 灵食（food）→ 茶盏 / 灵谷碗膳
+    if (cat === "food") {
+      if (/茶|饮|酒|露|浆/.test(name)) {
+        return wrap(`
+          <path d="M19 15 Q17 10 20 7 M25 14 Q23 9 26 6 M30 15 Q29 11 31 8" fill="none" stroke="#a8f0c6" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+          <ellipse cx="24" cy="21" rx="12" ry="4" fill="#3b7a57" stroke="#ffd982" stroke-width="1.3"/>
+          <path d="M12 21 Q12 36 24 37 Q36 36 36 21 Z" fill="#1e4440" stroke="#c99b4f" stroke-width="1.4"/>
+          <path d="M17 37 h14 v3 h-14 z" fill="#7d582e"/>
+        `);
+      }
+      return wrap(`
+        <path d="M20 13 Q18 9 21 6 M28 13 Q26 9 29 6" fill="none" stroke="#fff3c4" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+        <ellipse cx="24" cy="24" rx="14" ry="6" fill="#f4e6c2" stroke="#ffd982" stroke-width="1.2"/>
+        <path d="M14 23 Q24 14 34 23 Z" fill="#ffefc7" stroke="#e6b355" stroke-width="1"/>
+        <path d="M10 25 Q12 38 24 39 Q36 38 38 25 Z" fill="#23484c" stroke="#c99b4f" stroke-width="1.5"/>
+        <ellipse cx="24" cy="39" rx="7" ry="2" fill="#7d582e"/>
+      `);
+    }
+
+    // 6. 灵草灵植（herb）→ 细分仙桃果/花莲/灵芝/玉参/灵谷/灵草
+    if (cat === "herb") {
+      if (/桃|果|枣|李|杏|莓/.test(name)) {
+        const fc = /枣|火|朱/.test(name) ? ["#ffd4a3", "#e85335"] : /李|黄/.test(name) ? ["#fff6c2", "#e8b93a"] : ["#ffe3ea", "#f08ca4"];
+        return wrap(`
+          <path d="M24 12 Q18 6 12 10 Q16 16 24 14 Z" fill="#46b879" stroke="#a8f0c6" stroke-width="0.9"/>
+          <path d="M24 12 Q30 6 36 10 Q32 16 24 14 Z" fill="#3da36b" stroke="#a8f0c6" stroke-width="0.9"/>
+          <path d="M24 13 C12 14, 10 32, 24 40 C38 32, 36 14, 24 13 Z" fill="${fc[1]}" stroke="${fc[0]}" stroke-width="1.4"/>
+          <circle cx="19" cy="23" r="4" fill="#fff" opacity="0.32"/>
+        `);
+      }
+      if (/花|莲|蕊|萼|梅|菊/.test(name)) {
+        const pc = /冰|寒|水|月/.test(name) ? "#99e2ff" : /火|赤|红|炎/.test(name) ? "#ff9270" : /紫|宁神/.test(name) ? "#d0a8ff" : "#a8f0c6";
+        return wrap(`
+          <path d="M24 38 v-10" stroke="#42a871" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M24 34 Q14 34 11 29 Q17 28 24 33" fill="#42a871"/>
+          <ellipse cx="24" cy="18" rx="6" ry="11" fill="${pc}" opacity="0.92"/>
+          <ellipse cx="16" cy="22" rx="5.5" ry="9.5" transform="rotate(-38 16 22)" fill="${pc}" opacity="0.82"/>
+          <ellipse cx="32" cy="22" rx="5.5" ry="9.5" transform="rotate(38 32 22)" fill="${pc}" opacity="0.82"/>
+          <circle cx="24" cy="21" r="4.5" fill="#ffd982"/>
+        `);
+      }
+      if (/芝|菌|菇|苔/.test(name)) {
+        const zc = /火|赤|朱|炎/.test(name) ? ["#ff9966", "#b8321c"] : /紫|云|九节/.test(name) ? ["#d3b3ff", "#6b3ba8"] : ["#f5c97a", "#9c5e1f"];
+        return wrap(`
+          <path d="M24 41 Q21 31 24 23" stroke="#d9b37c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <path d="M8 24 C8 11, 40 11, 40 24 C34 26, 14 26, 8 24 Z" fill="${zc[1]}" stroke="${zc[0]}" stroke-width="1.6"/>
+          <path d="M13 21 Q24 14 35 21" fill="none" stroke="${zc[0]}" stroke-width="1.5" opacity="0.78"/>
+        `);
+      }
+      if (/参|根|须|藤/.test(name)) {
+        return wrap(`
+          <path d="M24 12 Q18 7 15 11 M24 12 Q30 7 33 11" stroke="#52c484" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M20 14 Q24 12 28 14 L27 29 Q24 34 21 29 Z" fill="#f0d9a8" stroke="#c99b4f" stroke-width="1.3"/>
+          <path d="M21 28 L15 39 M24 31 L24 42 M27 28 L33 39" stroke="#e6cb94" stroke-width="2.2" stroke-linecap="round"/>
+        `);
+      }
+      if (/谷|米|麦|禾/.test(name)) {
+        return wrap(`
+          <path d="M16 40 Q22 24 32 9" stroke="#e6b355" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="29" cy="13" rx="3" ry="5" transform="rotate(35 29 13)" fill="#ffd982"/>
+          <ellipse cx="24" cy="19" rx="3" ry="5" transform="rotate(28 24 19)" fill="#ffd982"/>
+          <ellipse cx="20" cy="26" rx="3" ry="5" transform="rotate(22 20 26)" fill="#e6b355"/>
+          <ellipse cx="32" cy="19" rx="3" ry="4.5" transform="rotate(75 32 19)" fill="#ffd982"/>
+          <ellipse cx="27" cy="26" rx="3" ry="4.5" transform="rotate(70 27 26)" fill="#e6b355"/>
+        `);
+      }
+      return wrap(`
+        <path d="M24 41 Q24 26 24 14" stroke="#42b878" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M24 32 C12 31, 9 20, 16 14 C21 19, 24 25, 24 32 Z" fill="#46bd7e" stroke="#a8f0c6" stroke-width="1"/>
+        <path d="M24 28 C36 27, 39 16, 32 10 C27 15, 24 22, 24 28 Z" fill="#63d997" stroke="#c8ffe0" stroke-width="1"/>
+        <circle cx="24" cy="11" r="3" fill="${glowColor}"/>
+      `);
+    }
+
+    // 7. 灵材、灵泉、法宝（mat / treasure / other）→ 精确按词根画水滴/矿锭/玉石/葫芦/净瓶/扇/鞭/书卷！
+    if (/葫芦/.test(name)) {
+      return wrap(`
+        <circle cx="24" cy="16" r="6.5" fill="#c94638" stroke="#ffd982" stroke-width="1.4"/>
+        <circle cx="24" cy="31" r="10.5" fill="#a83228" stroke="#ffd982" stroke-width="1.5"/>
+        <rect x="21" y="7" width="6" height="5" rx="1" fill="#e6b355"/>
+        <line x1="16" y1="22" x2="32" y2="22" stroke="#ffd982" stroke-width="2.2"/>
+      `);
+    }
+    if (/净瓶|玉瓶|瓶/.test(name)) {
+      return wrap(`
+        <path d="M21 8 h6 v7 l8 11 c2 8 -4 15 -11 15 s-13 -7 -11 -15 l8 -11 z" fill="#e6f7f0" stroke="#7be3be" stroke-width="1.5"/>
+        <path d="M24 8 Q28 4 31 7" stroke="#52c484" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="24" cy="28" rx="6" ry="3" fill="#7be3be" opacity="0.35"/>
+      `);
+    }
+    if (/扇/.test(name)) {
+      return wrap(`
+        <path d="M24 38 L9 17 A18 18 0 0 1 39 17 Z" fill="#1e4b45" stroke="#ffd982" stroke-width="1.5"/>
+        <path d="M24 38 L16 14 M24 38 L24 11 M24 38 L32 14" stroke="#ffd982" stroke-width="1" opacity="0.65"/>
+        <line x1="24" y1="38" x2="24" y2="43" stroke="#e6b355" stroke-width="3" stroke-linecap="round"/>
+      `);
+    }
+    if (/炉谱|书|卷|谱|诀|经|简/.test(name)) {
+      return wrap(`
+        <rect x="11" y="8" width="26" height="32" rx="3" fill="#24424c" stroke="#ffd982" stroke-width="1.6"/>
+        <line x1="17" y1="8" x2="17" y2="40" stroke="#ffd982" stroke-width="1.2"/>
+        <path d="M21 16 h11 M21 22 h11 M21 28 h8" stroke="#f0e6cf" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="30" cy="34" r="3" fill="#c94638"/>
+      `);
+    }
+    if (/鞭|剑|戟|矛|刃|刀/.test(name)) {
+      return wrap(`
+        <line x1="12" y1="38" x2="36" y2="10" stroke="#ffd982" stroke-width="4" stroke-linecap="round"/>
+        <line x1="14" y1="36" x2="34" y2="12" stroke="#fff9e6" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="15" y1="27" x2="25" y2="35" stroke="#c99b4f" stroke-width="3.5" stroke-linecap="round"/>
+      `);
+    }
+    if (/泉|水|露|液|霖|海/.test(name)) {
+      return wrap(`
+        <defs><linearGradient id="wq_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e3faff"/><stop offset="55%" stop-color="#5cc7ff"/><stop offset="100%" stop-color="#1c6da8"/>
+        </linearGradient></defs>
+        <path d="M24 7 C24 7 11 23 11 30 C11 37 17 42 24 42 C31 42 37 37 37 30 C37 23 24 7 24 7 Z" fill="url(#wq_${uid})" stroke="#d4f6ff" stroke-width="1.5"/>
+        <ellipse cx="19" cy="28" rx="3" ry="6" transform="rotate(-18 19 28)" fill="#fff" opacity="0.58"/>
+        <ellipse cx="24" cy="42" rx="11" ry="2.2" fill="none" stroke="#8ad4f5" stroke-width="1" opacity="0.6"/>
+      `);
+    }
+    if (/铁|铜|银|金|钢|矿|陨/.test(name)) {
+      const mc = /金|铜/.test(name) ? ["#ffe6a3", "#b8792c", "#5e380d"] : ["#dce8f2", "#6c8094", "#2a3540"];
+      return wrap(`
+        <polygon points="10,32 16,18 32,18 38,32" fill="${mc[1]}" stroke="${mc[0]}" stroke-width="1.4"/>
+        <polygon points="16,18 24,12 36,14 32,18" fill="${mc[0]}" opacity="0.88"/>
+        <polygon points="32,18 36,14 40,26 38,32" fill="${mc[2]}" stroke="${mc[0]}" stroke-width="1"/>
+        <line x1="16" y1="26" x2="31" y2="26" stroke="#fff" stroke-width="1.2" opacity="0.45"/>
+      `);
+    }
+    if (/珠|球|丸|魄|屑/.test(name)) {
+      return wrap(`
+        <circle cx="24" cy="24" r="13" fill="#4cc9a0" opacity="0.22"/>
+        <circle cx="24" cy="24" r="9.5" fill="#7be3be" stroke="#fff3c4" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="3" fill="#fff" opacity="0.72"/>
+        <path d="M12 14 l2 2 M36 12 l-2 3 M38 30 l-3 1" stroke="#ffd982" stroke-width="1.8" stroke-linecap="round"/>
+      `);
+    }
+    if (/木|枝|炭|松|檀/.test(name)) {
+      return wrap(`
+        <path d="M9 36 L34 14 L39 20 L14 41 Z" fill="#7a512b" stroke="#d4a373" stroke-width="1.4"/>
+        <path d="M22 24 L20 13 M28 19 L36 10" stroke="#46bd7e" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="20" cy="12" r="2.8" fill="#83ecd0"/>
+      `);
+    }
+    if (/丝|绸|锦|缕/.test(name)) {
+      return wrap(`
+        <path d="M10 30 Q18 10 26 24 T38 14" fill="none" stroke="#e8f3ff" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M10 35 Q20 18 28 30 T38 22" fill="none" stroke="#9ad4ff" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+      `);
+    }
+    if (/土|沙|泥/.test(name)) {
+      return wrap(`
+        <path d="M7 36 Q24 14 41 36 Z" fill="#b88948" stroke="#f0d192" stroke-width="1.4"/>
+        <ellipse cx="24" cy="36" rx="17" ry="4" fill="#7a5421"/>
+        <circle cx="19" cy="27" r="1.5" fill="#fff0b8"/><circle cx="28" cy="29" r="1.2" fill="#fff0b8"/>
+      `);
+    }
+    // 默认：发光玉石灵晶（用于 玉/石/晶/砂/灵材）
+    return wrap(`
+      <polygon points="24,6 37,16 33,38 15,38 11,16" fill="${glowColor}" opacity="0.86" stroke="#fff6d6" stroke-width="1.5"/>
+      <polygon points="24,6 31,20 24,38 17,20" fill="#fff" opacity="0.24"/>
+      <line x1="11" y1="16" x2="37" y2="16" stroke="#fff" stroke-width="1" opacity="0.45"/>
+    `);
   }
 };

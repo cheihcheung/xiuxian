@@ -10,7 +10,7 @@ BMYL.Playstyles = [
   {
     "key": "alchemy",
     "name": "丹道宗师流",
-    "icon": "💊",
+    "icon": "☯",
     "bonus": "炼丹出丹/神念加成，易引丹雷淬壁",
     "expMul": 1.05,
     "pillBonus": 1,
@@ -22,7 +22,7 @@ BMYL.Playstyles = [
   {
     "key": "forge",
     "name": "炉铸炼器流",
-    "icon": "⚒",
+    "icon": "锻",
     "bonus": "炉铸耗材-10%、温炉/炉解收益+15%",
     "expMul": 1,
     "pillBonus": 0,
@@ -34,7 +34,7 @@ BMYL.Playstyles = [
   {
     "key": "array",
     "name": "符阵玄师流",
-    "icon": "📜",
+    "icon": "▤",
     "bonus": "玉简折扣、阵法修速加成、天劫避雷强",
     "expMul": 1.08,
     "pillBonus": 0,
@@ -46,7 +46,7 @@ BMYL.Playstyles = [
   {
     "key": "body",
     "name": "肉身炼体流",
-    "icon": "🔥",
+    "icon": "炎",
     "bonus": "淬体筋骨额外+1、扛雷收益暴涨",
     "expMul": 1,
     "pillBonus": 0,
@@ -58,7 +58,7 @@ BMYL.Playstyles = [
   {
     "key": "beast",
     "name": "万灵御兽流",
-    "icon": "🐾",
+    "icon": "✦",
     "bonus": "秘境谷兽核掉率提升、仙宠契兽成长快",
     "expMul": 1.04,
     "pillBonus": 0,
@@ -70,7 +70,7 @@ BMYL.Playstyles = [
   {
     "key": "sect",
     "name": "宗门香火流",
-    "icon": "🏛",
+    "icon": "◈",
     "bonus": "香火反哺+15%、弟子派遣效率更高",
     "expMul": 1.1,
     "pillBonus": 0,
@@ -82,7 +82,7 @@ BMYL.Playstyles = [
   {
     "key": "rogue",
     "name": "散修夺宝流",
-    "icon": "🗡",
+    "icon": "⚔",
     "bonus": "历练灵石与奇遇收益+20%、财露涨更慢",
     "expMul": 1.02,
     "pillBonus": 0,

@@ -1,4 +1,4 @@
-﻿/* 《炉天问道》视觉主题：东方玄青 · 炉火丹青 · 青铜玉牌 */
+/* 《炉天问道》视觉主题：东方玄青 · 炉火丹青 · 青铜玉牌 */
 :root {
   --bg-deep: #071013;
   --bg-jade: #0d1d22;
@@ -35,8 +35,8 @@
   --elem-bing: #8be0f7;
   --elem-shi: #9b60d9;
 
-  --font-title: "STZhongsong", "Songti SC", "KaiTi", "STKaiti", "Noto Serif SC", "Microsoft YaHei", serif;
-  --font-body: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --font-title: "STZhongsong", "Songti SC", "KaiTi", "STKaiti", "Noto Serif SC", "Microsoft YaHei", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", serif;
+  --font-body: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
 
   --shadow-deep: 0 12px 36px rgba(0, 0, 0, 0.58);
   --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.42);

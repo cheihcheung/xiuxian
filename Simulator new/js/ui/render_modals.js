@@ -91,7 +91,7 @@ BMYL.RenderModals = {
         </div>
       </div>` : "";
     this.open(`
-      <div class="modal-head"><h3>🏛️ 坊市拍卖行 · ${curName} ${s.stones} · 财露 ${s.exposure || 0}%</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>◈ 坊市拍卖行 · ${curName} ${s.stones} · 财露 ${s.exposure || 0}%</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         ${bidPanel}
         <div class="item-card-row" style="border-color:rgba(230,179,85,0.5);">
@@ -266,7 +266,7 @@ BMYL.RenderModals = {
       </div>` : `<p style="color:var(--text-dim);">暂无可售之物。</p>`;
     }
     this.open(`
-      <div class="modal-head"><h3>⚖️ 云梦坊市 · ${curName} ${s.stones}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>⚖ 云梦坊市 · ${curName} ${s.stones}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="filter-pills">
           <button class="filter-pill ${tab === "buy" ? "active" : ""}" data-mtab="buy">采购物资</button>
@@ -314,7 +314,7 @@ BMYL.RenderModals = {
     const s = app.state;
     const curName = BMYL.Constants.getCurrencyName(s.level);
     this.open(`
-      <div class="modal-head"><h3>🏛️ 丹师公会 · 当前 ${s.alchemistRank ? `${s.alchemistRank}品` : "未认证"}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>◈ 丹师公会 · 当前 ${s.alchemistRank ? `${s.alchemistRank}品` : "未认证"}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <p style="font-size:12px;color:var(--text-sub);">炼丹师品阶由<strong>神念（神魂）</strong>硬性定品！当前神魂：<strong>${s.body.神魂}</strong>。</p>
         <div class="card-grid-2">
@@ -344,7 +344,7 @@ BMYL.RenderModals = {
     const shown = BMYL.Constants.SECRET_VALLEYS.filter(v => v.minLv <= s.level + 15);
     const hiddenCnt = BMYL.Constants.SECRET_VALLEYS.length - shown.length;
     this.open(`
-      <div class="modal-head"><h3>⛰️ 限级秘境谷（三层深入）· 当前 Lv${s.level}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>◈ 限级秘境谷（三层深入）· 当前 Lv${s.level}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <p style="font-size:12px;color:var(--text-sub);">严格遵循修仙门禁，超阶禁入！${hiddenCnt > 0 ? `（尚有 ${hiddenCnt} 座高界秘境未显露）` : ""}</p>
         <div class="card-grid-2">
@@ -427,7 +427,7 @@ BMYL.RenderModals = {
   openPagoda(app) {
     const s = app.state;
     this.open(`
-      <div class="modal-head"><h3>🗼 地火炼气塔 · 当前最高 ${s.pagodaBest || 0}/9 层</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>❖ 地火炼气塔 · 当前最高 ${s.pagodaBest || 0}/9 层</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <p style="font-size:12px;color:var(--text-sub);">越深层地火与心火越狂暴，硬验<strong>筋骨（${s.body.筋骨}）</strong>与<strong>神魂（${s.body.神魂}）</strong>！</p>
         <div class="card-grid-2">
@@ -499,19 +499,19 @@ BMYL.RenderModals = {
       <div class="modal-head"><h3>☰ 菜单</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="card-grid-2">
-          <button class="event-choice-btn" id="m-quests"><strong>📜 任务中心</strong><small>主线84/支线24</small></button>
-          <button class="event-choice-btn" id="m-bag"><strong>🎒 储物袋</strong><small>4列格子</small></button>
-          <button class="event-choice-btn" id="m-char"><strong>🧬 修士面板</strong><small>四界240级</small></button>
-          <button class="event-choice-btn" id="m-gear" ${hasGear ? "" : "disabled"}><strong>${hasGear ? "" : "🔒 "}心法灵宝灵食</strong><small>${hasGear ? "装配/烹饪" : "获功法/灵宝解锁"}</small></button>
-          <button class="event-choice-btn" id="m-dip" ${hasDip ? "" : "disabled"}><strong>${hasDip ? "" : "🔒 "}宗门外交</strong><small>${hasDip ? "互市/盟约/征伐" : "第15章立宗解锁"}</small></button>
-          <button class="event-choice-btn" id="m-npcs"><strong>👥 人物志</strong><small>已识 ${BMYL.Turn.getAccessibleNpcs(s).length} 人</small></button>
-          <button class="event-choice-btn" id="m-pets" ${hasPet ? "" : "disabled"}><strong>${hasPet ? "" : "🔒 "}灵宠进化</strong><small>${hasPet ? "三阶仙宠" : "收服首宠解锁"}</small></button>
-          <button class="event-choice-btn" id="m-replay"><strong>🎬 剧情回放</strong><small>已阅 ${(s.seenScenes || []).length} 段</small></button>
-          <button class="event-choice-btn" id="m-chr"><strong>📖 传记导出</strong><small>小说卷纲</small></button>
-          <button class="event-choice-btn" id="m-cat"><strong>📚 百艺生灵谱</strong><small>已活 ${BMYL.GrandLibrary ? `${BMYL.GrandLibrary.countUnlocked(s.level)}/${BMYL.GrandLibrary.total}` : 731}</small></button>
-          <button class="event-choice-btn" id="m-save"><strong>💾 手动存档</strong><small>写本地</small></button>
-          <button class="event-choice-btn" id="m-set"><strong>⚙️ 游戏设置</strong><small>文字速度</small></button>
-          <button class="event-choice-btn" id="m-title"><strong>🏠 返回标题</strong><small>保留存档</small></button>
+          <button class="event-choice-btn" id="m-quests"><strong>◈ 任务中心</strong><small>主线84/支线24</small></button>
+          <button class="event-choice-btn" id="m-bag"><strong>❖ 储物袋</strong><small>4列格子</small></button>
+          <button class="event-choice-btn" id="m-char"><strong>☯ 修士面板</strong><small>四界240级</small></button>
+          <button class="event-choice-btn" id="m-gear" ${hasGear ? "" : "disabled"}><strong>${hasGear ? "⚔ " : "🔒 "}心法灵宝灵食</strong><small>${hasGear ? "装配/烹饪" : "获功法/灵宝解锁"}</small></button>
+          <button class="event-choice-btn" id="m-dip" ${hasDip ? "" : "disabled"}><strong>${hasDip ? "✦ " : "🔒 "}宗门外交</strong><small>${hasDip ? "互市/盟约/征伐" : "第15章立宗解锁"}</small></button>
+          <button class="event-choice-btn" id="m-npcs"><strong>◎ 人物志</strong><small>已识 ${BMYL.Turn.getAccessibleNpcs(s).length} 人</small></button>
+          <button class="event-choice-btn" id="m-pets" ${hasPet ? "" : "disabled"}><strong>${hasPet ? "✦ " : "🔒 "}灵宠进化</strong><small>${hasPet ? "三阶仙宠" : "收服首宠解锁"}</small></button>
+          <button class="event-choice-btn" id="m-replay"><strong>◇ 剧情回放</strong><small>已阅 ${(s.seenScenes || []).length} 段</small></button>
+          <button class="event-choice-btn" id="m-chr"><strong>▤ 传记导出</strong><small>小说卷纲</small></button>
+          <button class="event-choice-btn" id="m-cat"><strong>▦ 百艺生灵谱</strong><small>已活 ${BMYL.GrandLibrary ? `${BMYL.GrandLibrary.countUnlocked(s.level)}/${BMYL.GrandLibrary.total}` : 731}</small></button>
+          <button class="event-choice-btn" id="m-save"><strong>◆ 手动存档</strong><small>写本地</small></button>
+          <button class="event-choice-btn" id="m-set"><strong>⚙ 游戏设置</strong><small>文字速度</small></button>
+          <button class="event-choice-btn" id="m-title"><strong>⌂ 返回标题</strong><small>保留存档</small></button>
         </div>
       </div>`);
     document.getElementById("m-quests").addEventListener("click", () => this.openQuests(app, "side"));
@@ -624,7 +624,7 @@ BMYL.RenderModals = {
         </div>`;
     }
     this.open(`
-      <div class="modal-head"><h3>📜 任务中心 · Lv${s.level} · 流派【${curPs.name}】</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>◈ 任务中心 · Lv${s.level} · 流派【${curPs.name}】</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="filter-pills">
           <button class="filter-pill ${tab === "side" ? "active" : ""}" data-qtab="side">支线/悬赏 (${sideQuests.length})</button>
@@ -666,7 +666,7 @@ BMYL.RenderModals = {
     const validFilt = worldTabs.some(([k]) => k === filt) ? filt : "all";
     const list = validFilt === "all" ? accessible : accessible.filter(n => (n.world || "人界") === validFilt);
     this.open(`
-      <div class="modal-head"><h3>👥 人物志 · 当前【${curWorld}】（已识 ${accessible.length}/${raw.length} 位）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>◈ 人物志 · 当前【${curWorld}】（已识 ${accessible.length}/${raw.length} 位）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         ${hiddenCnt > 0 ? `<p style="font-size:12.5px;color:var(--text-sub);">尚有 <strong>${hiddenCnt}</strong> 位未遇或他界（灵/仙/神界）人物，随境界飞升与剧情推进逐步结识！</p>` : ""}
         <div class="filter-pills">
@@ -773,7 +773,7 @@ BMYL.RenderModals = {
         </div>`;
     }
     this.open(`
-      <div class="modal-head"><h3>🗡 心法 · 灵宝 · 灵食殿</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>⚔ 心法 · 灵宝 · 灵食殿</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="filter-pills">
           <button class="filter-pill ${tab === "tech" ? "active" : ""}" data-gtab="tech">心法19部</button>
@@ -800,7 +800,7 @@ BMYL.RenderModals = {
     const s = app.state;
     const dip = s.diplomacy || {};
     this.open(`
-      <div class="modal-head"><h3>🚩 宗门外交与攻伐 · 业力 ${s.karma.debt || 0}</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>✦ 宗门外交与攻伐 · 业力 ${s.karma.debt || 0}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <p style="font-size:12px;color:var(--text-sub);">互市增好感（30天冷却）、缔盟涨香火，征伐可掠夺巨资（90天冷却）但会<strong>加重业力令雷劫更凶</strong>！仅开放已踏足界域之势力。</p>
         <div class="card-grid-2">
@@ -829,7 +829,7 @@ BMYL.RenderModals = {
     const s = app.state;
     const chains = (BMYL.Compendium && BMYL.Compendium.petEvoChains) || [];
     this.open(`
-      <div class="modal-head"><h3>🐾 灵宠三阶进化（灵宠 → 仙兽 → 仙宠终态）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>◈ 灵宠三阶进化（灵宠 → 仙兽 → 仙宠终态）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <p style="font-size:12px;color:var(--text-sub);">当前持有道源：<strong>${s.ess}</strong>｜货币：<strong>${s.stones}</strong>｜已收服：<strong>${(s.pets || []).length}/8</strong></p>
         <div class="card-grid-2">
@@ -894,7 +894,7 @@ BMYL.RenderModals = {
   openSettings(app) {
     const cfg = BMYL.State.getSettings();
     this.open(`
-      <div class="modal-head"><h3>⚙️ 游戏设置</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>⚙ 游戏设置</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="item-card-row">
           <div><strong>剧情打字机速度</strong><small>控制一句一屏小说的文字显示速度</small></div>
@@ -926,7 +926,7 @@ BMYL.RenderModals = {
   },
 
   openApInfo() {
-    this.openSimpleScroll(null, "🔋 精力规则说明",
+    this.openSimpleScroll(null, "⚡ 精力规则说明",
       "· 每次周期为 **10 天**（1 年 = 120 天，1 季 = 30 天）。\n· 每 10 天自动恢复 **2 点精力**（2/2）。\n· 采药、休整、修炼、历练、淬体、夜话、温炉等行动各耗 **1 点精力**。\n· 精力用完自动推进 10 天并结算药圃生长、节气、洞府账本与周期事件。\n· 炼丹、炉铸、炉解、背包使用物品均**不消耗精力**！"
     );
   },
@@ -958,7 +958,7 @@ BMYL.RenderModals = {
     const allEntries = Object.entries(BMYL.Dialogue.SCENES);
     const seenList = allEntries.filter(([k]) => (app.state.seenScenes || []).includes(k));
     this.open(`
-      <div class="modal-head"><h3>🎬 剧情回放（已阅 ${seenList.length}/${allEntries.length} 段）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>◇ 剧情回放（已阅 ${seenList.length}/${allEntries.length} 段）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <p style="font-size:12.5px;color:var(--text-sub);">仅支持回看已亲历剧情，未触发章节随修行推进解锁（严禁提前剧透终战！）。</p>
         <div class="card-grid-2">
@@ -974,12 +974,11 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 4 列格子化背包（需求 09）
+  // 4 列格子化背包（全品类古风 SVG 图标，零方框 □、零现代胶囊！）
   openBag(app) {
     const s = app.state;
     const f = this.bagFilter;
     const cats = [["all","全部"],["pill","丹药"],["herb","灵草"],["core","内丹"],["ash","炉灰"],["talisman","灵符"],["other","其他"]];
-    const icoMap = { pill: "💊", herb: "🌿", ash: "⚱️", talisman: "📜", food: "🍵", mat: "🪨", core: "💎" };
     const entries = Object.entries(s.items).filter(([, q]) => q > 0).map(([id, q]) => ({ id, q, info: BMYL.Catalog.items[id] }))
       .filter(x => x.info && (f === "all" || x.info.cat === f || (f === "other" && !["pill","herb","ash","talisman","core"].includes(x.info.cat))));
 
@@ -987,7 +986,7 @@ BMYL.RenderModals = {
     const blanks = Math.max(0, minCells - entries.length);
 
     this.open(`
-      <div class="modal-head"><h3>🎒 储物袋</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>❖ 储物袋</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="filter-pills">
           ${cats.map(([k, n]) => `<button class="filter-pill ${f === k ? "active" : ""}" data-bfilt="${k}">${n}</button>`).join("")}
@@ -996,7 +995,7 @@ BMYL.RenderModals = {
           ${entries.map(({ id, q, info }) => `
             <div class="bag-cell t${info.tier || 1}" data-bag-detail="${id}">
               <span class="bc-tier">${info.grade ? `${info.tier || 1}品·${info.grade}` : `${info.tier || 1}阶`}</span>
-              <span class="bc-ico">${icoMap[info.cat] || "📦"}</span>
+              <span class="bc-ico">${BMYL.Icons.itemIcon(info, 40)}</span>
               <span class="bc-name">${info.name}</span>
               <span class="bc-qty">×${q}</span>
             </div>`).join("")}
@@ -1012,7 +1011,7 @@ BMYL.RenderModals = {
       const info = BMYL.Catalog.items[id];
       const q = s.items[id] || 0;
       this.open(`
-        <div class="modal-head"><h3>${icoMap[info.cat] || "📦"} ${info.name}</h3><button class="modal-close" data-close-modal>×</button></div>
+        <div class="modal-head"><h3 style="display:flex;align-items:center;gap:8px;">${BMYL.Icons.itemIcon(info, 28)} ${info.name}</h3><button class="modal-close" data-close-modal>×</button></div>
         <div class="modal-body">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <span class="tag-pill gold">${info.tier || 1}阶/转</span>
@@ -1042,7 +1041,7 @@ BMYL.RenderModals = {
     const st = BMYL.Math.calcStats(s);
     const band = BMYL.Math.getAgeBand(s.age, s.lifespan.max);
     this.open(`
-      <div class="modal-head"><h3>🧬 ${s.name} · 修士面板（${s.level}/${BMYL.Constants.MAX_LEVEL} 级）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>☯ ${s.name} · 修士面板（${s.level}/${BMYL.Constants.MAX_LEVEL} 级）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <span class="tag-pill gold">${BMYL.Math.getRealmLabel(s.level)}</span>
@@ -1189,7 +1188,7 @@ BMYL.RenderModals = {
         </div>`;
     }
     this.open(`
-      <div class="modal-head"><h3>📚 万宝全谱（大库 ${glTotal} 件 + 生灵谱 ${loreTotal} 条 = ${glTotal + loreTotal} 条）</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>▦ 万宝全谱（大库 ${glTotal} 件 + 生灵谱 ${loreTotal} 条 = ${glTotal + loreTotal} 条）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="filter-pills">
           <button class="filter-pill ${mode === "grand" ? "active" : ""}" data-cmode="grand">万宝大库 (${glOpen}/${glTotal})</button>
@@ -1208,7 +1207,7 @@ BMYL.RenderModals = {
   openChronicle(app) {
     const md = BMYL.Chronicle.generateMarkdown(app.state);
     this.open(`
-      <div class="modal-head"><h3>📖 仙途传记 · 导出小说卷纲</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>▤ 仙途传记 · 导出小说卷纲</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body"><pre class="chronicle-pre">${md.replace(/</g, "&lt;")}</pre></div>
       <div class="modal-foot">
         <button class="jade-btn" id="btn-copy-md">复制 Markdown</button>

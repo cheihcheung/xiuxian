@@ -426,7 +426,7 @@ BMYL.NPCs = [
   {
     "id": "panguan",
     "name": "崔判官（假/真）",
-    "icon": "📜",
+    "icon": "判",
     "color": "#d4a373",
     "faction": "幽冥地府",
     "realm": "渡劫→人仙",
@@ -440,7 +440,7 @@ BMYL.NPCs = [
   {
     "id": "yanluo",
     "name": "十殿阎罗",
-    "icon": "👑",
+    "icon": "阎",
     "color": "#e07a5f",
     "faction": "幽冥地府",
     "realm": "玄仙→仙王",
@@ -454,7 +454,7 @@ BMYL.NPCs = [
   {
     "id": "zhenyuan",
     "name": "镇元子",
-    "icon": "🌳",
+    "icon": "木",
     "color": "#52c484",
     "faction": "五庄观",
     "realm": "大罗金仙",
@@ -468,7 +468,7 @@ BMYL.NPCs = [
   {
     "id": "xiwangmu",
     "name": "西王母",
-    "icon": "🍑",
+    "icon": "桃",
     "color": "#f2a6c2",
     "faction": "瑶池仙庭",
     "realm": "仙尊",
@@ -482,7 +482,7 @@ BMYL.NPCs = [
   {
     "id": "sitianwang",
     "name": "四大天王",
-    "icon": "🛡",
+    "icon": "盾",
     "color": "#ffd166",
     "faction": "南天门",
     "realm": "仙王",
@@ -524,7 +524,7 @@ BMYL.NPCs = [
   {
     "id": "faxiandi",
     "name": "蚀天伪仙帝",
-    "icon": "🔥",
+    "icon": "伪",
     "color": "#ff6b6b",
     "faction": "伪仙庭",
     "realm": "伪仙帝",
@@ -538,7 +538,7 @@ BMYL.NPCs = [
   {
     "id": "huitian",
     "name": "晦天神帝",
-    "icon": "🌑",
+    "icon": "蚀",
     "color": "#ff4757",
     "faction": "晦天神庭",
     "realm": "神帝",
@@ -552,7 +552,7 @@ BMYL.NPCs = [
   {
     "id": "diting",
     "name": "谛听神兽",
-    "icon": "🐾",
+    "icon": "听",
     "color": "#8ecae6",
     "faction": "幽冥地府",
     "realm": "仙兽",
@@ -566,7 +566,7 @@ BMYL.NPCs = [
   {
     "id": "qingniu",
     "name": "板角青牛",
-    "icon": "🐂",
+    "icon": "牛",
     "color": "#8ab17d",
     "faction": "兜率宫",
     "realm": "仙王神宠",
@@ -580,7 +580,7 @@ BMYL.NPCs = [
   {
     "id": "chenghuang",
     "name": "青芜城隍/土地",
-    "icon": "🏮",
+    "icon": "灯",
     "color": "#e9c46a",
     "faction": "人界神道",
     "realm": "香火小神",
@@ -594,7 +594,7 @@ BMYL.NPCs = [
   {
     "id": "leibu",
     "name": "雷部督雷使",
-    "icon": "⛈",
+    "icon": "雷",
     "color": "#a29bfe",
     "faction": "天庭雷部",
     "realm": "金仙",
@@ -608,7 +608,7 @@ BMYL.NPCs = [
   {
     "id": "gudaozu",
     "name": "上古炉祖残念",
-    "icon": "🔥",
+    "icon": "祖",
     "color": "#ffe599",
     "faction": "共炉文明",
     "realm": "至高残影",

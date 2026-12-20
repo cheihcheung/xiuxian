@@ -146,6 +146,7 @@ BMYL.State = (function () {
       // 吞火进化主修已融化的火焰列表 & 丹师公会品阶（神念定品）
       fusedFlames: [],
       alchemistRank: 0,
+      danWenCount: 0,
       valleyRuns: {},
 
       // 多流派玩法 / 支线进度 / 真天劫与死因
@@ -334,6 +335,7 @@ BMYL.State = (function () {
     if (typeof s.spiritAttack.huafanDone !== "boolean") s.spiritAttack.huafanDone = false;
     if (!Array.isArray(s.fusedFlames)) s.fusedFlames = [];
     if (typeof s.alchemistRank !== "number") s.alchemistRank = 0;
+    if (typeof s.danWenCount !== "number") s.danWenCount = 0;
     if (!s.valleyRuns) s.valleyRuns = {};
     if (typeof s.danCompDone !== "boolean") s.danCompDone = false;
     if (typeof s.pagodaBest !== "number") s.pagodaBest = 0;
@@ -406,6 +408,31 @@ BMYL.State = (function () {
       s.apMax = targetApMax;
     }
     if (!Array.isArray(s.extraEventsDone)) s.extraEventsDone = [];
+    // 对标《聚宝仙盆》铁律：旧档若低境强装了高品心法/灵宝，自动暂封回储物（绝不删物品！）
+    const maxTier = BMYL.Constants.getMaxTierForLevel(s.level);
+    if (s.equippedTech && BMYL.Compendium && BMYL.Compendium.coreTechniques19) {
+      const eqT = BMYL.Compendium.coreTechniques19.find(x => x.id === s.equippedTech);
+      const eqRank = eqT ? Math.min(9, eqT.rank || 1) : 1;
+      if (eqT && eqRank > maxTier) {
+        const fallback = BMYL.Compendium.coreTechniques19
+          .filter(x => (s.ownedTechs || []).includes(x.id) && Math.min(9, x.rank || 1) <= maxTier)
+          .sort((a, b) => (b.rank || 1) - (a.rank || 1))[0];
+        s.equippedTech = fallback ? fallback.id : null;
+        s.techName = fallback ? fallback.name : "基础吐纳";
+        addLog(s, `境界未至（当前限 ${maxTier} 品），高品心法【${eqT.name}】已暂封收存，待破境后再行主修。`, "warn");
+      }
+    }
+    if (Array.isArray(s.equippedTreasures) && s.equippedTreasures.length > 0) {
+      const kept = [];
+      s.equippedTreasures.forEach(trId => {
+        const fg = BMYL.Constants.FORGE_RECIPES.find(r => r.id === trId);
+        const cp = BMYL.Compendium && (BMYL.Compendium.coreTreasures12 || []).find(t => t.id === trId);
+        const rank = fg ? BMYL.Constants.getForgeRank(fg.tier) : cp ? (cp.rank || 1) : 1;
+        if (rank <= maxTier) kept.push(trId);
+        else addLog(s, `境界未至（当前限 ${maxTier} 品），【${(fg || cp || {}).name || trId}】已暂卸收存。`, "warn");
+      });
+      s.equippedTreasures = kept;
+    }
     return s;
   }
 

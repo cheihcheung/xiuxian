@@ -932,13 +932,16 @@ BMYL.Turn = (function () {
     if (!info || (s.items[pillId] || 0) < 1) return { ok: false, msg: `需至少 1 枚【${info ? info.name : pillId}】！` };
     s.items[pillId] -= 1;
     const rankMul = (s.alchemistRank || 0) >= 3 ? 1.15 : 1.0;
-    const gain = Math.max(8, Math.round((info.eq || 6) * 2.6 * rankMul));
-    s.stones += gain;
+    // 对标《聚宝仙盆》拍卖铁律：寄拍成交扣除 5% 居间手续费！
+    const gross = Math.max(10, Math.round((info.eq || 6) * 2.6 * rankMul));
+    const fee = Math.max(1, Math.round(gross * 0.05));
+    const net = gross - fee;
+    s.stones += net;
     s.exposure = Math.min(100, (s.exposure || 0) + 16);
-    BMYL.State.addLog(s, `拍卖寄售极品【${info.name}】成交！${curName}+${gain}，财露+16。`, "epic");
+    BMYL.State.addLog(s, `拍卖寄售极品【${info.name}】成交 ${gross} ${curName}，扣 5% 居间费 ${fee}，实得 ${net} ${curName}（财露+16）。`, "epic");
     const ambush = (s.exposure || 0) >= 60 && Math.random() < 0.42;
     BMYL.State.save(s);
-    return { ok: true, msg: `寄售成交 +${gain} ${curName}！（财露+16）`, ambush };
+    return { ok: true, gross, fee, net, msg: `成交 ${gross} ${curName}，扣 5% 居间费 ${fee}，实得 +${net} ${curName}！（财露+16）`, ambush };
   }
 
   // 吞火进化主修功法（06 号圣经）
@@ -964,30 +967,64 @@ BMYL.Turn = (function () {
     return { ok: true, msg, stage };
   }
 
-  // 丹师公会 1–9 品认证（v5.0：神魂 + 本界货币考费 + 实考门槛三道关！）
+  // 圣丹城【万卷碑】撰写并刻录丹文（五品及以上硬性留痕门槛，对标《聚宝仙盆》！）
+  function engraveDanWen(s) {
+    if (s.mode === "canon" && s.chapter < 6 && s.level < 11) return { ok: false, msg: "丹师公会尚未开放。" };
+    if ((s.alchemistRank || 0) < 4 && s.level < 41) {
+      return { ok: false, msg: "须达四品丹王或化神期（Lv41+），方有资格向【万卷碑】投递丹文心得！" };
+    }
+    const cur = s.danWenCount || 0;
+    const essCost = 60 * (cur + 1);
+    if ((s.ess || 0) < essCost) {
+      return { ok: false, msg: `道源不足（刻录第 ${cur + 1} 篇丹文需 ${BMYL.Constants.fmtNum(essCost)} 道源，当前 ${BMYL.Constants.fmtNum(s.ess || 0)}）。` };
+    }
+    s.ess -= essCost;
+    s.danWenCount = cur + 1;
+    s.reputation = (s.reputation || 0) + 20;
+    const bonusExp = Math.round(BMYL.Constants.getCultBase(s.level) * 0.35);
+    s.exp += bonusExp;
+    checkAutoLevelUp(s);
+    BMYL.Audio.seal();
+    const msg = `第 ${s.danWenCount} 篇丹道心得获评刻入【万卷碑】！声望+20，修为+${BMYL.Constants.fmtNum(bonusExp)}！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg, count: s.danWenCount };
+  }
+
+  // 丹师公会 1–9 品认证（对标《聚宝仙盆》：逐级考核 + 官方试材实考 + 万卷碑丹文留痕！）
   function certifyAlchemist(s, targetRank) {
     if (s.mode === "canon" && s.chapter < 6 && s.level < 11) return { ok: false, msg: "丹师公会尚未开放（第6章或筑基Lv11后开启）。" };
     const def = BMYL.Constants.ALCHEMIST_RANKS.find(r => r.rank === targetRank);
     if (!def) return { ok: false, msg: "无此丹师品阶。" };
     if ((s.alchemistRank || 0) >= targetRank) return { ok: false, msg: "已获此品阶认证。" };
-    if (targetRank > (s.alchemistRank || 0) + 1) return { ok: false, msg: "请先通过上一品阶认证。" };
+    if (targetRank > (s.alchemistRank || 0) + 1) return { ok: false, msg: "公会铁律：须一品一品逐级认证，严禁跳级！" };
     const curName = BMYL.Constants.getCurrencyName(s.level);
     if (def.cur && def.cur !== curName && BMYL.Constants.getWorldOrder(def.cur === "神晶" ? "神界" : def.cur === "仙晶" ? "仙界" : "人界") > BMYL.Constants.getWorldOrder(BMYL.Constants.getWorldForLevel(s.level))) {
       return { ok: false, msg: `此品阶需先飞升至对应界域（货币：${def.cur}）！` };
     }
-    if (def.minLv && s.level < def.minLv) return { ok: false, msg: `境界不足！建议至少达 Lv${def.minLv} 后再应考【${def.name}】。` };
+    if (def.minLv && s.level < def.minLv) return { ok: false, msg: `境界不足！须至少达 Lv${def.minLv} 后再应考【${def.name}】。` };
+    // 实考丹药/条件校验（1~3 品耗用试丹作为公会当场开炉检验凭证）
     if (targetRank === 1 && (s.items["DAN-001"] || 0) < 2) return { ok: false, msg: "实考要求：请先备齐 1 转【青芜回春丹】×2 作为试丹！" };
+    if (targetRank === 2 && (s.items["DAN-009"] || 0) < 1) return { ok: false, msg: "实考要求：请先备齐 2 转【锻骨丹】×1 作为试丹！" };
+    if (targetRank === 3 && (s.items["DAN-025"] || 0) < 1) return { ok: false, msg: "实考要求：请先备齐 4 转【金纹破境丹】×1 作为试丹！" };
     if (targetRank === 4 && (s.fusedFlames || []).length < 1) return { ok: false, msg: "实考要求：四品丹王须先融炼至少 1 道奇焰！" };
     if (targetRank === 5 && (!s.spiritAttack || !s.spiritAttack.huafanDone)) return { ok: false, msg: "实考要求：五品丹皇须先完成【化凡悟道】！" };
     if (targetRank === 6 && s.furnace.tierKey === "fan") return { ok: false, msg: "实考要求：六品丹尊须先将八卦炉升至【灵炉】以上！" };
+    if (def.danWenReq && (s.danWenCount || 0) < def.danWenReq) {
+      return { ok: false, msg: `留痕未满！应考【${def.name}】须于【万卷碑】刻录丹文 ≥ ${def.danWenReq} 篇（当前 ${s.danWenCount || 0} 篇）。` };
+    }
     if ((s.body.神魂 || 0) < def.spiritReq) return { ok: false, msg: `神念（神魂）不足！需 ≥ ${BMYL.Constants.fmtNum(def.spiritReq)}（当前 ${BMYL.Constants.fmtNum(s.body.神魂)}）。` };
-    if (s.stones < def.stonesFee) return { ok: false, msg: `考证费不足（需 ${BMYL.Constants.fmtNum(def.stonesFee)} ${def.cur || curName}）。` };
+    if (s.stones < def.stonesFee) return { ok: false, msg: `官方试材与认证费不足（需 ${BMYL.Constants.fmtNum(def.stonesFee)} ${def.cur || curName}）。` };
+    // 实考耗材结算
+    if (targetRank === 1) s.items["DAN-001"] -= 2;
+    else if (targetRank === 2) s.items["DAN-009"] -= 1;
+    else if (targetRank === 3) s.items["DAN-025"] -= 1;
     s.stones -= def.stonesFee;
     s.alchemistRank = targetRank;
     s.reputation = (s.reputation || 0) + def.rep;
     s.exposure = Math.min(100, (s.exposure || 0) + 10);
     BMYL.Audio.breakthrough();
-    const msg = `丹师认证大典通过！晋升【${def.name}】（声望+${def.rep}，财露+10）！`;
+    const msg = `实考大典通过！晋升【${def.name}】（声望+${def.rep}，财露+10）！`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -1795,6 +1832,11 @@ BMYL.Turn = (function () {
     if (!(s.ownedTechs || ["XG-01"]).includes(techId)) {
       return { ok: false, msg: `尚未获得【${t.name}】！请通过坊市购买、打怪掉落或主线任务获取。` };
     }
+    const maxRank = BMYL.Constants.getMaxTierForLevel(s.level);
+    const reqRank = Math.min(9, t.rank || 1);
+    if (reqRank > maxRank) {
+      return { ok: false, msg: `境界未至！当前最高可主修 ${maxRank} 品功法，【${t.name}】为 ${t.rankLabel || reqRank + "品"}，强修恐经脉反噬，已暂藏于书阁！` };
+    }
     s.equippedTech = techId;
     s.techName = t.name;
     BMYL.Audio.seal();
@@ -1805,11 +1847,16 @@ BMYL.Turn = (function () {
   }
 
   function equipTreasure(s, trId) {
-    const okInForge = BMYL.Constants.FORGE_RECIPES.some(r => r.id === trId);
-    const okInComp = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).some(t => t.id === trId);
-    if (!okInForge && !okInComp) return { ok: false, msg: "未知灵宝。" };
+    const fg = BMYL.Constants.FORGE_RECIPES.find(r => r.id === trId);
+    const cp = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).find(t => t.id === trId);
+    if (!fg && !cp) return { ok: false, msg: "未知灵宝。" };
     const owned = (s.forgedItems || []).includes(trId) || (s.ownedTreasures || []).includes(trId);
     if (!owned) return { ok: false, msg: "尚未获得此灵宝！请通过炉铸炼器、坊市购买或打怪掉落获取。" };
+    const maxRank = BMYL.Constants.getMaxTierForLevel(s.level);
+    const reqRank = fg ? BMYL.Constants.getForgeRank(fg.tier) : (cp.rank || 1);
+    if (reqRank > maxRank) {
+      return { ok: false, msg: `境界未至！当前最高可催动 ${maxRank} 品法器/灵宝，【${(fg || cp).name}】为 ${fg ? fg.tier : cp.rankLabel}（${reqRank}品），请破境后再穿戴！` };
+    }
     s.equippedTreasures = s.equippedTreasures || [];
     if (s.equippedTreasures.includes(trId)) return { ok: false, msg: "已穿戴此灵宝。" };
     if (s.equippedTreasures.length >= 4) return { ok: false, msg: "灵宝槽位已满（4/4），请先卸下一件。" };
@@ -2139,7 +2186,7 @@ BMYL.Turn = (function () {
     startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
     startAuctionBid, raiseAuctionBid, cancelAuctionBid,
     recruitDisciple, setDiscipleRole, dispatchDisciple, advanceCompanionQuest,
-    fuseFlameIntoTech, certifyAlchemist, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
+    fuseFlameIntoTech, certifyAlchemist, engraveDanWen, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,
     climbPagoda, challengeArena, promoteSectRole,
     setPlaystyle, getSideQuestProgress, claimSideQuest, evolvePet,
     equipTech, equipTreasure, unequipTreasure, buyTech, buyTreasure, buyGrandItem, cookFood,

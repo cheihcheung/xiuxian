@@ -78,6 +78,9 @@ BMYL.RenderModals = {
     const s = app.state;
     const curName = BMYL.Constants.getCurrencyName(s.level);
     const canSellDan = (s.items["DAN-001"] || 0) >= 1;
+    const estGross = Math.max(10, Math.round(((BMYL.Catalog.items["DAN-001"] && BMYL.Catalog.items["DAN-001"].eq) || 6) * 2.6 * ((s.alchemistRank || 0) >= 3 ? 1.15 : 1.0)));
+    const estFee = Math.max(1, Math.round(estGross * 0.05));
+    const estNet = estGross - estFee;
     const bid = s.auctionBid;
     const bidPanel = bid ? `
       <div class="item-card-row" style="border-color:var(--gold-bright);background:rgba(90,56,18,0.28);">
@@ -95,7 +98,7 @@ BMYL.RenderModals = {
       <div class="modal-body">
         ${bidPanel}
         <div class="item-card-row" style="border-color:rgba(230,179,85,0.5);">
-          <div><strong>寄售极品·青芜回春丹</strong><small>比药铺贵数倍，但财露+16（过高散场触发黑吃黑！）</small></div>
+          <div><strong>寄售极品·青芜回春丹</strong><small>预计成交 ${estGross}${curName}｜按规扣 <span style="color:var(--ember);font-weight:700;">5% 居间费 (${estFee})</span>｜实得 <span style="color:var(--gold-bright);font-weight:700;">${estNet}${curName}</span>（财露+16，过高散场触发黑吃黑！）</small></div>
           <button class="jade-btn sm primary" id="btn-auc-sell" ${canSellDan ? "" : "disabled"}>寄售×1</button>
         </div>
         <strong style="color:var(--gold-bright);font-size:13px;">◈ 本期压轴拍品（可开多轮竞价）</strong>
@@ -314,11 +317,18 @@ BMYL.RenderModals = {
     const s = app.state;
     const fmt = (n) => BMYL.Constants.fmtNum(n);
     const curName = BMYL.Constants.getCurrencyName(s.level);
+    const dwCount = s.danWenCount || 0;
+    const dwCost = 60 * (dwCount + 1);
+    const canWriteDw = ((s.alchemistRank || 0) >= 4 || s.level >= 41) && (s.ess || 0) >= dwCost;
     this.open(`
       <div class="modal-head"><h3>◈ 丹师公会（1–9 品）· 当前 ${s.alchemistRank ? `${s.alchemistRank}品` : "未认证"}</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        <p style="font-size:12.5px;color:var(--text-sub);">v5.0 一阶一重天：每品考费×7 阶梯跃迁，并须满足<strong>神魂硬门槛 + 实考条件</strong>！当前神魂：<strong>${fmt(s.body.神魂)}</strong>（${curName} ${fmt(s.stones)}）。</p>
-        <div class="card-grid-2" style="max-height:360px;overflow-y:auto;">
+        <p style="font-size:12.5px;color:var(--text-sub);">对标《聚宝仙盆》圣丹城铁律：<strong>逐级认证 + 官方试材实考 + 高品万卷碑丹文留痕</strong>！当前神魂：<strong>${fmt(s.body.神魂)}</strong>（${curName} ${fmt(s.stones)} · 道源 ${fmt(s.ess || 0)}）。</p>
+        <div class="item-card-row" style="border-color:rgba(123,227,190,0.45);margin-bottom:8px;">
+          <div><strong>圣丹城【万卷碑】丹文留痕：已刻 ${dwCount} 篇</strong><small>五品丹皇需 ≥1 篇，六品 ≥3 篇，七品 ≥5 篇，八品 ≥8 篇，九品 ≥12 篇（需四品丹王或 Lv41+，耗 ${fmt(dwCost)} 道源）</small></div>
+          <button class="jade-btn sm ${canWriteDw ? "primary" : ""}" id="btn-engrave-dw" ${canWriteDw ? "" : "disabled"}>撰写丹文 (+1)</button>
+        </div>
+        <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
           ${BMYL.Constants.ALCHEMIST_RANKS.map(r => {
             const done = (s.alchemistRank || 0) >= r.rank;
             const locked = r.rank > (s.alchemistRank || 0) + 1;
@@ -337,6 +347,10 @@ BMYL.RenderModals = {
           }).join("")}
         </div>
       </div>`, true);
+    document.getElementById("btn-engrave-dw")?.addEventListener("click", () => {
+      const res = BMYL.Turn.engraveDanWen(s);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openAlchemistGuild(app);
+    });
     document.querySelectorAll("[data-cert]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.certifyAlchemist(s, +b.dataset.cert);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll(); this.openAlchemistGuild(app);
@@ -734,12 +748,15 @@ BMYL.RenderModals = {
           ${techs.map(t => {
             const owned = (s.ownedTechs || []).includes(t.id);
             const on = s.equippedTech === t.id;
-            return `<div class="craft-card" style="opacity:${owned ? 1 : 0.48};border-style:${owned ? "solid" : "dashed"};border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
-              <strong>${owned ? "" : "🔒 "}${t.name} <span class="tag-pill ${on ? "gold" : owned ? "cyan" : ""}">${t.rankLabel || "一品"}·${t.quality || "下品"}</span></strong>
+            const reqRank = Math.min(9, t.rank || 1);
+            const overRealm = reqRank > maxTier;
+            const canEq = owned && !on && !overRealm;
+            return `<div class="craft-card" style="opacity:${owned && !overRealm ? 1 : 0.52};border-style:${owned ? "solid" : "dashed"};border-color:${on ? "var(--gold-bright)" : overRealm ? "rgba(226,90,72,0.4)" : "rgba(198,158,88,0.28)"};">
+              <strong>${owned && !overRealm ? "" : "🔒 "}${t.name} <span class="tag-pill ${on ? "gold" : overRealm ? "ember" : owned ? "cyan" : ""}">${t.rankLabel || "一品"}·${t.quality || "下品"}</span></strong>
               <small>${t.kind || "心法"} · ${(t.desc || "").replace(/\{name\}/g, s.name)}</small>
               <div class="craft-foot">
-                <small>${owned ? `属性：${t.elem || "归元"}` : (t.price ? `未获 · 坊市${t.price}` : "未获 · 主线/奇遇")}</small>
-                <button class="jade-btn sm ${on || !owned ? "" : "primary"}" data-eq-tech="${t.id}" ${(!owned || on) ? "disabled" : ""}>${on ? "主修中" : owned ? "装配" : "未获得"}</button>
+                <small>${overRealm ? `限${maxTier}品 · 破境解封` : owned ? `属性：${t.elem || "归元"}` : (t.price ? `未获 · 坊市${t.price}` : "未获 · 主线/奇遇")}</small>
+                <button class="jade-btn sm ${canEq ? "primary" : ""}" data-eq-tech="${t.id}" ${canEq ? "" : "disabled"}>${on ? "主修中" : overRealm ? "境未至" : owned ? "装配" : "未获得"}</button>
               </div>
             </div>`;
           }).join("")}
@@ -751,23 +768,25 @@ BMYL.RenderModals = {
       const visTrs = trs.filter(x => (s.ownedTreasures || []).includes(x.id) || (x.rank || 1) <= maxTier);
       const hidTr = trs.length - visTrs.length;
       const allTr = [
-        ...forged.map(x => ({ id: x.id, name: x.name, badge: x.tier, desc: x.desc, owned: true, hint: "已炉铸" })),
+        ...forged.map(x => ({ id: x.id, name: x.name, badge: x.tier, rank: BMYL.Constants.getForgeRank(x.tier), desc: x.desc, owned: true, hint: "已炉铸" })),
         ...visTrs.map(x => {
           const own = (s.ownedTreasures || []).includes(x.id);
-          return { id: x.id, name: x.name, badge: `${x.rankLabel || "一品"}·${x.quality || "下品"}`, desc: x.desc || "", owned: own, hint: `未获 · 坊市${x.price}/掉落` };
+          return { id: x.id, name: x.name, badge: `${x.rankLabel || "一品"}·${x.quality || "下品"}`, rank: x.rank || 1, desc: x.desc || "", owned: own, hint: `未获 · 坊市${x.price}/掉落` };
         })
       ].sort((a, b) => Number(b.owned) - Number(a.owned));
       const ownedTrCnt = forged.length + trs.filter(x => (s.ownedTreasures || []).includes(x.id)).length;
-      body = `<p style="font-size:13px;color:var(--text-sub);">已穿戴：<strong>${eq.length}/4</strong>（已获 <strong>${ownedTrCnt}</strong> 件${hidTr > 0 ? `，尚有 ${hidTr} 件高品灵宝未显露` : ""}）。</p>
+      body = `<p style="font-size:13px;color:var(--text-sub);">已穿戴：<strong>${eq.length}/4</strong>（当前境界最高催动 <strong>${maxTier} 品</strong>｜已获 <strong>${ownedTrCnt}</strong> 件${hidTr > 0 ? `，尚有 ${hidTr} 件高品灵宝未显露` : ""}）。</p>
         <div class="card-grid-2" style="max-height:360px;overflow-y:auto;">
           ${allTr.map(t => {
             const on = eq.includes(t.id);
-            return `<div class="craft-card" style="opacity:${t.owned ? 1 : 0.48};border-style:${t.owned ? "solid" : "dashed"};border-color:${on ? "var(--gold-bright)" : "rgba(198,158,88,0.28)"};">
-              <strong>${t.owned ? "" : "🔒 "}${t.name} <span class="tag-pill ${on ? "gold" : t.owned ? "jade" : ""}">${t.badge}</span></strong>
+            const overRealm = (t.rank || 1) > maxTier;
+            const canUse = t.owned && (on || !overRealm);
+            return `<div class="craft-card" style="opacity:${t.owned && !overRealm ? 1 : 0.52};border-style:${t.owned ? "solid" : "dashed"};border-color:${on ? "var(--gold-bright)" : overRealm ? "rgba(226,90,72,0.4)" : "rgba(198,158,88,0.28)"};">
+              <strong>${t.owned && !overRealm ? "" : "🔒 "}${t.name} <span class="tag-pill ${on ? "gold" : overRealm ? "ember" : t.owned ? "jade" : ""}">${t.badge}</span></strong>
               <small>${t.desc}</small>
               <div class="craft-foot">
-                <small>${on ? "穿戴中" : t.owned ? "可穿戴" : t.hint}</small>
-                <button class="jade-btn sm ${on || !t.owned ? "" : "primary"}" data-tg-tr="${t.id}" data-on="${on ? 1 : 0}" ${!t.owned ? "disabled" : ""}>${on ? "卸下" : t.owned ? "穿戴" : "未获得"}</button>
+                <small>${on ? "穿戴中" : overRealm ? `限${maxTier}品 · 破境催动` : t.owned ? "可穿戴" : t.hint}</small>
+                <button class="jade-btn sm ${on || !canUse ? "" : "primary"}" data-tg-tr="${t.id}" data-on="${on ? 1 : 0}" ${canUse ? "" : "disabled"}>${on ? "卸下" : overRealm ? "境未至" : t.owned ? "穿戴" : "未获得"}</button>
               </div>
             </div>`;
           }).join("")}

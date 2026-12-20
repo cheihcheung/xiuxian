@@ -72,6 +72,16 @@ BMYL.Constants = {
     if (lv <= 180) return 8;
     return 9;
   },
+  // 炉铸器物阶名 → 对应最高穿戴品阶（对标《聚宝仙盆》：法器=炼气/灵器=筑基/法宝=金丹/灵宝=元婴+/仙器=仙界/神器=神界）
+  getForgeRank(tierName) {
+    if (tierName === "法器") return 1;
+    if (tierName === "灵器") return 2;
+    if (tierName === "法宝") return 3;
+    if (tierName === "灵宝") return 4;
+    if (tierName === "仙器") return 8;
+    if (tierName === "神器") return 9;
+    return 1;
+  },
 
   // 品级 × 品阶双轴（正统修仙口径：下品 → 中品 → 上品 → 极品，品阶越高副作用/丹毒越低！）
   QUALITY_GRADES: [
@@ -119,17 +129,17 @@ BMYL.Constants = {
     { minFlames: 7, name: "《太清炉天混沌经》", grade: "仙/神品", conv: 1.72, desc: "万火臣服，重塑天道根基！" }
   ],
 
-  // 丹师公会 1–9 品认证（v5.0：一阶一重天，神魂 ≈ 1.15×stdBody + 考费×7阶梯 + 实考门槛！）
+  // 丹师公会 1–9 品认证（对标《聚宝仙盆》圣丹城铁律：逐级考核 + 官方试材实考 + 高品万卷碑丹文留痕！）
   ALCHEMIST_RANKS: [
-    { rank: 1, name: "一品丹徒", minLv: 5,   cur: "灵石", spiritReq: 30,          stonesFee: 60,      rep: 15,  reqText: "备齐 1 转回春丹×2",         desc: "解锁药铺 95 折，稳出 1 转极品。" },
-    { rank: 2, name: "二品丹师", minLv: 15,  cur: "灵石", spiritReq: 136,         stonesFee: 450,     rep: 30,  reqText: "需筑基 Lv15 以上",          desc: "可赴百草评鉴会，丹毒 -10%。" },
-    { rank: 3, name: "三品丹宗", minLv: 25,  cur: "灵石", spiritReq: 596,         stonesFee: 3200,    rep: 55,  reqText: "需金丹 Lv25 以上",          desc: "引 2 色丹雷，拍卖寄售溢价 +15%。" },
-    { rank: 4, name: "四品丹王", minLv: 35,  cur: "灵石", spiritReq: 2627,        stonesFee: 22000,   rep: 90,  reqText: "需已融炼 ≥1 道奇焰",        desc: "名动一洲，每次炼丹额外成丹 +1。" },
-    { rank: 5, name: "五品丹皇", minLv: 45,  cur: "灵石", spiritReq: 11600,       stonesFee: 150000,  rep: 140, reqText: "需已完成【化凡悟道】",       desc: "引 3 色丹雷，药铺采购 88 折。" },
-    { rank: 6, name: "六品丹尊", minLv: 61,  cur: "灵石", spiritReq: 109100,      stonesFee: 1200000, rep: 220, reqText: "需灵炉/玄炉以上",           desc: "灵界宗师，丹雷淬壁效果 +30%。" },
-    { rank: 7, name: "七品丹圣", minLv: 91,  cur: "仙晶", spiritReq: 3631000,     stonesFee: 8000,    rep: 340, reqText: "需登临仙界（人仙 Lv91+）",  desc: "仙界供奉，可稳炼 7–8 转仙丹。" },
-    { rank: 8, name: "八品丹神", minLv: 151, cur: "仙晶", spiritReq: 1246000000,  stonesFee: 120000,  rep: 520, reqText: "需仙王 Lv151 以上",         desc: "兜率客卿，极品成丹率大幅提升。" },
-    { rank: 9, name: "九品丹帝", minLv: 201, cur: "神晶", spiritReq: 141300000000,stonesFee: 50000,   rep: 880, reqText: "需神王（万炉神国成型）",     desc: "万炉共尊，可炼太清归元神丹！" }
+    { rank: 1, name: "一品丹徒", minLv: 5,   cur: "灵石", spiritReq: 30,          stonesFee: 60,      rep: 15,  danWenReq: 0,  reqText: "缴 1 转回春丹×2（耗用）",        desc: "解锁药铺 95 折，稳出 1 转极品。" },
+    { rank: 2, name: "二品丹师", minLv: 15,  cur: "灵石", spiritReq: 136,         stonesFee: 450,     rep: 30,  danWenReq: 0,  reqText: "筑基 Lv15+ 且备锻骨丹×1（耗用）", desc: "可赴百草评鉴会，丹毒 -10%。" },
+    { rank: 3, name: "三品丹宗", minLv: 25,  cur: "灵石", spiritReq: 596,         stonesFee: 3200,    rep: 55,  danWenReq: 0,  reqText: "金丹 Lv25+ 且备金纹破境丹×1",    desc: "引 2 色丹雷，拍卖寄售溢价 +15%。" },
+    { rank: 4, name: "四品丹王", minLv: 35,  cur: "灵石", spiritReq: 2627,        stonesFee: 22000,   rep: 90,  danWenReq: 0,  reqText: "须已融炼 ≥1 道奇焰",             desc: "名动一洲，每次炼丹额外成丹 +1。" },
+    { rank: 5, name: "五品丹皇", minLv: 45,  cur: "灵石", spiritReq: 11600,       stonesFee: 150000,  rep: 140, danWenReq: 1,  reqText: "化凡悟道 + 万卷碑刻丹文 ≥1 篇",  desc: "引 3 色丹雷，药铺采购 88 折。" },
+    { rank: 6, name: "六品丹尊", minLv: 61,  cur: "灵石", spiritReq: 109100,      stonesFee: 1200000, rep: 220, danWenReq: 3,  reqText: "灵炉/玄炉以上 + 万卷碑丹文 ≥3 篇",desc: "灵界宗师，丹雷淬壁效果 +30%。" },
+    { rank: 7, name: "七品丹圣", minLv: 91,  cur: "仙晶", spiritReq: 3631000,     stonesFee: 8000,    rep: 340, danWenReq: 5,  reqText: "登临仙界 + 万卷碑丹文 ≥5 篇",    desc: "仙界供奉，可稳炼 7–8 转仙丹。" },
+    { rank: 8, name: "八品丹神", minLv: 151, cur: "仙晶", spiritReq: 1246000000,  stonesFee: 120000,  rep: 520, danWenReq: 8,  reqText: "仙王 Lv151+ + 万卷碑丹文 ≥8 篇", desc: "兜率客卿，极品成丹率大幅提升。" },
+    { rank: 9, name: "九品丹帝", minLv: 201, cur: "神晶", spiritReq: 141300000000,stonesFee: 50000,   rep: 880, danWenReq: 12, reqText: "神王 Lv201+ + 万卷碑丹文 ≥12 篇",desc: "万炉共尊，可炼太清归元神丹！" }
   ],
 
   // 限级历练秘境谷（03 号圣经：严格门禁，超阶禁入！）

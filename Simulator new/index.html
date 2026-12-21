@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,6 +10,7 @@
   <link rel="stylesheet" href="css/scenes.css" />
   <link rel="stylesheet" href="css/fx.css" />
 </head>
+
 <body>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div id="ambient-mountains" aria-hidden="true"></div>
@@ -21,7 +23,9 @@
         <div class="boot-furnace" id="boot-furnace-art"></div>
         <h1 class="game-title boot-title">炉天问道</h1>
         <p class="boot-step-text" id="boot-step-text">点燃丹炉…</p>
-        <div class="boot-bar-track"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+        <div class="boot-bar-track">
+          <div class="boot-bar-fill" id="boot-bar-fill"></div>
+        </div>
         <small class="boot-skip-hint">轻触任意处跳过</small>
       </div>
     </section>
@@ -100,17 +104,44 @@
                 <span class="lv-badge" id="hud-lv">Lv1/240</span>
               </div>
               <div class="hud-bars-grid desktop-only-bars">
-                <div class="mini-bar hp" title="气血 / 生机"><span class="bar-label">血</span><div class="bar-track"><div class="bar-fill" id="hud-hp-fill"></div></div><span class="bar-val" id="hud-hp-val">120</span></div>
-                <div class="mini-bar exp" title="修为进度"><span class="bar-label">修</span><div class="bar-track"><div class="bar-fill" id="hud-exp-fill-top"></div></div><span class="bar-val" id="hud-exp-val-top">0%</span></div>
-                <div class="mini-bar spirit" title="神念 / 神魂识海"><span class="bar-label">神</span><div class="bar-track"><div class="bar-fill" id="hud-spirit-fill"></div></div><span class="bar-val" id="hud-spirit-val">20</span></div>
-                <div class="mini-bar qi" title="灵力 / 真元"><span class="bar-label">灵</span><div class="bar-track"><div class="bar-fill" id="hud-qi-fill"></div></div><span class="bar-val" id="hud-qi-val">120</span></div>
-                <div class="mini-bar body" title="炼体 / 筋骨炉壁"><span class="bar-label">体</span><div class="bar-track"><div class="bar-fill" id="hud-body-fill"></div></div><span class="bar-val" id="hud-body-val">20</span></div>
-                <div class="mini-bar will" title="坚毅 / 道心稳固度（100-心魔）"><span class="bar-label">毅</span><div class="bar-track"><div class="bar-fill" id="hud-will-fill"></div></div><span class="bar-val" id="hud-will-val">100%</span></div>
+                <div class="mini-bar hp" title="气血 / 生机"><span class="bar-label">血</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="hud-hp-fill"></div>
+                  </div><span class="bar-val" id="hud-hp-val">120</span>
+                </div>
+                <div class="mini-bar exp" title="修为进度"><span class="bar-label">修</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="hud-exp-fill-top"></div>
+                  </div><span class="bar-val" id="hud-exp-val-top">0%</span>
+                </div>
+                <div class="mini-bar spirit" title="神念 / 神魂识海"><span class="bar-label">神</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="hud-spirit-fill"></div>
+                  </div><span class="bar-val" id="hud-spirit-val">20</span>
+                </div>
+                <div class="mini-bar qi" title="灵力 / 真元"><span class="bar-label">灵</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="hud-qi-fill"></div>
+                  </div><span class="bar-val" id="hud-qi-val">120</span>
+                </div>
+                <div class="mini-bar body" title="炼体 / 筋骨炉壁"><span class="bar-label">体</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="hud-body-fill"></div>
+                  </div><span class="bar-val" id="hud-body-val">20</span>
+                </div>
+                <div class="mini-bar will" title="坚毅 / 道心稳固度（100-心魔）"><span class="bar-label">毅</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="hud-will-fill"></div>
+                  </div><span class="bar-val" id="hud-will-val">100%</span>
+                </div>
                 <div class="mini-bar life life-span-bar" title="实时寿元生命线（大限耗尽将力竭坐化）">
                   <span class="bar-label">寿</span>
-                  <div class="bar-track"><div class="bar-fill ll-fill" id="hud-life-fill"></div></div>
+                  <div class="bar-track">
+                    <div class="bar-fill ll-fill" id="hud-life-fill"></div>
+                  </div>
                   <span class="bar-val ll-val-compact" id="hud-life-val">18.0/100</span>
-                  <button class="ll-speed-btn" id="btn-life-speed" type="button" title="切换实时生命线流速（暂停/1×/5×）">1×▶</button>
+                  <button class="ll-speed-btn" id="btn-life-speed" type="button"
+                    title="切换实时生命线流速（暂停/1×/5×）">1×▶</button>
                 </div>
               </div>
             </div>
@@ -140,15 +171,41 @@
 
         <!-- 手机端专用第 2/3 行（电脑端自动隐藏，确保零遮挡、7大核心条一目了然） -->
         <div class="hud-mobile-bars">
-          <div class="mini-bar hp"><span class="bar-label">血</span><div class="bar-track"><div class="bar-fill" id="mob-hp-fill"></div></div><span class="bar-val" id="mob-hp-val">120</span></div>
-          <div class="mini-bar qi"><span class="bar-label">灵</span><div class="bar-track"><div class="bar-fill" id="mob-qi-fill"></div></div><span class="bar-val" id="mob-qi-val">120</span></div>
-          <div class="mini-bar exp"><span class="bar-label">修</span><div class="bar-track"><div class="bar-fill" id="mob-exp-fill"></div></div><span class="bar-val" id="mob-exp-val">0%</span></div>
-          <div class="mini-bar body"><span class="bar-label">体</span><div class="bar-track"><div class="bar-fill" id="mob-body-fill"></div></div><span class="bar-val" id="mob-body-val">20</span></div>
-          <div class="mini-bar spirit"><span class="bar-label">神</span><div class="bar-track"><div class="bar-fill" id="mob-spirit-fill"></div></div><span class="bar-val" id="mob-spirit-val">20</span></div>
-          <div class="mini-bar will"><span class="bar-label">毅</span><div class="bar-track"><div class="bar-fill" id="mob-will-fill"></div></div><span class="bar-val" id="mob-will-val">100%</span></div>
+          <div class="mini-bar hp"><span class="bar-label">血</span>
+            <div class="bar-track">
+              <div class="bar-fill" id="mob-hp-fill"></div>
+            </div><span class="bar-val" id="mob-hp-val">120</span>
+          </div>
+          <div class="mini-bar qi"><span class="bar-label">灵</span>
+            <div class="bar-track">
+              <div class="bar-fill" id="mob-qi-fill"></div>
+            </div><span class="bar-val" id="mob-qi-val">120</span>
+          </div>
+          <div class="mini-bar exp"><span class="bar-label">修</span>
+            <div class="bar-track">
+              <div class="bar-fill" id="mob-exp-fill"></div>
+            </div><span class="bar-val" id="mob-exp-val">0%</span>
+          </div>
+          <div class="mini-bar body"><span class="bar-label">体</span>
+            <div class="bar-track">
+              <div class="bar-fill" id="mob-body-fill"></div>
+            </div><span class="bar-val" id="mob-body-val">20</span>
+          </div>
+          <div class="mini-bar spirit"><span class="bar-label">神</span>
+            <div class="bar-track">
+              <div class="bar-fill" id="mob-spirit-fill"></div>
+            </div><span class="bar-val" id="mob-spirit-val">20</span>
+          </div>
+          <div class="mini-bar will"><span class="bar-label">毅</span>
+            <div class="bar-track">
+              <div class="bar-fill" id="mob-will-fill"></div>
+            </div><span class="bar-val" id="mob-will-val">100%</span>
+          </div>
           <div class="mini-bar life life-span-bar">
             <span class="bar-label">寿</span>
-            <div class="bar-track"><div class="bar-fill ll-fill" id="mob-life-fill"></div></div>
+            <div class="bar-track">
+              <div class="bar-fill ll-fill" id="mob-life-fill"></div>
+            </div>
             <span class="bar-val ll-val-compact" id="mob-life-val">18.0/100</span>
             <button class="ll-speed-btn" id="btn-mob-life-speed" type="button" title="切换流速">1×▶</button>
           </div>
@@ -158,11 +215,16 @@
 
       <!-- 导航：电脑端左侧竖排 / 手机端底部均分等宽 5 格 -->
       <nav class="hud-scene-tabs" id="scene-nav">
-        <button class="scene-tab active" data-scene="stage"><span class="tab-icon" id="nav-icon-stage"></span><span class="tab-text">主厅</span></button>
-        <button class="scene-tab" data-scene="furnace"><span class="tab-icon" id="nav-icon-furnace"></span><span class="tab-text">炉台</span></button>
-        <button class="scene-tab" data-scene="estate"><span class="tab-icon" id="nav-icon-estate"></span><span class="tab-text">洞府</span></button>
-        <button class="scene-tab" data-scene="map"><span class="tab-icon" id="nav-icon-map"></span><span class="tab-text">舆图</span></button>
-        <button class="scene-tab" data-scene="party"><span class="tab-icon" id="nav-icon-party"></span><span class="tab-text">众灵</span></button>
+        <button class="scene-tab active" data-scene="stage"><span class="tab-icon" id="nav-icon-stage"></span><span
+            class="tab-text">主厅</span></button>
+        <button class="scene-tab" data-scene="furnace"><span class="tab-icon" id="nav-icon-furnace"></span><span
+            class="tab-text">炉台</span></button>
+        <button class="scene-tab" data-scene="estate"><span class="tab-icon" id="nav-icon-estate"></span><span
+            class="tab-text">洞府</span></button>
+        <button class="scene-tab" data-scene="map"><span class="tab-icon" id="nav-icon-map"></span><span
+            class="tab-text">舆图</span></button>
+        <button class="scene-tab" data-scene="party"><span class="tab-icon" id="nav-icon-party"></span><span
+            class="tab-text">众灵</span></button>
       </nav>
 
       <!-- 主舞台 -->
@@ -230,4 +292,5 @@
   <script src="js/ui/render_modals.js"></script>
   <script src="js/ui/main.js"></script>
 </body>
+
 </html>

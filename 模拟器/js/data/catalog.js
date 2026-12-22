@@ -58,12 +58,12 @@ BMYL.Catalog = {
     "MYTH-9JD": { id: "MYTH-9JD", name: "兜率九转金丹", cat: "pill", tier: 9, eq: 6000, price: 15000, elem: "归元", effect: { hpPct: 1.0, qiPct: 1.0, apPct: 1.0, demon: -100, toxin: -3, body: { 筋骨: 80, 神魂: 80 } }, desc: "老君独门绝学！气血灵力精力全满，集太阳/太阴真火与八卦炉炼成。" },
     "MYTH-SHENG":{ id: "MYTH-SHENG", name: "太清归元神丹", cat: "pill", tier: 9, eq: 9000, price: 24000, elem: "归元", effect: { hpPct: 1.0, qiPct: 1.0, apPct: 1.0, body: { 筋骨: 150, 丹田: 150, 神魂: 150 } }, desc: "证道神尊/神帝之无瑕底牌！全状态回满。" },
     // 仙神神话至宝（图鉴/持有奖励）
-    "ART-DFZ":  { id: "ART-DFZ",  name: "定风珠", cat: "mat", tier: 4, eq: 160, price: 500, elem: "土", desc: "灵宝：免疫蚀风暴雷与空间撕扯，渡劫必备！" },
+    "ART-DFZ":  { id: "ART-DFZ",  name: "定风珠", cat: "mat", tier: 4, eq: 160, price: 500, elem: "土", desc: "法宝：免疫蚀风暴雷与空间撕扯，渡劫必备！" },
     "ART-ZJHL": { id: "ART-ZJHL", name: "紫金红葫芦", cat: "mat", tier: 5, eq: 800, price: 2400, elem: "火", desc: "兜率宫遗宝，强收妖丹废火与残魂。" },
     "ART-YJP":  { id: "ART-YJP",  name: "羊脂玉净瓶", cat: "mat", tier: 5, eq: 800, price: 2400, elem: "水", desc: "净化无明业火与死水蚀土。" },
     "ART-BJS":  { id: "ART-BJS",  name: "阴阳芭蕉扇", cat: "mat", tier: 5, eq: 900, price: 2800, elem: "风", desc: "阴扇压炉温，阳扇助火破大阵。" },
     "ART-DSB":  { id: "ART-DSB",  name: "打神鞭（定道鞭）", cat: "mat", tier: 6, eq: 3200, price: 9000, elem: "净", desc: "专克占坑位之伪神叛神！" },
-    "ART-LUPU": { id: "ART-LUPU", name: "《太清天道炉谱》完本", cat: "mat", tier: 7, eq: 9999, price: 0, elem: "归元", desc: "补全第一页后重开「天道主宰」最高规则！" },
+    "ART-LUPU": { id: "ART-LUPU", name: "《太清天道炉谱》完本", cat: "mat", tier: 7, eq: 9999, price: 0, elem: "归元", desc: "补全第一页后重开「创世神」最高规则！" },
 
     // 灵符 & 灵食
     "FU-001": { id: "FU-001", name: "引火符", cat: "talisman", tier: 1, eq: 2, price: 4, elem: "火", desc: "战斗中投掷造成火属性伤害并挂火印。" },
@@ -76,8 +76,8 @@ BMYL.Catalog = {
   // 《百炉谱》十二炉
   FURNACE_BOOK: [
     { name: "泥胎炉", tier: "凡炉", owner: "丹徒/药农", desc: "便宜易炸，代表炼丹并非人人有神器。" },
-    { name: "青囊药炉", tier: "法器炉", owner: "百草盟", desc: "保温稳妥，适合一至三转常规丹。" },
-    { name: "骨炭炉", tier: "法器炉", owner: "白牙部", desc: "兽骨猛火，炼制机枢零件与兽材。" },
+    { name: "青囊药炉", tier: "法宝炉", owner: "百草盟", desc: "保温稳妥，适合一至三转常规丹。" },
+    { name: "骨炭炉", tier: "法宝炉", owner: "白牙部", desc: "兽骨猛火，炼制机枢零件与兽材。" },
     { name: "素心炉", tier: "玄炉", owner: "苏青梧（初）", desc: "白瓷炉身，少丹毒稳火。" },
     { name: "栖梧炉", tier: "天炉·本命", owner: "苏青梧", desc: "观火炉升华，炉灵小栖，与栖梧焰共鸣。" },
     { name: "照影器炉", tier: "玄炉", owner: "谢观澜", desc: "炉身如镜，照裂纹、温炉壁、修界钉。" },

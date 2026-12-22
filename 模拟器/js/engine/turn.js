@@ -731,7 +731,7 @@ BMYL.Turn = (function () {
     const r = BMYL.Constants.FORGE_RECIPES.find(x => x.id === recipeId);
     if (!r) return { ok: false, msg: "无此器方。" };
     if (!BMYL.State.isUnlocked(s, "forge")) return { ok: false, msg: "尚未开启器坊（第3章解锁）！" };
-    if (s.forgedItems.includes(r.id)) return { ok: false, msg: "已炉铸过此灵宝。" };
+    if (s.forgedItems.includes(r.id)) return { ok: false, msg: "已炉铸过此法宝。" };
     const curName = BMYL.Constants.getCurrencyName(s.level);
     const disc = s.playstyle === "forge" ? 0.9 : 1.0;
     const essCost = Math.max(1, Math.round(r.ess * disc));
@@ -1058,7 +1058,7 @@ BMYL.Turn = (function () {
     if ((s.alchemistRank || 0) >= targetRank) return { ok: false, msg: "已获此品阶认证。" };
     if (targetRank > (s.alchemistRank || 0) + 1) return { ok: false, msg: "公会铁律：须一品一品逐级认证，严禁跳级！" };
     const curName = BMYL.Constants.getCurrencyName(s.level);
-    if (def.cur && def.cur !== curName && BMYL.Constants.getWorldOrder(def.cur === "神晶" ? "神界" : def.cur === "仙晶" ? "仙界" : "人界") > BMYL.Constants.getWorldOrder(BMYL.Constants.getWorldForLevel(s.level))) {
+    if (def.cur && def.cur !== curName && BMYL.Constants.getWorldOrder(def.cur === "神晶" ? "神界" : def.cur === "仙玉" ? "仙界" : "人界") > BMYL.Constants.getWorldOrder(BMYL.Constants.getWorldForLevel(s.level))) {
       return { ok: false, msg: `此品阶需先飞升至对应界域（货币：${def.cur}）！` };
     }
     if (def.minLv && s.level < def.minLv) return { ok: false, msg: `境界不足！须至少达 Lv${def.minLv} 后再应考【${def.name}】。` };
@@ -1431,15 +1431,15 @@ BMYL.Turn = (function () {
 
     let convNote = "";
     if (oldWorld !== newWorld) {
-      if ((oldWorld === "人界" || oldWorld === "灵界") && newWorld === "仙界") {
+      if ((oldWorld === "人界" || oldWorld === "上域") && newWorld === "仙界") {
         const oldS = s.stones;
         s.stones = Math.max(10, Math.round(oldS / 100));
-        convNote = `飞升仙界！${BMYL.Constants.fmtNum(oldS)} 灵石 → ${BMYL.Constants.fmtNum(s.stones)} 仙晶（100:1）。`;
+        convNote = `飞升仙界！${BMYL.Constants.fmtNum(oldS)} 灵石 → ${BMYL.Constants.fmtNum(s.stones)} 仙玉（100:1）。`;
         BMYL.State.addLog(s, convNote, "epic");
       } else if (oldWorld === "仙界" && newWorld === "神界") {
         const oldS = s.stones;
         s.stones = Math.max(10, Math.round(oldS / 100));
-        convNote = `飞升神界！${BMYL.Constants.fmtNum(oldS)} 仙晶 → ${BMYL.Constants.fmtNum(s.stones)} 神晶（100:1）。`;
+        convNote = `飞升神界！${BMYL.Constants.fmtNum(oldS)} 仙玉 → ${BMYL.Constants.fmtNum(s.stones)} 神晶（100:1）。`;
         BMYL.State.addLog(s, convNote, "epic");
       }
     }
@@ -1573,8 +1573,8 @@ BMYL.Turn = (function () {
       BMYL.State.addLog(s, "亲手以九千年蟠桃+圣血+九转金丹为【太上老君重塑仙尊躯体】！", "epic");
     }
     if (chObj.ch === 39) {
-      s.title = "诸天至高 · 天道主宰";
-      BMYL.State.addLog(s, "补全《太清天道炉谱》第一页、归还归元源气！登临【天道主宰】！", "epic");
+      s.title = "诸天至高 · 创世神";
+      BMYL.State.addLog(s, "补全《太清天道炉谱》第一页、归还归元源气！登临【创世神】！", "epic");
     }
     if (chObj.ch === 6) {
       s.estate.unlocked = true;
@@ -1727,15 +1727,15 @@ BMYL.Turn = (function () {
     if (!trial) return null;
     const tlv = trial.targetLv;
     let waves = 1, tierName = "清风小雷劫", basePct = 0.14, fatal = false;
-    if (tlv >= 231)      { waves = 9; tierName = "混沌灭世神雷 · 天道清算"; basePct = 0.34; fatal = true; }
-    else if (tlv >= 181) { waves = 7; tierName = "九霄神罚雷劫"; basePct = 0.30; fatal = true; }
-    else if (tlv >= 141) { waves = 7; tierName = "大罗界压仙劫"; basePct = 0.28; fatal = true; }
-    else if (tlv >= 91)  { waves = 6; tierName = "九重仙元天劫"; basePct = 0.25; fatal = true; }
-    else if (tlv >= 81)  { waves = 9; tierName = "九九紫霄渡劫雷"; basePct = 0.26; fatal = true; }
-    else if (tlv >= 51)  { waves = 5; tierName = "灵界紫霄雷劫"; basePct = 0.22; fatal = true; }
-    else if (tlv >= 41)  { waves = 4; tierName = "化神问心天罚"; basePct = 0.20; fatal = true; }
-    else if (tlv >= 31)  { waves = 3; tierName = "照胆心魔雷劫"; basePct = 0.18; fatal = false; }
-    else if (tlv >= 21)  { waves = 3; tierName = "三九丹霞雷劫"; basePct = 0.16; fatal = false; }
+    if (tlv >= 235)      { waves = 9; tierName = "混沌灭世神雷 · 创世清算"; basePct = 0.34; fatal = true; }
+    else if (tlv >= 163) { waves = 7; tierName = "九霄神罚雷劫"; basePct = 0.30; fatal = true; }
+    else if (tlv >= 136) { waves = 7; tierName = "大罗界压仙劫"; basePct = 0.28; fatal = true; }
+    else if (tlv >= 82)  { waves = 6; tierName = "九重仙元天劫"; basePct = 0.25; fatal = true; }
+    else if (tlv >= 73)  { waves = 9; tierName = "九九紫霄渡劫雷"; basePct = 0.26; fatal = true; }
+    else if (tlv >= 46)  { waves = 5; tierName = "上域紫霄雷劫"; basePct = 0.22; fatal = true; }
+    else if (tlv >= 37)  { waves = 4; tierName = "化神问心天罚"; basePct = 0.20; fatal = true; }
+    else if (tlv >= 28)  { waves = 3; tierName = "照胆心魔雷劫"; basePct = 0.18; fatal = false; }
+    else if (tlv >= 19)  { waves = 3; tierName = "三九丹霞雷劫"; basePct = 0.16; fatal = false; }
     const debt = (s.karma && s.karma.debt) || 0;
     const karmaPenalty = Math.min(0.6, debt * 0.015);
     const arrayResist = Math.min(0.35, ((s.activeFormations || []).length) * 0.07);
@@ -1900,7 +1900,7 @@ BMYL.Turn = (function () {
     return { ok: true, done: false, tribulation: tb };
   }
 
-  // ========= P0/P2/P3：心法灵宝装配 / 灵食烹饪 / 44人NPC真实交互 / 宗门外交 =========
+  // ========= P0/P2/P3：心法法宝装配 / 灵食烹饪 / 44人NPC真实交互 / 宗门外交 =========
 
   function equipTech(s, techId) {
     const t = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).find(x => x.id === techId);
@@ -1925,21 +1925,21 @@ BMYL.Turn = (function () {
   function equipTreasure(s, trId) {
     const fg = BMYL.Constants.FORGE_RECIPES.find(r => r.id === trId);
     const cp = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).find(t => t.id === trId);
-    if (!fg && !cp) return { ok: false, msg: "未知灵宝。" };
+    if (!fg && !cp) return { ok: false, msg: "未知法宝。" };
     const owned = (s.forgedItems || []).includes(trId) || (s.ownedTreasures || []).includes(trId);
-    if (!owned) return { ok: false, msg: "尚未获得此灵宝！请通过炉铸炼器、坊市购买或打怪掉落获取。" };
+    if (!owned) return { ok: false, msg: "尚未获得此法宝！请通过炉铸炼器、坊市购买或打怪掉落获取。" };
     const maxRank = BMYL.Constants.getMaxTierForLevel(s.level);
     const reqRank = fg ? BMYL.Constants.getForgeRank(fg.tier) : (cp.rank || 1);
     if (reqRank > maxRank) {
-      return { ok: false, msg: `境界未至！当前最高可催动 ${maxRank} 品法器/灵宝，【${(fg || cp).name}】为 ${fg ? fg.tier : cp.rankLabel}（${reqRank}品），请破境后再穿戴！` };
+      return { ok: false, msg: `境界未至！当前最高可催动 ${maxRank} 品法宝/法宝，【${(fg || cp).name}】为 ${fg ? fg.tier : cp.rankLabel}（${reqRank}品），请破境后再穿戴！` };
     }
     s.equippedTreasures = s.equippedTreasures || [];
-    if (s.equippedTreasures.includes(trId)) return { ok: false, msg: "已穿戴此灵宝。" };
-    if (s.equippedTreasures.length >= 4) return { ok: false, msg: "灵宝槽位已满（4/4），请先卸下一件。" };
+    if (s.equippedTreasures.includes(trId)) return { ok: false, msg: "已穿戴此法宝。" };
+    if (s.equippedTreasures.length >= 4) return { ok: false, msg: "法宝槽位已满（4/4），请先卸下一件。" };
     s.equippedTreasures.push(trId);
     BMYL.Audio.shield();
     BMYL.State.save(s);
-    return { ok: true, msg: `穿戴灵宝成功（${s.equippedTreasures.length}/4）！` };
+    return { ok: true, msg: `穿戴法宝成功（${s.equippedTreasures.length}/4）！` };
   }
 
   function buyTech(s, techId) {
@@ -1953,7 +1953,7 @@ BMYL.Turn = (function () {
     s.stones -= t.price;
     s.ownedTechs.push(techId);
     BMYL.Audio.seal();
-    const msg = `购得 ${t.rankLabel}·${t.quality}【${t.name}】！可赴「心法灵宝」装配。`;
+    const msg = `购得 ${t.rankLabel}·${t.quality}【${t.name}】！可赴「心法法宝」装配。`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -1961,16 +1961,16 @@ BMYL.Turn = (function () {
 
   function buyTreasure(s, trId) {
     const t = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).find(x => x.id === trId);
-    if (!t || !t.price) return { ok: false, msg: "无此灵宝出售。" };
+    if (!t || !t.price) return { ok: false, msg: "无此法宝出售。" };
     const maxRank = BMYL.Constants.getMaxTierForLevel(s.level);
-    if ((t.rank || 1) > maxRank) return { ok: false, msg: `境界不足！坊市当前仅开放至 ${maxRank} 品法器。` };
+    if ((t.rank || 1) > maxRank) return { ok: false, msg: `境界不足！坊市当前仅开放至 ${maxRank} 品法宝。` };
     s.ownedTreasures = s.ownedTreasures || [];
-    if (s.ownedTreasures.includes(trId)) return { ok: false, msg: "已拥有此灵宝！" };
+    if (s.ownedTreasures.includes(trId)) return { ok: false, msg: "已拥有此法宝！" };
     if (s.stones < t.price) return { ok: false, msg: `${BMYL.Constants.getCurrencyName(s.level)}不足（需 ${t.price}）。` };
     s.stones -= t.price;
     s.ownedTreasures.push(trId);
     BMYL.Audio.seal();
-    const msg = `购得 ${t.rankLabel}·${t.quality}【${t.name}】！可赴「心法灵宝」穿戴。`;
+    const msg = `购得 ${t.rankLabel}·${t.quality}【${t.name}】！可赴「心法法宝」穿戴。`;
     BMYL.State.addLog(s, msg, "epic");
     BMYL.State.save(s);
     return { ok: true, msg };
@@ -1979,7 +1979,7 @@ BMYL.Turn = (function () {
   function unequipTreasure(s, trId) {
     s.equippedTreasures = (s.equippedTreasures || []).filter(x => x !== trId);
     BMYL.State.save(s);
-    return { ok: true, msg: "已卸下灵宝。" };
+    return { ok: true, msg: "已卸下法宝。" };
   }
 
   function cookFood(s, foodId) {

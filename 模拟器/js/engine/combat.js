@@ -452,7 +452,7 @@ BMYL.Combat = (function () {
       if (c.enemies.some(e => e.isBoss) || Math.random() < 0.35) {
         s.items[coreDrop] = (s.items[coreDrop] || 0) + 1;
       }
-      // 真实掉落：按境界品阶有几率从怪物/Boss 身上爆出未拥有的心法/术法或灵宝！
+      // 真实掉落：按境界品阶有几率从怪物/Boss 身上爆出未拥有的心法/术法或法宝！
       const isBoss = c.enemies.some(e => e.isBoss);
       const maxRank = BMYL.Constants.getMaxTierForLevel(s.level);
       if (isBoss || Math.random() < 0.25) {

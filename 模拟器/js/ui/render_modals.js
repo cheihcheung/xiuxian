@@ -1,4 +1,4 @@
-/* 卷轴弹窗集合 v4.0：任务中心 / 人物志44 / 731图鉴 / 灵宠进化 / 多波天劫 / 4列格子背包 / 四界240级修士卡 */
+/* 卷轴弹窗集合 v4.0：任务中心 / 人物志44 / 731图鉴 / 灵宠进化 / 多波天劫 / 4列格子背包 / 三界243 级修士卡 */
 window.BMYL = window.BMYL || {};
 
 BMYL.RenderModals = {
@@ -73,7 +73,7 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 四界拍卖行（寄售高价 / 多轮竞价博弈 / 老君暗指捡漏 / 黑吃黑伏笔）
+  // 三界拍卖行（寄售高价 / 多轮竞价博弈 / 老君暗指捡漏 / 黑吃黑伏笔）
   openAuction(app) {
     const s = app.state;
     const curName = BMYL.Constants.getCurrencyName(s.level);
@@ -192,7 +192,7 @@ BMYL.RenderModals = {
         </div>`;
     } else if (tab === "techs") {
       const list = ((BMYL.Compendium && BMYL.Compendium.coreTechniques19) || []).filter(t => (t.price || 0) > 0 && (t.rank || 1) <= maxTier);
-      body = `<p style="font-size:13px;color:var(--text-sub);">当前境界开放至 <strong>${maxTier} 品</strong>功法（品阶×品质），购得后方可在【心法灵宝】装配！</p>
+      body = `<p style="font-size:13px;color:var(--text-sub);">当前境界开放至 <strong>${maxTier} 品</strong>功法（品阶×品质），购得后方可在【心法法宝】装配！</p>
         <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
           ${list.length ? list.map(t => {
             const owned = (s.ownedTechs || []).includes(t.id);
@@ -205,7 +205,7 @@ BMYL.RenderModals = {
         </div>`;
     } else if (tab === "treasures") {
       const list = ((BMYL.Compendium && BMYL.Compendium.coreTreasures12) || []).filter(t => (t.rank || 1) <= maxTier);
-      body = `<p style="font-size:13px;color:var(--text-sub);">当前境界开放至 <strong>${maxTier} 品</strong>法器灵宝，购得后可穿戴生效，亦可炉铸自锻！</p>
+      body = `<p style="font-size:13px;color:var(--text-sub);">当前境界开放至 <strong>${maxTier} 品</strong>法宝法宝，购得后可穿戴生效，亦可炉铸自锻！</p>
         <div class="card-grid-2" style="max-height:330px;overflow-y:auto;">
           ${list.length ? list.map(t => {
             const owned = (s.ownedTreasures || []).includes(t.id);
@@ -214,7 +214,7 @@ BMYL.RenderModals = {
               <small>${t.desc}</small>
               <div class="craft-foot"><small>${t.price} ${curName}</small><button class="jade-btn sm primary" data-buy-tr="${t.id}" ${(owned || s.stones < t.price) ? "disabled" : ""}>${owned ? "已拥有" : "购入"}</button></div>
             </div>`;
-          }).join("") : `<p style="color:var(--text-dim);">暂无此境界可购法器。</p>`}
+          }).join("") : `<p style="color:var(--text-dim);">暂无此境界可购法宝。</p>`}
         </div>`;
     } else if (tab === "scrolls") {
       const allSc = Object.values(BMYL.Catalog.SCROLLS || {}).filter(sc => (sc.tier || 1) <= maxTier);
@@ -276,7 +276,7 @@ BMYL.RenderModals = {
           <button class="filter-pill ${tab === "grand" ? "active" : ""}" data-mtab="grand">万宝阁</button>
           <button class="filter-pill ${tab === "scrolls" ? "active" : ""}" data-mtab="scrolls">玉简坊</button>
           <button class="filter-pill ${tab === "techs" ? "active" : ""}" data-mtab="techs">心法坊</button>
-          <button class="filter-pill ${tab === "treasures" ? "active" : ""}" data-mtab="treasures">法器坊</button>
+          <button class="filter-pill ${tab === "treasures" ? "active" : ""}" data-mtab="treasures">法宝坊</button>
           <button class="filter-pill ${tab === "sell" ? "active" : ""}" data-mtab="sell">变现出售</button>
         </div>
         ${body}
@@ -526,8 +526,8 @@ BMYL.RenderModals = {
         <div class="card-grid-2">
           <button class="event-choice-btn" id="m-quests"><strong>◈ 任务中心</strong><small>主线84/支线24</small></button>
           <button class="event-choice-btn" id="m-bag"><strong>❖ 储物袋</strong><small>4列格子</small></button>
-          <button class="event-choice-btn" id="m-char"><strong>☯ 修士面板</strong><small>四界240级</small></button>
-          <button class="event-choice-btn" id="m-gear" ${hasGear ? "" : "disabled"}><strong>${hasGear ? "⚔ " : "🔒 "}心法灵宝灵食</strong><small>${hasGear ? "装配/烹饪" : "获功法/灵宝解锁"}</small></button>
+          <button class="event-choice-btn" id="m-char"><strong>☯ 修士面板</strong><small>三界243 级</small></button>
+          <button class="event-choice-btn" id="m-gear" ${hasGear ? "" : "disabled"}><strong>${hasGear ? "⚔ " : "🔒 "}心法法宝灵食</strong><small>${hasGear ? "装配/烹饪" : "获功法/法宝解锁"}</small></button>
           <button class="event-choice-btn" id="m-dip" ${hasDip ? "" : "disabled"}><strong>${hasDip ? "✦ " : "🔒 "}宗门外交</strong><small>${hasDip ? "互市/盟约/征伐" : "第15章立宗解锁"}</small></button>
           <button class="event-choice-btn" id="m-npcs"><strong>◎ 人物志</strong><small>已识 ${BMYL.Turn.getAccessibleNpcs(s).length} 人</small></button>
           <button class="event-choice-btn" id="m-pets" ${hasPet ? "" : "disabled"}><strong>${hasPet ? "✦ " : "🔒 "}灵宠进化</strong><small>${hasPet ? "三阶仙宠" : "收服首宠解锁"}</small></button>
@@ -674,7 +674,7 @@ BMYL.RenderModals = {
     });
   },
 
-  // 👥 四界人物志·交互殿（严格界域隔离：只显示已踏入界域且结识之角色，杜绝筑基对话神帝！）
+  // 👥 三界人物志·交互殿（严格界域隔离：只显示已踏入界域且结识之角色，杜绝筑基对话神帝！）
   npcFilter: "all",
   openNpcs(app) {
     const s = app.state;
@@ -685,15 +685,15 @@ BMYL.RenderModals = {
     const pOrder = BMYL.Constants.getWorldOrder(curWorld);
     const filt = this.npcFilter || "all";
     const worldTabs = [["all","已识全部"],["人界","人界"]];
-    if (pOrder >= 2) { worldTabs.push(["灵界","灵界"]); if (s.chapter >= 17 || s.level >= 74) worldTabs.push(["地府","地府"]); }
-    if (pOrder >= 3) worldTabs.push(["仙界","仙界"]);
-    if (pOrder >= 4) worldTabs.push(["神界","神界"]);
+    if (s.level >= 37) { worldTabs.push(["上域","人界上域"]); if (s.chapter >= 17 || s.level >= 64) worldTabs.push(["地府","地府"]); }
+    if (pOrder >= 2) worldTabs.push(["仙界","仙界"]);
+    if (pOrder >= 3) worldTabs.push(["神界","神界"]);
     const validFilt = worldTabs.some(([k]) => k === filt) ? filt : "all";
     const list = validFilt === "all" ? accessible : accessible.filter(n => (n.world || "人界") === validFilt);
     this.open(`
       <div class="modal-head"><h3>◈ 人物志 · 当前【${curWorld}】（已识 ${accessible.length}/${raw.length} 位）</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
-        ${hiddenCnt > 0 ? `<p style="font-size:12.5px;color:var(--text-sub);">尚有 <strong>${hiddenCnt}</strong> 位未遇或他界（灵/仙/神界）人物，随境界飞升与剧情推进逐步结识！</p>` : ""}
+        ${hiddenCnt > 0 ? `<p style="font-size:12.5px;color:var(--text-sub);">尚有 <strong>${hiddenCnt}</strong> 位未遇或他界（仙/神界）人物，随境界飞升与剧情推进逐步结识！</p>` : ""}
         <div class="filter-pills">
           ${worldTabs.map(([k,n]) =>
             `<button class="filter-pill ${validFilt === k ? "active" : ""}" data-nfilt="${k}">${n}</button>`
@@ -728,7 +728,7 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 🗡 心法 / 灵宝装备 / 灵食烹饪殿（严格按已获取展示：一品~九品 × 下/中/上/极品！）
+  // 🗡 心法 / 法宝装备 / 灵食烹饪殿（严格按已获取展示：一品~九品 × 下/中/上/极品！）
   gearTab: "tech",
   openGear(app) {
     const s = app.state;
@@ -775,7 +775,7 @@ BMYL.RenderModals = {
         })
       ].sort((a, b) => Number(b.owned) - Number(a.owned));
       const ownedTrCnt = forged.length + trs.filter(x => (s.ownedTreasures || []).includes(x.id)).length;
-      body = `<p style="font-size:13px;color:var(--text-sub);">已穿戴：<strong>${eq.length}/4</strong>（当前境界最高催动 <strong>${maxTier} 品</strong>｜已获 <strong>${ownedTrCnt}</strong> 件${hidTr > 0 ? `，尚有 ${hidTr} 件高品灵宝未显露` : ""}）。</p>
+      body = `<p style="font-size:13px;color:var(--text-sub);">已穿戴：<strong>${eq.length}/4</strong>（当前境界最高催动 <strong>${maxTier} 品</strong>｜已获 <strong>${ownedTrCnt}</strong> 件${hidTr > 0 ? `，尚有 ${hidTr} 件高品法宝未显露` : ""}）。</p>
         <div class="card-grid-2" style="max-height:360px;overflow-y:auto;">
           ${allTr.map(t => {
             const on = eq.includes(t.id);
@@ -803,11 +803,11 @@ BMYL.RenderModals = {
         </div>`;
     }
     this.open(`
-      <div class="modal-head"><h3>⚔ 心法 · 灵宝 · 灵食殿</h3><button class="modal-close" data-close-modal>×</button></div>
+      <div class="modal-head"><h3>⚔ 心法 · 法宝 · 灵食殿</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <div class="filter-pills">
           <button class="filter-pill ${tab === "tech" ? "active" : ""}" data-gtab="tech">心法19部</button>
-          <button class="filter-pill ${tab === "tr" ? "active" : ""}" data-gtab="tr">灵宝穿戴</button>
+          <button class="filter-pill ${tab === "tr" ? "active" : ""}" data-gtab="tr">法宝穿戴</button>
           <button class="filter-pill ${tab === "food" ? "active" : ""}" data-gtab="food">灵食烹饪</button>
         </div>
         ${body}
@@ -975,7 +975,7 @@ BMYL.RenderModals = {
 
   openApInfo() {
     this.openSimpleScroll(null, "⚡ 精力与恢复规则",
-      "· **大数值精力池（随大境界质变）**：凡人 **100** → 炼气 **120** → **筑基 160** → **金丹 220** → **元婴 300** → **化神 400** → 灵界 **520–960** → 仙界 **1150–4200** → 神界 **5000–10500**！\n· **按行动轻重消耗精力**：围炉夜话 **10** · 采药/温炉 **15** · 吐纳 **20** · 淬体 **25** · 外出历练 **35**。\n· **绝不静默自动过天！** 精力见底后无法继续行动，由你自主选择 **3 种恢复方式**：\n  1. **【休整调息】**：不耗精力，耗时 **3 天**，恢复 **50% 精力** + 回满血灵 + 清 1 层丹毒。\n  2. **【过 10 天】** 或 **【快进/闭关】**：推进时间并**回满 100% 精力**。\n  3. **服用丹药/灵食**：【回气丹 +45%】【回灵丹 +70%】【蕴灵丹 +90%】【灵谷糕 +25%】【赤檀灵茶 +30%】，不消耗天数！\n· 炼丹、炉铸、炉解、背包使用物品均**不消耗精力**！"
+      "· **大数值精力池（随大境界质变）**：凡人 **100** → 炼气 **120** → **筑基 160** → **金丹 220** → **元婴 300** → **化神 400** → 上域 **520–960** → 仙界 **1150–4200** → 神界 **5000–10500**！\n· **按行动轻重消耗精力**：围炉夜话 **10** · 采药/温炉 **15** · 吐纳 **20** · 淬体 **25** · 外出历练 **35**。\n· **绝不静默自动过天！** 精力见底后无法继续行动，由你自主选择 **3 种恢复方式**：\n  1. **【休整调息】**：不耗精力，耗时 **3 天**，恢复 **50% 精力** + 回满血灵 + 清 1 层丹毒。\n  2. **【过 10 天】** 或 **【快进/闭关】**：推进时间并**回满 100% 精力**。\n  3. **服用丹药/灵食**：【回气丹 +45%】【回灵丹 +70%】【蕴灵丹 +90%】【灵谷糕 +25%】【赤檀灵茶 +30%】，不消耗天数！\n· 炼丹、炉铸、炉解、背包使用物品均**不消耗精力**！"
     );
   },
 
@@ -1086,7 +1086,7 @@ BMYL.RenderModals = {
     }));
   },
 
-  // 修士面板 + 完整四界 24 境 240 级阶梯（07 号圣经唯一口径！）
+  // 修士面板 + 完整三界 27 境 243 级阶梯（07 号圣经唯一口径！）
   openCharSheet(app) {
     const s = app.state;
     const st = BMYL.Math.calcStats(s);
@@ -1122,7 +1122,7 @@ BMYL.RenderModals = {
             </div>`;
           }).join("")}
         </div>
-        <strong style="font-family:var(--font-title);color:var(--gold-bright);">◈ 四界二十四境总阶梯（每境 10 层，共 240 级 → 天道主宰）</strong>
+        <strong style="font-family:var(--font-title);color:var(--gold-bright);">◈ 三界二十七境总阶梯（每境 10 层，共 243 级 → 创世神）</strong>
         <div class="party-grid" style="grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;max-height:260px;overflow-y:auto;">
           ${BMYL.Constants.REALMS.filter(r => r.minLv > 0).map(r => {
             const cur = s.level >= r.minLv && s.level <= r.maxLv;
@@ -1285,11 +1285,11 @@ BMYL.RenderModals = {
     this.open(`
       <div class="modal-head"><h3>◈ 万炉同燃 · 终局三选一</h3></div>
       <div class="modal-body">
-        <div class="modal-story-text">晦天神帝陨落，归元源气与《太清天道炉谱》完本悬于掌心，由诸天至高【天道主宰】亲定四界未来：</div>
+        <div class="modal-story-text">晦天神帝陨落，归元源气与《太清天道炉谱》完本悬于掌心，由诸天至高【创世神】亲定三界未来：</div>
         <div class="modal-choices">
           <button class="event-choice-btn" data-end="xudeng"><strong>兜率重开 · 旧序复辟</strong><small>老君重坐兜率，削减索取，万年安宁</small></button>
-          <button class="event-choice-btn" data-end="duanti"><strong>四界自治 · 断绝天梯</strong><small>斩断神/仙强控锁链，各自为政</small></button>
-          <button class="event-choice-btn" data-end="gonglu" ${canGonglu ? "" : "disabled"}><strong>万炉同燃 · 众生共炉（真结局）</strong><small>${canGonglu ? "分火四界，再无废籍！" : "需四灵四同伴"}</small></button>
+          <button class="event-choice-btn" data-end="duanti"><strong>三界自治 · 断绝天梯</strong><small>斩断神/仙强控锁链，各自为政</small></button>
+          <button class="event-choice-btn" data-end="gonglu" ${canGonglu ? "" : "disabled"}><strong>万炉同燃 · 众生共炉（真结局）</strong><small>${canGonglu ? "分火三界，再无废籍！" : "需四灵四同伴"}</small></button>
         </div>
       </div>`);
     document.querySelectorAll("[data-end]").forEach(btn => btn.addEventListener("click", () => {
@@ -1318,7 +1318,7 @@ BMYL.RenderModals = {
 
   openLoreOverview() {
     this.openSimpleScroll(null, "关于《炉天问道》v5.0",
-      "· **v5.0 全新重构数值与节奏**：人界破境瞬涨 **×2.30**（起点对起点 **×4.40**），灵界 **×1.85**，仙神界 **×1.32–1.38**，零经验倒挂、全程安全整数！\n· **大数值精力池 + 绝不静默过天**：凡人 **100** → 炼气 **120** → 筑基 **160** → 金丹 **220** → … → 神帝 **10500**；行动按轻重扣 **10–35**，耗尽后需【休整调息 / 过10天 / 服回气丹】恢复！\n· **完整丹师 1–9 品**：神魂 + 本界货币阶梯考费 + 实考门槛（1品丹徒 → 9品丹帝）！\n· **战斗压制与标准回合**：同境小怪 ~2 回合（压一境瞬秒）、Boss ~6–8 回合酣战！\n· **严格四界门禁 + 起承转合小说推进 + 全品类古风 SVG 图标**！"
+      "· **v5.0 全新重构数值与节奏**：人界破境瞬涨 **×2.30**（起点对起点 **×4.40**），上域 **×1.85**，仙神界 **×1.32–1.38**，零经验倒挂、全程安全整数！\n· **大数值精力池 + 绝不静默过天**：凡人 **100** → 炼气 **120** → 筑基 **160** → 金丹 **220** → … → 神帝 **10500**；行动按轻重扣 **10–35**，耗尽后需【休整调息 / 过10天 / 服回气丹】恢复！\n· **完整丹师 1–9 品**：神魂 + 本界货币阶梯考费 + 实考门槛（1品丹徒 → 9品丹帝）！\n· **战斗压制与标准回合**：同境小怪 ~2 回合（压一境瞬秒）、Boss ~6–8 回合酣战！\n· **严格三界门禁 + 起承转合小说推进 + 全品类古风 SVG 图标**！"
     );
   }
 };

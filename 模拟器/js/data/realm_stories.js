@@ -1,7 +1,7 @@
-/* P1+P3 剧情挂接与四界扩充事件库：
+/* P1+P3 剧情挂接与三界扩充事件库：
  * 1) 把全部 86 段互动剧本挂进 40 章主线（补齐 21 个空章，所有剧本均可自然触发！）
  * 2) 导入旧稿 choiceEvents10 进 XUN_POOL
- * 3) 新增 28 条人界/灵界/仙界/神界日常与长线烟火事件 → 总动态事件池破百条！
+ * 3) 新增 28 条人界/上域/仙界/神界日常与长线烟火事件 → 总动态事件池破百条！
  */
 window.BMYL = window.BMYL || {};
 
@@ -25,7 +25,7 @@ window.BMYL = window.BMYL || {};
     }))
   }));
 
-  // 2. 新增 28 条四界深度日常 / 斗嘴 / 天劫征兆 / 宗门政治 / 神话趣事事件
+  // 2. 新增 28 条三界深度日常 / 斗嘴 / 天劫征兆 / 宗门政治 / 神话趣事事件
   const realmDaily = [
     { id: "rd_01", tier: "small", realm: "人界", title: "青芜灶房的一碗热粥", text: "雨停夜深，柳阿婆端来热灵谷粥，拍着你发凉的肩膀：“别熬坏了根骨，天序院不把你当人，老婆子当你是个孩子。”",
       options: [{ text: "安心喝粥暖心", tag: "心魔-12/修速+", eff: { demon: -12, mood: 15, expBuff: 0.1 } }, { text: "把炉灰偷偷塞给阿婆补田", tag: "功德+6/阿婆好感", eff: { merit: 6, dao: { 护: 0.5 }, exp: 20 } }] },
@@ -47,17 +47,17 @@ window.BMYL = window.BMYL || {};
       options: [{ text: "拓印兽契纹", tag: "兽核+1/修为+", eff: { items: { "CORE-100": 1 }, exp: 90 } }, { text: "炉解收道源", tag: "道源+14", eff: { ess: 14, items: { "HUI-04": 1 } } }] },
     { id: "rd_10", tier: "small", realm: "any", reqLaojun: true, title: "老君半夜点评当代丹方", text: "太上老君浮在茶烟里直摇头：“如今这帮后生炼丹净爱往里塞燥药，吃三颗废一条经脉！咱当年哪有这规矩？”",
       options: [{ text: "虚心记下控火诀", tag: "神魂+3/修为+", eff: { body: { 神魂: 3 }, exp: 65 } }, { text: "回嘴问他偷吃灵谷糕", tag: "老君魂力+8/心情+", eff: { soulAdd: 8, mood: 15 } }] },
-    { id: "rd_11", tier: "opportunity", realm: "灵界", minLv: 51, title: "旧鲸坞海雾潮信", text: "玄溟海退潮时露出一截古老鲸骨船骸，里头卡着几块潮湿却灵韵未散的灵材。",
+    { id: "rd_11", tier: "opportunity", realm: "上域", minLv: 51, title: "旧鲸坞海雾潮信", text: "玄溟海退潮时露出一截古老鲸骨船骸，里头卡着几块潮湿却灵韵未散的灵材。",
       options: [{ text: "派人打捞炉解", tag: "道源+22/灵石+40", eff: { ess: 22, stones: 40 } }, { text: "留作镇港石碑赢香火", tag: "功德+10/香火", eff: { merit: 10, wish: 12, exp: 180 } }] },
-    { id: "rd_12", tier: "small", realm: "灵界", minLv: 51, title: "散修茶会聊「兵解散仙」", text: "几个老修压低嗓音：“渡劫十死九生，若真扛不住九九紫霄雷，记得祭起护魂至宝趁黑白无常没锁住前兵解，好歹保条命修散仙！”",
+    { id: "rd_12", tier: "small", realm: "上域", minLv: 51, title: "散修茶会聊「兵解散仙」", text: "几个老修压低嗓音：“渡劫十死九生，若真扛不住九九紫霄雷，记得祭起护魂至宝趁黑白无常没锁住前兵解，好歹保条命修散仙！”",
       options: [{ text: "记下避雷诀窍", tag: "悟性+1/修为+", eff: { insight: 1, exp: 220 } }, { text: "花灵石买一张保命符", tag: "封蚀符+2", eff: { stones: -18, items: { "FU-023": 2 } } }] },
-    { id: "rd_13", tier: "opportunity", realm: "灵界", minCh: 17, minLv: 74, title: "忘川河畔的无名灯笼", text: "纸船顺黑水缓缓飘来，灯芯弱得随时会灭。船头写着一句旧咒：欠寿者渡不过彼岸。",
+    { id: "rd_13", tier: "opportunity", realm: "上域", minCh: 17, minLv: 74, title: "忘川河畔的无名灯笼", text: "纸船顺黑水缓缓飘来，灯芯弱得随时会灭。船头写着一句旧咒：欠寿者渡不过彼岸。",
       options: [{ text: "弹一缕炉火替其引路", tag: "功德+12/心魔-15", eff: { merit: 12, demon: -15, exp: 260 } }, { text: "收取河底寒髓草", tag: "寒髓草+2", eff: { items: { "CAO-025": 2 }, debt: 2 } }] },
-    { id: "rd_14", tier: "small", realm: "灵界", minCh: 17, minLv: 74, title: "黑白无常讨一壶暖酒", text: "谢必安与范无救难得收起哭丧棒，蹲在鬼门关石阶上抱怨：“仙庭年年篡改生死簿，累得哥俩腿都跑细了。”",
+    { id: "rd_14", tier: "small", realm: "上域", minCh: 17, minLv: 74, title: "黑白无常讨一壶暖酒", text: "谢必安与范无救难得收起哭丧棒，蹲在鬼门关石阶上抱怨：“仙庭年年篡改生死簿，累得哥俩腿都跑细了。”",
       options: [{ text: "奉上赤檀灵茶", tag: "业力-8/功德+10", eff: { debt: -8, merit: 10, items: { "SHI-04": 1 } } }, { text: "趁机打听伪判官破绽", tag: "神魂+5/修为+", eff: { body: { 神魂: 5 }, exp: 320 } }] },
-    { id: "rd_15", tier: "small", realm: "灵界", minCh: 15, minLv: 65, title: "万炉宗新徒夜里吵架", text: "两名外门弟子为争一垄灵田闹到丹房门口，一人说自己浇了泉水，一人说自己守了半夜。",
+    { id: "rd_15", tier: "small", realm: "上域", minCh: 15, minLv: 65, title: "万炉宗新徒夜里吵架", text: "两名外门弟子为争一垄灵田闹到丹房门口，一人说自己浇了泉水，一人说自己守了半夜。",
       options: [{ text: "立规按劳分润", tag: "香火/心情+/修为+", eff: { exp: 260, mood: 10, merit: 6 } }, { text: "罚二人共垦荒地", tag: "药渣灰+3/灵谷+3", eff: { items: { "HUI-01": 3, "CAO-003": 3 } } }] },
-    { id: "rd_16", tier: "opportunity", realm: "仙界", minCh: 21, minLv: 91, title: "清尘巷的穷仙早市", text: "三个刚飞升的人仙蹲在街边拿旧袍子换两块仙晶，满脸写着“说好的仙界流油呢？”",
+    { id: "rd_16", tier: "opportunity", realm: "仙界", minCh: 21, minLv: 91, title: "清尘巷的穷仙早市", text: "三个刚飞升的人仙蹲在街边拿旧袍子换两块仙玉，满脸写着“说好的仙界流油呢？”",
       options: [{ text: "低毒丹平价济人", tag: "功德+15/修为+", eff: { merit: 15, exp: 1200, stones: 80 } }, { text: "收购破仙铁入炉解", tag: "道源+60", eff: { ess: 60, stones: -40 } }] },
     { id: "rd_17", tier: "small", realm: "仙界", minCh: 21, minLv: 91, reqComp: "yunshu", title: "云舒月下抚太阴琴", text: "清尘巷屋檐结了层薄霜，云舒指尖滑过琴弦：“人在凡间时听你吹嘘要重夺兜率，那时只当你是说书。”",
       options: [{ text: "安静坐着听完一曲", tag: "心魔-25/神魂+6", eff: { demon: -25, body: { 神魂: 6 }, exp: 1400 } }, { text: "邀她同饮灵茶", tag: "护/容道心+", eff: { dao: { 护: 0.5, 容: 0.5 }, mood: 18 } }] },
@@ -68,7 +68,7 @@ window.BMYL = window.BMYL || {};
     { id: "rd_20", tier: "small", realm: "仙界", minCh: 29, minLv: 161, title: "板角青牛蹭门框", text: "兜率宫重建前，青牛甩着尾巴哼哼唧唧，非要把你的灵谷糕全拱进嘴里。",
       options: [{ text: "笑骂着喂饱它", tag: "功德+8/老君魂力+15", eff: { merit: 8, soulAdd: 15, mood: 15 } }, { text: "请教老君当年旧招", tag: "筋骨+10/修为+", eff: { body: { 筋骨: 10 }, exp: 2000 } }] },
     { id: "rd_21", tier: "friction", realm: "仙界", minCh: 21, minLv: 91, title: "伪天庭巡界使勒索", text: "一队金甲天兵堵住巷口索要纯脉孝敬，见你一身杂役旧袍反而嗤笑一声准备走。",
-      options: [{ text: "忍气装穷避锋芒", tag: "财露-20/稳妥", eff: { exposureAdd: -20, exp: 1600 } }, { text: "夜里敲闷棍收战利品", tag: "仙晶+180/业力+5", eff: { stones: 180, debt: 5, exposureAdd: 12 } }] },
+      options: [{ text: "忍气装穷避锋芒", tag: "财露-20/稳妥", eff: { exposureAdd: -20, exp: 1600 } }, { text: "夜里敲闷棍收战利品", tag: "仙玉+180/业力+5", eff: { stones: 180, debt: 5, exposureAdd: 12 } }] },
     { id: "rd_22", tier: "opportunity", realm: "神界", minCh: 32, minLv: 181, title: "底层神将联名讨香火", text: "荒原边戍的数十名神将跪坐庙前：“上神庭克扣愿力千年，不如我们改拜万炉宗！”",
       options: [{ text: "设坛收归香火网", tag: "修为+5000/神晶+", eff: { exp: 5000, stones: 320, merit: 15 } }, { text: "先分粮丹解燃眉急", tag: "功德+25/心魔-15", eff: { merit: 25, demon: -15, stones: -80 } }] },
     { id: "rd_23", tier: "opportunity", realm: "神界", minCh: 34, minLv: 201, title: "荒古神墓的风铃", text: "断碑间悬挂的青铜风铃忽然自鸣，映出上古共炉文明人人皆可问道炼丹的盛景。",

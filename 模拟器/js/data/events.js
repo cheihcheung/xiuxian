@@ -71,13 +71,13 @@ BMYL.Events = {
         { text: "立刻收入灰缸备用", tag: "回元灰+2", eff: { items: { "HUI-01": 2 } } },
         { text: "分出一份给灵田试肥", tag: "田力+1｜青芜草+1", eff: { fieldFert: 1, items: { "CAO-001": 1 } } }
       ] },
-    { id: "EVT-12", tier: "small", realm: "灵界", title: "潮汐捎来漂流木",
+    { id: "EVT-12", tier: "small", realm: "上域", title: "潮汐捎来漂流木",
       text: "玄溟潮退，码头礁石上搁浅了一截浸满水灵机的浮木，还缠着海藻。",
       options: [
         { text: "捞回器坊备用", tag: "炉材+2｜道源+8", eff: { items: { "CAI-001": 2 }, ess: 8 } },
         { text: "把小蟹海贝放回潮滩", tag: "容+0.2｜灵愿+2", eff: { wish: 2, dao: { 容: 0.2 } } }
       ] },
-    { id: "EVT-13", tier: "small", realm: "灵界", minCh: 16, title: "古战场残甲呜咽",
+    { id: "EVT-13", tier: "small", realm: "上域", minCh: 16, title: "古战场残甲呜咽",
       text: "夜风掠过断矛与残甲，发出类似叹息的低响，似有旧魂不愿散去。",
       options: [
         { text: "点一炷安魂香默哀", tag: "功德+1｜灵愿+4", eff: { merit: 1, wish: 4 } },
@@ -134,13 +134,13 @@ BMYL.Events = {
         { text: "拓印研读", tag: "悟性+1｜修为+60", eff: { insight: 1, exp: 60 } },
         { text: "立块木牌免得被人踩塌", tag: "功德+1｜灵愿+2", eff: { merit: 1, wish: 2 } }
       ] },
-    { id: "EVT-22", tier: "opportunity", realm: "灵界", title: "浮光商船下单",
+    { id: "EVT-22", tier: "opportunity", realm: "上域", title: "浮光商船下单",
       text: "钱潮生手下的账房来询价，愿收一批低丹毒的丹药与修炉辅材。",
       options: [
         { text: "接下修炉零活", tag: "灵石+45｜道源+15", eff: { stones: 45, ess: 15 } },
         { text: "换取寒髓草一株", tag: "寒髓草+1", eff: { items: { "CAO-025": 1 } } }
       ] },
-    { id: "EVT-23", tier: "opportunity", realm: "灵界", minCh: 16, title: "归灵派暗哨送粮",
+    { id: "EVT-23", tier: "opportunity", realm: "上域", minCh: 16, title: "归灵派暗哨送粮",
       text: "姜砺派来的斥候留下一包朱明火枣与一份巡逻路线图。",
       options: [
         { text: "收下火枣", tag: "朱明火枣+1｜修为+120", eff: { items: { "CAO-041": 1 }, exp: 120 } },

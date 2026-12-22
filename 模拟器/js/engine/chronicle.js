@@ -31,7 +31,7 @@ BMYL.Chronicle = {
     lines.push(`- 同伴：${s.companions.map(id => (BMYL.Story.COMPANIONS.find(c => c.id === id) || {}).name || id).join("、") || "独行"}`);
     lines.push(`- 四灵：${s.spirits.map(id => (BMYL.Catalog.FOUR_SPIRITS.find(c => c.id === id) || {}).name || id).join("、") || "待寻"}`);
     lines.push(`- 奇焰与源火：${s.flames.map(id => (BMYL.Catalog.FLAMES.find(c => c.id === id) || {}).name || id).join("、") || "未得"}`);
-    lines.push(`- 已铸灵宝：${s.forgedItems.map(id => (BMYL.Constants.FORGE_RECIPES.find(r => r.id === id) || {}).name || id).join("、") || "未铸"}`);
+    lines.push(`- 已铸法宝：${s.forgedItems.map(id => (BMYL.Constants.FORGE_RECIPES.find(r => r.id === id) || {}).name || id).join("、") || "未铸"}`);
     return lines.join("\n");
   },
 

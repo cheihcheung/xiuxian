@@ -77,8 +77,8 @@ BMYL.Enemies = {
     boss_thousand_hand_puppet: () => [BMYL.Enemies.makeBossFromScale(56, "千手傩·器傀", "金", "雷", 30, 1.4, 2.6, "傀刃", "界壁重锤", 6)],
     mob_lingdu_siege: () => [
       BMYL.Enemies.makeElite(58, "衡光台舰卫", "金", "火"),
-      BMYL.Enemies.makeMob("灵界", 56, "清序器兵·甲", "金", "雷"),
-      BMYL.Enemies.makeMob("灵界", 56, "清序器兵·乙", "金", "雷")
+      BMYL.Enemies.makeMob("上域", 56, "清序器兵·甲", "金", "雷"),
+      BMYL.Enemies.makeMob("上域", 56, "清序器兵·乙", "金", "雷")
     ],
     boss_broken_mountain: () => [BMYL.Enemies.makeBossFromScale(63, "蚀化神将·断岳", "土", "木", 30, 1.45, 2.6, "裂山戟", "神荒塌", 6)],
     boss_tanmu: () => [BMYL.Enemies.makeBossFromScale(67, "蚀化檀母", "蚀", "净", 30, 1.4, 2.5, "怨根抽", "无明业火", 5)],
@@ -112,7 +112,7 @@ BMYL.Enemies = {
     const matched39 = e39.filter(x => !x.isBoss && Math.abs((x.lv || 1) - lv) <= 12);
     const names = {
       "人界": ["蚀雾灰狼", "野化赤獾", "荒山石傀", "流窜劫修"],
-      "灵界": ["蚀潮鳐奴", "浮海铁蟹", "林间影狐", "衡光哨傀"],
+      "上域": ["蚀潮鳐奴", "浮海铁蟹", "林间影狐", "衡光哨傀"],
       "神界": ["神荒残甲", "界缝蚀兽", "汲灵石傀", "叛逃金卫"],
       "仙界": ["天宫巡傀", "纯度劫影", "废丹火灵", "执序剑修"],
       "归墟": ["无名蚀影", "碎器残灵", "寂海游魂", "废料凝体"]

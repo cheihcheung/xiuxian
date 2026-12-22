@@ -165,8 +165,8 @@ BMYL.State = (function () {
       diplomacy: {
         danxia:   { name: "丹霞谷",   world: "人界", minCh: 6,  minLv: 11,  rel: 0,   allied: false, tradeCd: 0, raidCd: 0, desc: "人界炼丹大宗，盛产灵草与丹方" },
         tianxu:   { name: "天序院",   world: "人界", minCh: 10, minLv: 31,  rel: -20, allied: false, tradeCd: 0, raidCd: 0, desc: "巡查纯脉、收取供奉的冷面强宗" },
-        wanqi:    { name: "万契林",   world: "灵界", minCh: 13, minLv: 56,  rel: 10,  allied: false, tradeCd: 0, raidCd: 0, desc: "灵界灵兽与归灵契修聚集的古老山门" },
-        tiangong: { name: "天工阁",   world: "灵界", minCh: 14, minLv: 60,  rel: 5,   allied: false, tradeCd: 0, raidCd: 0, desc: "灵界炼器阵法绝艺宗门，善修古炉界钉" },
+        wanqi:    { name: "万契林",   world: "上域", minCh: 13, minLv: 56,  rel: 10,  allied: false, tradeCd: 0, raidCd: 0, desc: "上域灵兽与归灵契修聚集的古老山门" },
+        tiangong: { name: "天工阁",   world: "上域", minCh: 14, minLv: 60,  rel: 5,   allied: false, tradeCd: 0, raidCd: 0, desc: "上域炼器阵法绝艺宗门，善修古炉界钉" },
         huitian:  { name: "晦天哨站", world: "神界", minCh: 31, minLv: 181, rel: -50, allied: false, tradeCd: 0, raidCd: 0, desc: "神界黑手前哨暗桩，踏入神界后方可讨伐" }
       },
       extraEventsDone: [],
@@ -382,8 +382,8 @@ BMYL.State = (function () {
     const defaultDip = {
       danxia:   { name: "丹霞谷",   world: "人界", minCh: 6,  minLv: 11,  rel: 0,   allied: false, tradeCd: 0, raidCd: 0, desc: "人界炼丹大宗，盛产灵草与丹方" },
       tianxu:   { name: "天序院",   world: "人界", minCh: 10, minLv: 31,  rel: -20, allied: false, tradeCd: 0, raidCd: 0, desc: "巡查纯脉、收取供奉的冷面强宗" },
-      wanqi:    { name: "万契林",   world: "灵界", minCh: 13, minLv: 56,  rel: 10,  allied: false, tradeCd: 0, raidCd: 0, desc: "灵界灵兽与归灵契修聚集的古老山门" },
-      tiangong: { name: "天工阁",   world: "灵界", minCh: 14, minLv: 60,  rel: 5,   allied: false, tradeCd: 0, raidCd: 0, desc: "灵界炼器阵法绝艺宗门，善修古炉界钉" },
+      wanqi:    { name: "万契林",   world: "上域", minCh: 13, minLv: 56,  rel: 10,  allied: false, tradeCd: 0, raidCd: 0, desc: "上域灵兽与归灵契修聚集的古老山门" },
+      tiangong: { name: "天工阁",   world: "上域", minCh: 14, minLv: 60,  rel: 5,   allied: false, tradeCd: 0, raidCd: 0, desc: "上域炼器阵法绝艺宗门，善修古炉界钉" },
       huitian:  { name: "晦天哨站", world: "神界", minCh: 31, minLv: 181, rel: -50, allied: false, tradeCd: 0, raidCd: 0, desc: "神界黑手前哨暗桩，踏入神界后方可讨伐" }
     };
     if (!s.diplomacy) s.diplomacy = defaultDip;
@@ -414,7 +414,7 @@ BMYL.State = (function () {
       s.apMax = targetApMax;
     }
     if (!Array.isArray(s.extraEventsDone)) s.extraEventsDone = [];
-    // 对标《聚宝仙盆》铁律：旧档若低境强装了高品心法/灵宝，自动暂封回储物（绝不删物品！）
+    // 对标《聚宝仙盆》铁律：旧档若低境强装了高品心法/法宝，自动暂封回储物（绝不删物品！）
     const maxTier = BMYL.Constants.getMaxTierForLevel(s.level);
     if (s.equippedTech && BMYL.Compendium && BMYL.Compendium.coreTechniques19) {
       const eqT = BMYL.Compendium.coreTechniques19.find(x => x.id === s.equippedTech);

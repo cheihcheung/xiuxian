@@ -1,4 +1,4 @@
-/* 《炉天问道》全四界具名人物志（44 位：26位旧稿原著人物 + 18位神话/地府/仙庭/神界核心人物） */
+/* 《炉天问道》全三界具名人物志（44 位：26位旧稿原著人物 + 18位神话/地府/仙庭/神界核心人物） */
 window.BMYL = window.BMYL || {};
 BMYL.NPCs = [
   {
@@ -7,9 +7,9 @@ BMYL.NPCs = [
     "icon": "◈",
     "color": "#e6b355",
     "faction": "青芜宗/万炉宗",
-    "realm": "凡人→天道主宰",
+    "realm": "凡人→创世神",
     "rel": "主角",
-    "bio": "五行杂灵根废籍起步，踢炉认主太清八卦炉，执掌万炉终证天道主宰。",
+    "bio": "五行杂灵根废籍起步，踢炉认主太清八卦炉，执掌万炉终证创世神。",
     "world": "人界",
     "minLv": 0,
     "minCh": 1,
@@ -108,7 +108,7 @@ BMYL.NPCs = [
     "realm": "元婴→仙王",
     "rel": "父亲",
     "bio": "伪装破炉藏于青芜坞三千年，神荒废炉堆重逢传下守炉锤。",
-    "world": "灵界",
+    "world": "上域",
     "minLv": 70,
     "minCh": 16,
     "allowSocial": true
@@ -164,8 +164,8 @@ BMYL.NPCs = [
     "faction": "玄溟潮滩",
     "realm": "炼虚散修",
     "rel": "引路前辈",
-    "bio": "灵界初入时搭救主角、点拨灵根容量上限的摆渡老人。",
-    "world": "灵界",
+    "bio": "上域初入时搭救主角、点拨灵根容量上限的摆渡老人。",
+    "world": "上域",
     "minLv": 51,
     "minCh": 11,
     "allowSocial": true
@@ -221,7 +221,7 @@ BMYL.NPCs = [
     "realm": "上古神灵",
     "rel": "护道四灵",
     "bio": "栖霞古赤檀化灵，青芜一战最后鹿鸣逼退闻人镜。",
-    "world": "灵界",
+    "world": "上域",
     "minLv": 51,
     "minCh": 11,
     "allowSocial": true
@@ -319,7 +319,7 @@ BMYL.NPCs = [
     "realm": "合体",
     "rel": "隐藏人物",
     "bio": "守阁旧修，藏有上古《共炉文明》留影秘辛。",
-    "world": "灵界",
+    "world": "上域",
     "minLv": 60,
     "minCh": 14,
     "allowSocial": true
@@ -333,7 +333,7 @@ BMYL.NPCs = [
     "realm": "大乘",
     "rel": "强敌",
     "bio": "封锁旧鲸坞的仙庭眼线，试图扼杀万炉宗开山。",
-    "world": "灵界",
+    "world": "上域",
     "minLv": 65,
     "minCh": 15,
     "allowSocial": false
@@ -361,7 +361,7 @@ BMYL.NPCs = [
     "realm": "大乘残念",
     "rel": "试炼之主",
     "bio": "守卫万契林与赤檀旧约的古老残念。",
-    "world": "灵界",
+    "world": "上域",
     "minLv": 74,
     "minCh": 17,
     "allowSocial": false
@@ -404,7 +404,7 @@ BMYL.NPCs = [
     "realm": "合体",
     "rel": "夺舍反派",
     "bio": "表面慈祥老祖，暗中夺舍弟子续命，终被主角反杀独吞秘库。",
-    "world": "灵界",
+    "world": "上域",
     "minLv": 60,
     "minCh": 14,
     "allowSocial": false
@@ -571,7 +571,7 @@ BMYL.NPCs = [
     "faction": "兜率宫",
     "realm": "仙王神宠",
     "rel": "老君坐骑",
-    "bio": "随老君征战四界，护持丹房与兜率遗宝。",
+    "bio": "随老君征战三界，护持丹房与兜率遗宝。",
     "world": "仙界",
     "minLv": 161,
     "minCh": 29,
@@ -600,7 +600,7 @@ BMYL.NPCs = [
     "realm": "金仙",
     "rel": "天劫执法",
     "bio": "渡劫期挥落私雷加害下界天才，被主角雷中逆斩。",
-    "world": "灵界",
+    "world": "上域",
     "minLv": 81,
     "minCh": 19,
     "allowSocial": false

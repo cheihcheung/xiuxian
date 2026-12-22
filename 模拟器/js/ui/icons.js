@@ -372,7 +372,7 @@ BMYL.Icons = {
       `);
     }
 
-    // 4. 灵符（talisman）→ 朱砂黄纸道符（按属性画符纹）
+    // 4. 灵符（talisman）→ 朱砂黄纸灵符（按属性画符纹）
     if (cat === "talisman") {
       const ink = /冰|寒|水|甘霖|清露/.test(name) ? "#2b6cb0" : /木|藤|催芽/.test(name) ? "#276749" : /雷|电/.test(name) ? "#6b46c1" : "#b82923";
       const paper = tier >= 5 ? "#fff1ba" : "#f2d28b";

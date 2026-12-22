@@ -25,7 +25,7 @@ BMYL.App = {
   },
 
   runBoot() {
-    const steps = ["点燃丹炉…", "铺开四界一墟…", "清点灵草丹药…", "唤醒灰团…", "炉火已旺，请入道"];
+    const steps = ["点燃丹炉…", "铺开三界一墟…", "清点灵草丹药…", "唤醒灰团…", "炉火已旺，请入道"];
     const fill = document.getElementById("boot-bar-fill");
     const txt = document.getElementById("boot-step-text");
     let idx = 0, done = false;

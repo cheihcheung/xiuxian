@@ -1,4 +1,4 @@
-/* 纯函数引擎 v2.0：90级曲线 · 六维三账 · 伤害三分 · 守恒断言 */
+/* 纯函数引擎 v6.0：三界27境×9层=243级曲线 · 六维三账 · 伤害三分 · 守恒断言 */
 window.BMYL = window.BMYL || {};
 
 BMYL.Math = {
@@ -10,11 +10,11 @@ BMYL.Math = {
   },
 
   getRealmLabel(lv) {
-    if (lv >= 240) return "神帝圆满·主宰";
+    if (lv >= 243) return "创世神九层·圆满";
     const r = this.getRealm(lv);
     if (lv <= 0) return "凡人";
-    const sub = ((lv - r.minLv) % 10) + 1;
-    const cn = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"][sub] || `${sub}`;
+    const sub = ((lv - r.minLv) % 9) + 1;
+    const cn = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"][sub] || `${sub}`;
     return `${r.name}${cn}层`;
   },
 
@@ -36,13 +36,13 @@ BMYL.Math = {
     return out;
   },
 
-  // 已装配心法与灵宝真实加成汇总（打通 coreTechniques19 / coreTreasures12 / FORGE_RECIPES）
+  // 已装配心法与法宝真实加成汇总（打通 coreTechniques19 / coreTreasures12 / FORGE_RECIPES）
   getGearBonuses(s) {
     let atkAdd = 0, defAdd = 0, hpAdd = 0, shiAdd = 0, spdAdd = 0, convBonus = 0;
     const eqList = s.equippedTreasures || [];
     const trPool = (BMYL.Compendium && BMYL.Compendium.coreTreasures12) || [];
     const fPool = BMYL.Constants.FORGE_RECIPES || [];
-    const tierMap = { "凡器": 1, "法器": 1, "灵器": 2, "灵宝": 3, "法宝": 4, "仙器": 6, "神器": 8 };
+    const tierMap = { "凡器": 1, "一品法宝": 1, "二品法宝": 2, "三品法宝": 3, "四品法宝": 4, "五品法宝": 5, "六品法宝": 6, "七品法宝": 7, "八品法宝": 8, "九品法宝": 9, "仙器": 8, "神器": 9 };
     eqList.forEach(id => {
       const t = trPool.find(x => x.id === id);
       const f = fPool.find(x => x.id === id || x.outId === id);
@@ -168,8 +168,8 @@ BMYL.Math = {
     }
 
     let envPenalty = 1.0;
-    if (loc.realm === "神界" && s.level < 181) envPenalty = 0.8;
-    if (loc.realm === "仙界" && s.level < 91 && !s.root.harmonized) envPenalty = 0.7;
+    if (loc.realm === "神界" && s.level < 163) envPenalty = 0.8;
+    if (loc.realm === "仙界" && s.level < 82 && !s.root.harmonized) envPenalty = 0.7;
     if (loc.realm === "归墟" && !s.spirits.includes("xulian")) envPenalty = 0.5;
 
     // 炉中界静修微加成 + 香火愿力反哺修炼 + 已布阵法永久增幅

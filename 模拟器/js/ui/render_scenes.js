@@ -91,7 +91,7 @@ BMYL.RenderScenes = {
             <strong>◈ 沙盒仙途</strong>
             <span class="tag-pill cyan">${s.age}/${s.lifespan.max}岁</span>
           </div>
-          <p class="quest-desc">${s.level === 0 ? "凡人阶段：积攒 80 修为即可开脉踏入【炼气一层】！" : `真实寿元倒计时，四界二十四境共 ${BMYL.Constants.MAX_LEVEL} 级。`}</p>
+          <p class="quest-desc">${s.level === 0 ? "凡人阶段：积攒 80 修为即可开脉踏入【炼气一层】！" : `真实寿元倒计时，三界二十七境共 ${BMYL.Constants.MAX_LEVEL} 级。`}</p>
           <div class="quest-actions">
             ${canBreak && tk ? `<button class="jade-btn primary sm" id="btn-sb-trial">渡劫突破</button>` : ""}
             <button class="jade-btn sm" id="btn-sb-explore">就地历练</button>
@@ -110,10 +110,10 @@ BMYL.RenderScenes = {
       { key: "market",    label: "云梦坊市", icon: "stone",   unlocked: true, sub: "买卖/功法", act: () => BMYL.RenderModals.openMarket(app) },
       { key: "npcs",      label: "人物志",   icon: "party",   unlocked: true, sub: `已识 ${metNpcCnt} 人`, act: () => BMYL.RenderModals.openNpcs(app) },
       { key: "catalog",   label: "百艺图鉴", icon: "map",     unlocked: true, sub: `谱${BMYL.GrandLibrary ? `${BMYL.GrandLibrary.countUnlocked(s.level)}/${BMYL.GrandLibrary.total}` : 731}`, act: () => BMYL.RenderModals.openCatalog(app) },
-      { key: "map",       label: "四界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
+      { key: "map",       label: "三界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
       { key: "furnace",   label: "百炼炉",   icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
       { key: "garden",    label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: "五性炉灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
-      { key: "gear",      label: "心法灵宝", icon: "repair",  unlocked: hasGearUnlock, hint: "获得第2部功法或第1件灵宝后解锁", sub: `戴${(s.equippedTreasures || []).length}/4`, act: () => BMYL.RenderModals.openGear(app) },
+      { key: "gear",      label: "心法法宝", icon: "repair",  unlocked: hasGearUnlock, hint: "获得第2部功法或第1件法宝后解锁", sub: `戴${(s.equippedTreasures || []).length}/4`, act: () => BMYL.RenderModals.openGear(app) },
       { key: "party",     label: "众灵道侣", icon: "party",   unlocked: s.chapter >= 2 || s.companions.length > 0, hint: "第2章结识苏青梧等同伴后解锁", sub: `出战${Math.min(5, 1 + s.companions.length)}/5`, act: () => app.switchScene("party") },
       { key: "valley",    label: "秘境谷",   icon: "compass", unlocked: s.chapter >= 2 || s.level >= 2, hint: "晋升 Lv2 或进入第2章后解锁", sub: "三层深入", act: () => BMYL.RenderModals.openSecretValleys(app) },
       { key: "pets",      label: "灵宠进化", icon: "wish",    unlocked: (s.pets || []).length > 0, hint: "收服第一只灵宠后解锁", sub: `${(s.pets || []).length}/8 三阶`, act: () => BMYL.RenderModals.openPetEvo(app) },
@@ -311,7 +311,7 @@ BMYL.RenderScenes = {
     } else if (tab === "forge") {
       const curName = BMYL.Constants.getCurrencyName(s.level);
       const maxTier = BMYL.Constants.getMaxTierForLevel(s.level);
-      const fOrder = { "法器": 1, "灵器": 2, "灵宝": 4, "法宝": 6, "仙器": 8, "神器": 9 };
+      const fOrder = { "法宝": 1, "法宝": 2, "法宝": 4, "法宝": 6, "仙器": 8, "神器": 9 };
       const shownForge = BMYL.Constants.FORGE_RECIPES.filter(r => s.forgedItems.includes(r.id) || (fOrder[r.tier] || 1) <= maxTier + 1);
       const hidForge = BMYL.Constants.FORGE_RECIPES.length - shownForge.length;
       bodyHtml = `
@@ -387,7 +387,7 @@ BMYL.RenderScenes = {
             const revealed = owned || s.chapter >= (f.ch - 1);
             return `<div class="craft-card" style="opacity:${owned ? 1 : 0.48};">
               <strong>${revealed ? f.name : "🔒 未现世异火"} <span class="tag-pill ember">${revealed ? f.kind : "机缘未至"}</span></strong>
-              <small>${revealed ? `${f.spiritName ? `化形：${f.spiritName} · ` : ""}${f.desc}` : "随游历四界与主线推进逐步显露真名。"}</small>
+              <small>${revealed ? `${f.spiritName ? `化形：${f.spiritName} · ` : ""}${f.desc}` : "随游历三界与主线推进逐步显露真名。"}</small>
               <div class="craft-foot">
                 <small>${fused ? "已融主修" : owned ? "已收服" : revealed ? `Ch${f.ch}线索` : "未解锁"}</small>
                 <button class="jade-btn sm primary" data-fuse-flame="${f.id}" ${(!owned || fused) ? "disabled" : ""}>${fused ? "已融" : "融火进化"}</button>
@@ -700,7 +700,7 @@ BMYL.RenderScenes = {
         <div class="party-grid">
           ${BMYL.Catalog.FOUR_SPIRITS.map(sp => {
             const has = s.spirits.includes(sp.id);
-            return `<div class="party-card" style="opacity:${has ? 1 : 0.42};"><strong>${has ? sp.name : "🔒 未现世古灵"}</strong><small style="color:var(--text-sub);">${has ? sp.skill : "随主线游历灵界/归墟寻回"}</small></div>`;
+            return `<div class="party-card" style="opacity:${has ? 1 : 0.42};"><strong>${has ? sp.name : "🔒 未现世古灵"}</strong><small style="color:var(--text-sub);">${has ? sp.skill : "随主线游历上域/归墟寻回"}</small></div>`;
           }).join("")}
         </div>
       </div>`;

@@ -1,83 +1,81 @@
-/* 《炉天问道》v3.0 常数表：四界24境×10层=240级 · 天道主宰 · 品级×品阶 · 老君魂力 · 香火 */
+/* 《炉天问道》v6.0 常数表：三界27境×9层=243级 · 灵石/仙玉/神晶(1:1,000) · 一~九品直称 */
 window.BMYL = window.BMYL || {};
 
 BMYL.Constants = {
-  MAX_LEVEL: 240,
+  MAX_LEVEL: 243,
   DAYS_PER_STEP: 10,   // 每次周期结算 10 天
   DAYS_PER_SEASON: 30, // 每季 30 天
   DAYS_PER_YEAR: 120,  // 1 年 = 120 天
 
-  // 突破至下一大境界的门槛等级（每境 10 层）
+  // 突破至下一大境界的门槛等级（三界 27 境，每境 9 层，共 26 道破境门槛）
   TRIAL_GATES: {
-    10: "zhuji", 20: "jindan", 30: "yuanying", 40: "huashen",
-    50: "lianxu", 60: "heti", 70: "dacheng", 80: "dujie",
-    90: "renxian", 100: "zhenxian", 110: "xuanxian", 120: "jinxian",
-    130: "taiyi", 140: "daluo", 150: "xianwang", 160: "xianzun", 170: "xiandi",
-    180: "shenren", 190: "tianshen", 200: "shenwang", 210: "shenhuang",
-    220: "shenzun", 230: "shendi"
+    9: "zhuji", 18: "jindan", 27: "yuanying", 36: "huashen",
+    45: "lianxu", 54: "heti", 63: "dacheng", 72: "dujie",
+    81: "renxian", 90: "dixian", 99: "tianxian", 108: "xuanxian",
+    117: "jinxian", 126: "taiyi", 135: "daluo", 144: "xianwang", 153: "xianzun",
+    162: "shenjiang", 171: "shenyu", 180: "shenling", 189: "shenjun",
+    198: "shenzun", 207: "shenwang", 216: "shenhuang", 225: "shendi", 234: "chuangshi"
   },
 
-  // 正统四界 24 境 × 每境 10 层 = 240 级（寿元严格递增：凡人80→炼气100→筑基200→金丹500→元婴1000→...）
+  // 三界 27 境 × 每境 9 层 = 243 级（严格对齐《修真体系百科_通用基础逻辑》3.8 寿元基准）
   REALMS: [
-    { key: "mortal",   world: "人界", name: "凡人",     minLv: 0,   maxLv: 0,   lifespan: 80,     energy: "凡俗气血", color: "#c2b699" },
-    { key: "lianqi",   world: "人界", name: "炼气",     minLv: 1,   maxLv: 10,  lifespan: 100,    energy: "气态灵气", color: "#7be3be" },
-    { key: "zhuji",    world: "人界", name: "筑基",     minLv: 11,  maxLv: 20,  lifespan: 220,    energy: "液态真元", color: "#54aee0" },
-    { key: "jindan",   world: "人界", name: "金丹",     minLv: 21,  maxLv: 30,  lifespan: 500,    energy: "固态金丹", color: "#e6b355" },
-    { key: "yuanying", world: "人界", name: "元婴",     minLv: 31,  maxLv: 40,  lifespan: 1000,   energy: "元婴神魂", color: "#ffd982" },
-    { key: "huashen",  world: "人界", name: "化神",     minLv: 41,  maxLv: 50,  lifespan: 2000,   energy: "化凡意境", color: "#f08d4d" },
-    { key: "lianxu",   world: "灵界", name: "炼虚",     minLv: 51,  maxLv: 60,  lifespan: 4000,   energy: "法则初凝", color: "#c484ff" },
-    { key: "heti",     world: "灵界", name: "合体",     minLv: 61,  maxLv: 70,  lifespan: 8000,   energy: "天人同调", color: "#ff7e70" },
-    { key: "dacheng",  world: "灵界", name: "大乘",     minLv: 71,  maxLv: 80,  lifespan: 15000,  energy: "灵界巅峰", color: "#ffe7a3" },
-    { key: "dujie",    world: "灵界", name: "渡劫",     minLv: 81,  maxLv: 90,  lifespan: 30000,  energy: "九九劫元", color: "#fff5d6" },
-    { key: "renxian",  world: "仙界", name: "人仙",     minLv: 91,  maxLv: 100, lifespan: 50000,  energy: "初阶仙元", color: "#9ee6d4" },
-    { key: "zhenxian", world: "仙界", name: "真仙",     minLv: 101, maxLv: 110, lifespan: 80000,  energy: "凝实仙元", color: "#78d5f5" },
-    { key: "xuanxian", world: "仙界", name: "玄仙",     minLv: 111, maxLv: 120, lifespan: 120000, energy: "玄妙仙律", color: "#68b5ff" },
-    { key: "jinxian",  world: "仙界", name: "金仙",     minLv: 121, maxLv: 130, lifespan: 250000, energy: "不朽金性", color: "#f5c76b" },
-    { key: "taiyi",    world: "仙界", name: "太乙金仙", minLv: 131, maxLv: 140, lifespan: 500000, energy: "三花聚顶", color: "#ffd884" },
-    { key: "daluo",    world: "仙界", name: "大罗金仙", minLv: 141, maxLv: 150, lifespan: 1000000,energy: "跳出三界", color: "#ffb25c" },
-    { key: "xianwang", world: "仙界", name: "仙王",     minLv: 151, maxLv: 160, lifespan: 2000000,energy: "一方仙域", color: "#ff9a52" },
-    { key: "xianzun",  world: "仙界", name: "仙尊",     minLv: 161, maxLv: 170, lifespan: 5000000,energy: "兜率尊位", color: "#ff8668" },
-    { key: "xiandi",   world: "仙界", name: "仙帝",     minLv: 171, maxLv: 180, lifespan: 10000000,energy: "凌霄帝权", color: "#ff6f80" },
-    { key: "shenren",  world: "神界", name: "神人",     minLv: 181, maxLv: 190, lifespan: 20000000,energy: "初凝神力", color: "#d9b0ff" },
-    { key: "tianshen", world: "神界", name: "天神",     minLv: 191, maxLv: 200, lifespan: 40000000,energy: "神将威权", color: "#c293ff" },
-    { key: "shenwang", world: "神界", name: "神王",     minLv: 201, maxLv: 210, lifespan: 80000000,energy: "香火神国", color: "#ae7eff" },
-    { key: "shenhuang",world: "神界", name: "神皇",     minLv: 211, maxLv: 220, lifespan: 160000000,energy: "诸神共尊", color: "#ffa3da" },
-    { key: "shenzun",  world: "神界", name: "神尊",     minLv: 221, maxLv: 230, lifespan: 320000000,energy: "混沌本源", color: "#ffd278" },
-    { key: "shendi",   world: "神界", name: "神帝",     minLv: 231, maxLv: 240, lifespan: 999999999,energy: "天道主宰", color: "#fff8db" }
+    { key: "mortal",    world: "人界", sub: "下域", name: "凡人",     minLv: 0,   maxLv: 0,   lifespan: 80,           energy: "凡俗气血", color: "#c2b699" },
+    { key: "lianqi",    world: "人界", sub: "下域", name: "炼气",     minLv: 1,   maxLv: 9,   lifespan: 120,          energy: "气态灵气", color: "#7be3be" },
+    { key: "zhuji",     world: "人界", sub: "下域", name: "筑基",     minLv: 10,  maxLv: 18,  lifespan: 240,          energy: "液态真元", color: "#54aee0" },
+    { key: "jindan",    world: "人界", sub: "下域", name: "金丹",     minLv: 19,  maxLv: 27,  lifespan: 600,          energy: "固态金丹", color: "#e6b355" },
+    { key: "yuanying",  world: "人界", sub: "下域", name: "元婴",     minLv: 28,  maxLv: 36,  lifespan: 1200,         energy: "元婴神魂", color: "#ffd982" },
+    { key: "huashen",   world: "人界", sub: "上域", name: "化神",     minLv: 37,  maxLv: 45,  lifespan: 3000,         energy: "化凡意境", color: "#f08d4d" },
+    { key: "lianxu",    world: "人界", sub: "上域", name: "炼虚",     minLv: 46,  maxLv: 54,  lifespan: 6000,         energy: "法则初凝", color: "#c484ff" },
+    { key: "heti",      world: "人界", sub: "上域", name: "合体",     minLv: 55,  maxLv: 63,  lifespan: 12000,        energy: "天人同调", color: "#ff7e70" },
+    { key: "dacheng",   world: "人界", sub: "上域", name: "大乘",     minLv: 64,  maxLv: 72,  lifespan: 30000,        energy: "上域巅峰", color: "#ffe7a3" },
+    { key: "dujie",     world: "人界", sub: "上域", name: "渡劫",     minLv: 73,  maxLv: 81,  lifespan: 50000,        energy: "九九劫元", color: "#fff5d6" },
+    { key: "renxian",   world: "仙界", sub: "仙域", name: "人仙",     minLv: 82,  maxLv: 90,  lifespan: 100000,       energy: "初阶仙元", color: "#9ee6d4" },
+    { key: "dixian",    world: "仙界", sub: "仙域", name: "地仙",     minLv: 91,  maxLv: 99,  lifespan: 250000,       energy: "地脉仙元", color: "#80dfc4" },
+    { key: "tianxian",  world: "仙界", sub: "仙域", name: "天仙",     minLv: 100, maxLv: 108, lifespan: 500000,       energy: "圆满仙躯", color: "#78d5f5" },
+    { key: "xuanxian",  world: "仙界", sub: "仙域", name: "玄仙",     minLv: 109, maxLv: 117, lifespan: 1200000,      energy: "玄妙仙律", color: "#68b5ff" },
+    { key: "jinxian",   world: "仙界", sub: "仙域", name: "金仙",     minLv: 118, maxLv: 126, lifespan: 3000000,      energy: "不朽金性", color: "#f5c76b" },
+    { key: "taiyi",     world: "仙界", sub: "仙域", name: "太乙金仙", minLv: 127, maxLv: 135, lifespan: 8000000,      energy: "三花聚顶", color: "#ffd884" },
+    { key: "daluo",     world: "仙界", sub: "仙域", name: "大罗金仙", minLv: 136, maxLv: 144, lifespan: 20000000,     energy: "超脱长河", color: "#ffb25c" },
+    { key: "xianwang",  world: "仙界", sub: "仙域", name: "仙王",     minLv: 145, maxLv: 153, lifespan: 50000000,     energy: "一方仙域", color: "#ff9a52" },
+    { key: "xianzun",   world: "仙界", sub: "仙域", name: "仙尊",     minLv: 154, maxLv: 162, lifespan: 100000000,    energy: "仙界绝巅", color: "#ff6f80" },
+    { key: "shenjiang", world: "神界", sub: "神域", name: "神将",     minLv: 163, maxLv: 171, lifespan: 300000000,    energy: "初凝神格", color: "#d9b0ff" },
+    { key: "shenyu",    world: "神界", sub: "神域", name: "神御",     minLv: 172, maxLv: 180, lifespan: 600000000,    energy: "执掌神权", color: "#c293ff" },
+    { key: "shenling",  world: "神界", sub: "神域", name: "神灵",     minLv: 181, maxLv: 189, lifespan: 1500000000,   energy: "完整神性", color: "#b68cff" },
+    { key: "shenjun",   world: "神界", sub: "神域", name: "神君",     minLv: 190, maxLv: 198, lifespan: 3000000000,   energy: "法则神国", color: "#ae7eff" },
+    { key: "shenzun",   world: "神界", sub: "神域", name: "神尊",     minLv: 199, maxLv: 207, lifespan: 8000000000,   energy: "万法归神", color: "#a575ff" },
+    { key: "shenwang",  world: "神界", sub: "神域", name: "神王",     minLv: 208, maxLv: 216, lifespan: 20000000000,  energy: "香火神职", color: "#ffa3da" },
+    { key: "shenhuang", world: "神界", sub: "神域", name: "神皇",     minLv: 217, maxLv: 225, lifespan: 50000000000,  energy: "神朝霸主", color: "#ffc2e5" },
+    { key: "shendi",    world: "神界", sub: "神域", name: "神帝",     minLv: 226, maxLv: 234, lifespan: 100000000000, energy: "诸天秩序", color: "#ffd278" },
+    { key: "chuangshi", world: "神界", sub: "神域", name: "创世神",   minLv: 235, maxLv: 243, lifespan: 999999999999, energy: "造物绝顶", color: "#fff8db" }
   ],
 
-  // 三界正统货币、洞府称呼、界域与品阶映射（全项目唯一真源，严禁跨界泄漏！）
-  getCurrencyName(lv) { return lv >= 181 ? "神晶" : lv >= 91 ? "仙晶" : "灵石"; },
-  getAbodeName(lv)    { return lv >= 181 ? "神国" : lv >= 91 ? "仙府" : lv >= 51 ? "道场" : "洞府"; },
+  // 三界正统货币（灵石 / 仙玉 / 神晶，同界与跨界统一 1:1,000）、洞府称呼、界域与品阶映射
+  CURRENCY_RATIO: 1000,
+  getCurrencyName(lv) { return lv >= 163 ? "神晶" : lv >= 82 ? "仙玉" : "灵石"; },
+  getAbodeName(lv)    { return lv >= 163 ? "神国" : lv >= 82 ? "仙府" : lv >= 37 ? "道场" : "洞府"; },
   getWorldForLevel(lv) {
-    if (lv >= 181) return "神界";
-    if (lv >= 91) return "仙界";
-    if (lv >= 51) return "灵界";
+    if (lv >= 163) return "神界";
+    if (lv >= 82) return "仙界";
     return "人界";
   },
   getWorldOrder(world) {
-    if (world === "神界") return 4;
-    if (world === "仙界" || world === "归墟") return 3;
-    if (world === "灵界" || world === "地府") return 2;
+    if (world === "神界") return 3;
+    if (world === "仙界" || world === "归墟") return 2;
     return 1;
   },
+  // 同界 N 境对应同界 N 品（人界 1~9 / 仙界 1~9 / 神界 1~9）
   getMaxTierForLevel(lv) {
-    if (lv <= 10) return 1;
-    if (lv <= 20) return 2;
-    if (lv <= 30) return 3;
-    if (lv <= 40) return 4;
-    if (lv <= 50) return 5;
-    if (lv <= 70) return 6;
-    if (lv <= 90) return 7;
-    if (lv <= 180) return 8;
-    return 9;
+    if (lv <= 0) return 1;
+    const r = this.getRealmIndex(lv); // 1..27
+    return ((r - 1) % 9) + 1;
   },
-  // 炉铸器物阶名 → 对应最高穿戴品阶（对标《聚宝仙盆》：法器=炼气/灵器=筑基/法宝=金丹/灵宝=元婴+/仙器=仙界/神器=神界）
+  // 法宝/仙器/神器统一按 1~9 品直称映射（保留旧字符串回退兼容）
   getForgeRank(tierName) {
-    if (tierName === "法器") return 1;
-    if (tierName === "灵器") return 2;
-    if (tierName === "法宝") return 3;
-    if (tierName === "灵宝") return 4;
+    const m = /^([一二三四五六七八九1-9])品/.exec(String(tierName || ""));
+    if (m) {
+      const idx = "一二三四五六七八九".indexOf(m[1]);
+      return idx >= 0 ? idx + 1 : Number(m[1]);
+    }
     if (tierName === "仙器") return 8;
     if (tierName === "神器") return 9;
     return 1;
@@ -129,27 +127,27 @@ BMYL.Constants = {
     { minFlames: 7, name: "《太清炉天混沌经》", grade: "仙/神品", conv: 1.72, desc: "万火臣服，重塑天道根基！" }
   ],
 
-  // 丹师公会 1–9 品认证（对标《聚宝仙盆》圣丹城铁律：逐级考核 + 官方试材实考 + 高品万卷碑丹文留痕！）
+  // 丹师公会 1–9 品认证（人界一~九品，仙界/神界按界域切仙玉/神晶，尊称仅作荣誉号）
   ALCHEMIST_RANKS: [
-    { rank: 1, name: "一品丹徒", minLv: 5,   cur: "灵石", spiritReq: 30,          stonesFee: 60,      rep: 15,  danWenReq: 0,  reqText: "缴 1 转回春丹×2（耗用）",        desc: "解锁药铺 95 折，稳出 1 转极品。" },
-    { rank: 2, name: "二品丹师", minLv: 15,  cur: "灵石", spiritReq: 136,         stonesFee: 450,     rep: 30,  danWenReq: 0,  reqText: "筑基 Lv15+ 且备锻骨丹×1（耗用）", desc: "可赴百草评鉴会，丹毒 -10%。" },
-    { rank: 3, name: "三品丹宗", minLv: 25,  cur: "灵石", spiritReq: 596,         stonesFee: 3200,    rep: 55,  danWenReq: 0,  reqText: "金丹 Lv25+ 且备金纹破境丹×1",    desc: "引 2 色丹雷，拍卖寄售溢价 +15%。" },
-    { rank: 4, name: "四品丹王", minLv: 35,  cur: "灵石", spiritReq: 2627,        stonesFee: 22000,   rep: 90,  danWenReq: 0,  reqText: "须已融炼 ≥1 道奇焰",             desc: "名动一洲，每次炼丹额外成丹 +1。" },
-    { rank: 5, name: "五品丹皇", minLv: 45,  cur: "灵石", spiritReq: 11600,       stonesFee: 150000,  rep: 140, danWenReq: 1,  reqText: "化凡悟道 + 万卷碑刻丹文 ≥1 篇",  desc: "引 3 色丹雷，药铺采购 88 折。" },
-    { rank: 6, name: "六品丹尊", minLv: 61,  cur: "灵石", spiritReq: 109100,      stonesFee: 1200000, rep: 220, danWenReq: 3,  reqText: "灵炉/玄炉以上 + 万卷碑丹文 ≥3 篇",desc: "灵界宗师，丹雷淬壁效果 +30%。" },
-    { rank: 7, name: "七品丹圣", minLv: 91,  cur: "仙晶", spiritReq: 3631000,     stonesFee: 8000,    rep: 340, danWenReq: 5,  reqText: "登临仙界 + 万卷碑丹文 ≥5 篇",    desc: "仙界供奉，可稳炼 7–8 转仙丹。" },
-    { rank: 8, name: "八品丹神", minLv: 151, cur: "仙晶", spiritReq: 1246000000,  stonesFee: 120000,  rep: 520, danWenReq: 8,  reqText: "仙王 Lv151+ + 万卷碑丹文 ≥8 篇", desc: "兜率客卿，极品成丹率大幅提升。" },
-    { rank: 9, name: "九品丹帝", minLv: 201, cur: "神晶", spiritReq: 141300000000,stonesFee: 50000,   rep: 880, danWenReq: 12, reqText: "神王 Lv201+ + 万卷碑丹文 ≥12 篇",desc: "万炉共尊，可炼太清归元神丹！" }
+    { rank: 1, name: "一品丹师", minLv: 5,   cur: "灵石", spiritReq: 30,          stonesFee: 60,      rep: 15,  danWenReq: 0,  reqText: "购10份官方材实考（≥20%成丹或出中品）", desc: "解锁药铺 95 折，稳出一品灵丹。" },
+    { rank: 2, name: "二品丹师", minLv: 12,  cur: "灵石", spiritReq: 120,         stonesFee: 450,     rep: 30,  danWenReq: 0,  reqText: "筑基且购10份官材实考",                  desc: "可赴百草评鉴会，丹毒 -10%。" },
+    { rank: 3, name: "三品丹师", minLv: 22,  cur: "灵石", spiritReq: 520,         stonesFee: 3200,    rep: 55,  danWenReq: 0,  reqText: "金丹且购10份官材实考",                  desc: "拍卖寄售溢价 +15%。" },
+    { rank: 4, name: "四品丹师", minLv: 31,  cur: "灵石", spiritReq: 2400,        stonesFee: 22000,   rep: 90,  danWenReq: 0,  reqText: "须已融炼 ≥1 道奇焰",                    desc: "名动一域，每次炼丹额外成丹 +1。" },
+    { rank: 5, name: "五品丹师", minLv: 40,  cur: "灵石", spiritReq: 10500,       stonesFee: 150000,  rep: 140, danWenReq: 1,  reqText: "化凡悟道 + 万卷碑刻丹文 ≥1 篇",         desc: "药铺采购 88 折，可受丹尊尊称。" },
+    { rank: 6, name: "六品丹师", minLv: 50,  cur: "灵石", spiritReq: 95000,       stonesFee: 1200000, rep: 220, danWenReq: 3,  reqText: "上域宗师 + 万卷碑丹文 ≥3 篇",           desc: "丹雷淬壁效果 +30%。" },
+    { rank: 7, name: "七品丹师", minLv: 60,  cur: "灵石", spiritReq: 420000,      stonesFee: 8000000, rep: 340, danWenReq: 5,  reqText: "合体且万卷碑丹文 ≥5 篇",                desc: "可稳炼七品合体灵丹。" },
+    { rank: 8, name: "八品丹师", minLv: 68,  cur: "灵石", spiritReq: 1800000,     stonesFee: 50000000,rep: 520, danWenReq: 8,  reqText: "大乘且万卷碑丹文 ≥8 篇",                desc: "人界圣地供奉，极品成丹率大幅提升。" },
+    { rank: 9, name: "九品丹师", minLv: 75,  cur: "灵石", spiritReq: 6500000,     stonesFee: 200000000,rep:880, danWenReq: 12, reqText: "渡劫且万卷碑丹文 ≥12 篇",               desc: "人界丹道绝巅，可炼九品渡劫丹！" }
   ],
 
-  // 限级历练秘境谷（03 号圣经：严格门禁，超阶禁入！）
+  // 限级历练秘境谷（严格门禁，超阶禁入）
   SECRET_VALLEYS: [
-    { id: "v_baicao",   name: "百草幽谷", minLv: 1,   maxLv: 10,  costStones: 5,    coreDrop: "CORE-10",    herbDrop: "CAO-002",   desc: "仅限炼气 1–10 层进入。产百年青芜草与十年兽核。" },
-    { id: "v_yundan",   name: "陨丹古墟", minLv: 11,  maxLv: 20,  costStones: 14,   coreDrop: "CORE-100",   herbDrop: "CAO-017",   desc: "仅限筑基 11–20 层进入。古代废丹堆与百年内丹宝库！" },
-    { id: "v_leiyuan",  name: "雷渊秘境", minLv: 21,  maxLv: 30,  costStones: 28,   coreDrop: "CORE-1000",  herbDrop: "CAO-018",   desc: "仅限金丹 21–30 层进入。产雷击木与千年雷兽内丹！" },
-    { id: "v_xianzhong",name: "仙冢秘境", minLv: 31,  maxLv: 50,  costStones: 55,   coreDrop: "CORE-1000",  herbDrop: "CAO-025",   desc: "仅限元婴~化神 31–50 层进入。上古飞升失败者遗宝。" },
-    { id: "v_xingyun",  name: "星陨神墟", minLv: 51,  maxLv: 90,  costStones: 160,  coreDrop: "CORE-10000", herbDrop: "CAO-057",   desc: "仅限灵界 51–90 层进入。产万年神兽内丹与渡劫材料！" },
-    { id: "v_shenmu",   name: "荒古神墓", minLv: 151, maxLv: 240, costStones: 1200, coreDrop: "CORE-10000", herbDrop: "MYTH-HZL",  desc: "仅限仙王~神帝进入。隐藏黄中李与打神鞭线索！" }
+    { id: "v_baicao",   name: "百草幽谷", minLv: 1,   maxLv: 9,   costStones: 5,    coreDrop: "CORE-10",    herbDrop: "CAO-002",   desc: "仅限炼气 1–9 层进入。产百年青芜草与十年兽核。" },
+    { id: "v_yundan",   name: "陨丹古墟", minLv: 10,  maxLv: 18,  costStones: 14,   coreDrop: "CORE-100",   herbDrop: "CAO-017",   desc: "仅限筑基 10–18 层进入。古代废丹堆与百年内丹宝库！" },
+    { id: "v_leiyuan",  name: "雷渊秘境", minLv: 19,  maxLv: 27,  costStones: 28,   coreDrop: "CORE-1000",  herbDrop: "CAO-018",   desc: "仅限金丹 19–27 层进入。产雷击木与千年雷兽内丹！" },
+    { id: "v_xianzhong",name: "仙冢秘境", minLv: 28,  maxLv: 45,  costStones: 55,   coreDrop: "CORE-1000",  herbDrop: "CAO-025",   desc: "仅限元婴~化神 28–45 层进入。上古飞升失败者遗宝。" },
+    { id: "v_xingyun",  name: "星陨神墟", minLv: 46,  maxLv: 81,  costStones: 160,  coreDrop: "CORE-10000", herbDrop: "CAO-057",   desc: "仅限人界上域 46–81 层进入。产万年妖兽内丹与渡劫材料！" },
+    { id: "v_shenmu",   name: "荒古神墓", minLv: 190, maxLv: 243, costStones: 1200, coreDrop: "CORE-10000", herbDrop: "MYTH-HZL",  desc: "仅限神君~创世神进入。隐藏黄中李与打神鞭线索！" }
   ],
 
   // 地火炼气塔（9 层，越深灵气越浓但硬验炼体与神念！06 号圣经）
@@ -170,8 +168,8 @@ BMYL.Constants = {
     { rank: 50, name: "外院·周衍",   lv: 6,  rewardStones: 20,  rewardIncense: 20,  desc: "昔日踹你下高台的外院天骄。" },
     { rank: 20, name: "丹霞·柳如烟", lv: 18, rewardStones: 60,  rewardIncense: 40,  desc: "丹霞谷内门新星。" },
     { rank: 10, name: "天序·执锋",   lv: 34, rewardStones: 160, rewardIncense: 90,  desc: "天序城精锐剑修。" },
-    { rank: 3,  name: "灵都·海锋子", lv: 62, rewardStones: 480, rewardIncense: 220, desc: "灵界浮光海年轻一代魁首。" },
-    { rank: 1,  name: "仙盟·凌霄子", lv: 120,rewardStones: 1800,rewardIncense: 600, desc: "玄仙级绝世榜首！" }
+    { rank: 3,  name: "上域·海锋子", lv: 58, rewardStones: 480, rewardIncense: 220, desc: "人界上域浮光海年轻一代魁首。" },
+    { rank: 1,  name: "仙盟·凌霄子", lv: 112,rewardStones: 1800,rewardIncense: 600, desc: "玄仙级绝世榜首！" }
   ],
 
   // 宗门职位阶梯与分红比例（03 号圣经）
@@ -182,7 +180,7 @@ BMYL.Constants = {
     { key: "zhuan",  name: "真传弟子",  share: "灵脉+2%",  minIncense: 260,  desc: "享公共灵脉加成与师承绝学。" },
     { key: "zhanglao",name:"堂主/长老", share: "堂口5-10%",minIncense: 600,  desc: "分管丹/器/田/外事/刑律。" },
     { key: "taishang",name:"太上长老",  share: "总储15%+否决权", minIncense: 1500, desc: "护山危机出手，重大决议一票否决！" },
-    { key: "zhangmen",name:"掌门/宗主", share: "掌总账与道统",   minIncense: 3000, desc: "开派主宰，统率万炉四界分号。" }
+    { key: "zhangmen",name:"掌门/宗主", share: "掌总账与道统",   minIncense: 3000, desc: "开派主宰，统率万炉三界分号。" }
   ],
 
   // 化凡悟道可选意境（05 号圣经：破化神必考！意境 = 精神攻击！）
@@ -210,33 +208,33 @@ BMYL.Constants = {
     return String(Math.round(v));
   },
 
-  // 境界索引 R（0=凡人，1..24=炼气..神帝）
+  // 境界索引 R（0=凡人，1..27=炼气..创世神）
   getRealmIndex(lv) {
     if (lv <= 0) return 0;
-    return Math.min(24, Math.floor((lv - 1) / 10) + 1);
+    return Math.min(27, Math.floor((lv - 1) / 9) + 1);
   },
 
-  // 大数值精力池上限（随大境界质变！凡人100→炼气120→筑基160→金丹220→元婴300→化神400→…→神帝10500）
+  // 精力池上限（随三界 27 境动态扩容，对齐 PRD 01）
   getApMax(lv) {
     const r = this.getRealmIndex(lv);
     const table = [
-      100,  // 凡人
-      120, 160, 220, 300, 400,                 // 人界：炼气/筑基/金丹/元婴/化神
-      520, 650, 800, 960,                      // 灵界：炼虚/合体/大乘/渡劫
-      1150, 1350, 1600, 1900, 2250, 2650, 3100, 3600, 4200, // 仙界 9 境
-      5000, 5900, 6900, 8000, 9200, 10500      // 神界 6 境
+      100, // 凡人
+      120, 160, 220, 300,                                // 人界下域 1..4
+      400, 520, 650, 800, 960,                           // 人界上域 5..9
+      1150, 1350, 1600, 1900, 2250, 2650, 3100, 3600, 4200, // 仙界 10..18
+      5000, 5900, 6900, 8000, 9200, 10500, 12000, 14000, 16500 // 神界 19..27
     ];
-    return table[Math.min(24, r)] || 120;
+    return table[Math.min(27, r)] || 120;
   },
 
-  // 多档闭关时间尺度（匹配修仙境界：炼气按天，元婴按年，仙神按百年/千年！）
+  // 多档闭关时间尺度（匹配修仙境界）
   getSeclusionModes(lv) {
     const r = this.getRealmIndex(lv);
     if (r <= 1) return [{ days: 10, label: "10 天", note: "日常调息" }, { days: 30, label: "30 天（1季）", note: "小幅闭关" }];
     if (r === 2) return [{ days: 10, label: "10 天", note: "日常调息" }, { days: 30, label: "1 季（30天）", note: "筑基静修" }, { days: 120, label: "1 年", note: "稳固真元" }];
     if (r === 3) return [{ days: 30, label: "1 季", note: "养丹" }, { days: 120, label: "1 年", note: "金丹闭关" }, { days: 360, label: "3 年", note: "长闭悟火" }];
     if (r <= 5) return [{ days: 120, label: "1 年", note: "稳固元婴" }, { days: 360, label: "3 年", note: "深入闭关" }, { days: 600, label: "5 年", note: "破关蓄势" }];
-    if (r <= 9) return [{ days: 360, label: "3 年", note: "灵界小关" }, { days: 1200, label: "10 年", note: "参悟法则" }, { days: 3600, label: "30 年", note: "冲击大境" }];
+    if (r <= 9) return [{ days: 360, label: "3 年", note: "上域小关" }, { days: 1200, label: "10 年", note: "参悟法则" }, { days: 3600, label: "30 年", note: "冲击大境" }];
     if (r <= 18) return [{ days: 2400, label: "20 年", note: "仙府静修" }, { days: 12000, label: "100 年", note: "百年闭关" }, { days: 60000, label: "500 年", note: "弹指一挥" }];
     return [{ days: 36000, label: "300 年", note: "神国吐纳" }, { days: 120000, label: "1000 年", note: "千载苦修" }, { days: 1200000, label: "1 万年", note: "沧海桑田" }];
   },
@@ -251,59 +249,65 @@ BMYL.Constants = {
     return { gap, atkMul: 0.40, dmgTakenMul: 1.80, label: "天堑" };
   },
 
-  // v5.0 唯一基准表：realmStartA[1..24]（破境瞬涨：人界×2.30 / 灵界×1.85 / 仙界×1.38 / 神界×1.32）
+  // v6.0 唯一基准表：realmStartA[1..27]（三界 27 境 × 9 层 = 243 级，经 Node 实测零倒挂、JS 安全整数）
   _A_TABLE: (function () {
-    const rStart = [6];
-    for (let r = 1; r <= 24; r++) {
-      if (r === 1) { rStart[1] = 10; continue; }
-      const prevEnd = rStart[r - 1] * Math.pow(1.075, 9);
-      const leap = r <= 5 ? 2.30 : r <= 9 ? 1.85 : r <= 18 ? 1.38 : 1.32;
-      rStart[r] = Math.round(prevEnd * leap);
+    const leapArr = [
+      1.0, // 占位 0
+      2.40, 2.40, 2.35, 2.30,                // 人界下域 1..4 破向下一境
+      1.95, 1.90, 1.90, 1.90, 2.30,          // 人界上域 5..9（渡劫→人仙 ×2.30）
+      1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 2.00, // 仙界 10..18（仙尊→神将 ×2.00）
+      1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.00  // 神界 19..27
+    ];
+    const rStart = [6, 10];
+    for (let r = 1; r < 27; r++) {
+      rStart[r + 1] = rStart[r] * Math.pow(1.075, 8) * leapArr[r];
     }
     const aTable = [6];
     let prev = 6;
-    for (let lv = 1; lv <= 240; lv++) {
-      const r = Math.min(24, Math.floor((lv - 1) / 10) + 1);
-      const k = ((lv - 1) % 10) + 1;
-      const val = Math.max(prev + 1, Math.round(rStart[r] * Math.pow(1.075, k - 1)));
+    for (let lv = 1; lv <= 243; lv++) {
+      const r = Math.min(27, Math.floor((lv - 1) / 9) + 1);
+      const k = (lv - 1) % 9;
+      const val = Math.max(prev + 1, Math.round(rStart[r] * Math.pow(1.075, k)));
       aTable[lv] = val;
       prev = val;
     }
-    return { rStart, aTable };
+    const expTable = [60];
+    let prevExp = 60;
+    for (let lv = 1; lv <= 243; lv++) {
+      const r = Math.min(27, Math.floor((lv - 1) / 9) + 1);
+      const k = (lv - 1) % 9;
+      const cultBase = Math.max(20, Math.round(aTable[lv] * 4));
+      const baseClicks = r <= 9 ? 6 : (r <= 18 ? 8 : 10);
+      const rawExp = Math.round(cultBase * baseClicks * (k === 8 ? 1.25 : 1.0));
+      const exp = lv >= 243 ? 0 : Math.max(prevExp + 1, rawExp);
+      expTable[lv] = exp;
+      if (exp > 0) prevExp = exp;
+    }
+    return { rStart, aTable, expTable };
   })(),
 
-  // 按 Lv0–240 计算同级唯一基准值 A(L)（严格递增、零倒挂、全程安全整数）
+  // 按 Lv0–243 计算同级唯一基准值 A(L)（严格递增、零倒挂、全程 JS 安全整数）
   getA(lv) {
-    const i = Math.max(0, Math.min(240, Math.floor(lv || 0)));
+    const i = Math.max(0, Math.min(243, Math.floor(lv || 0)));
     return this._A_TABLE.aTable[i];
   },
 
-  // 本境修炼基准产出 cultBase(R)（与 A 同量纲，杜绝神帝采药+16与17385次点击！）
+  // 本境修炼基准产出 cultBase(lv)
   getCultBase(lv) {
-    const r = this.getRealmIndex(lv);
-    if (r <= 0) return 20;
-    return Math.max(20, Math.round(this._A_TABLE.rStart[r] * 4.0));
+    if (lv <= 0) return 20;
+    return Math.max(20, Math.round(this.getA(lv) * 4));
   },
 
-  // 裸修目标点击次数（配丹药/阵法/香火/闭关可降至 1/2 ~ 1/4！）
+  // 裸修目标点击次数（k=0..8，第 9 层大圆满冲关 ×1.25）
   getTargetClicks(r, k) {
-    if (r === 1) return +(2.2 + (k - 1) * 0.45).toFixed(1);
-    if (r === 2) return +(5.0 + (k - 1) * 0.60).toFixed(1);
-    if (r === 3) return +(7.0 + (k - 1) * 0.75).toFixed(1);
-    if (r === 4) return +(9.0 + (k - 1) * 0.85).toFixed(1);
-    if (r === 5) return +(11.0 + (k - 1) * 0.90).toFixed(1);
-    if (r <= 9)  return +(12.0 + (k - 1) * 0.95).toFixed(1);
-    if (r <= 18) return +(11.0 + (k - 1) * 0.85).toFixed(1);
-    return +(12.0 + (k - 1) * 1.00).toFixed(1);
+    const base = r <= 9 ? 6 : (r <= 18 ? 8 : 10);
+    return +(base * (k === 8 || k === 9 ? 1.25 : 1.0)).toFixed(1);
   },
 
   // E(L): 从 Lv 升至 Lv+1 所需修为（严格递增、零倒挂！）
   getExpNext(lv) {
-    if (lv <= 0) return 60;
-    if (lv >= 240) return 0;
-    const r = this.getRealmIndex(lv);
-    const k = ((lv - 1) % 10) + 1;
-    return Math.round(this.getCultBase(lv) * this.getTargetClicks(r, k));
+    const i = Math.max(0, Math.min(243, Math.floor(lv || 0)));
+    return this._A_TABLE.expTable[i];
   },
 
   SEASONS: [
@@ -372,12 +376,12 @@ BMYL.Constants = {
     { key: "market",    name: "云梦坊市", hint: "开局可用（仅售当前境界品阶）" },
     { key: "npcs",      name: "人物志",   hint: "开局可用（仅展示已踏入界域且结识之角色）" },
     { key: "catalog",   name: "百艺图鉴", hint: "开局可用（随等级激活万宝谱）" },
-    { key: "map",       name: "四界舆图", hint: "开局可用（未知界域暂隐藏）" },
+    { key: "map",       name: "三界舆图", hint: "开局可用（未知界域暂隐藏）" },
     { key: "cultivate", name: "吐纳修炼", hint: "完成第1章第1幕《雨夜青芜宗》（行动2次）解锁" },
     { key: "explore",   name: "历练战斗", hint: "完成第1章《踢炉认主》解锁" },
     { key: "furnace",   name: "百炼炉台", hint: "完成第1章踢炉滴血认主后解锁" },
     { key: "garden",    name: "墙角药圃", hint: "完成第1章踢炉滴血认主后解锁" },
-    { key: "gear",      name: "心法灵宝", hint: "获得第2部功法或第1件灵宝后解锁" },
+    { key: "gear",      name: "心法法宝", hint: "获得第2部功法或第1件法宝后解锁" },
     { key: "party",     name: "众灵道侣", hint: "第2章结识苏青梧等同伴后解锁" },
     { key: "valley",    name: "秘境谷",   hint: "晋升 Lv2 或进入第2章后解锁" },
     { key: "pets",      name: "灵宠进化", hint: "收服第一只灵宠后解锁" },
@@ -408,18 +412,18 @@ BMYL.Constants = {
     { key: "jie",  char: "解", name: "解印·归墟", short: "炉解万物", unlockCh: 1,  desc: "拆解废器/残符/蚀雾/残韵，回收<100%投入为道源与回元灰。" },
     { key: "luo",  char: "庐", name: "庐印·炉中", short: "炉中成庐", unlockCh: 3,  desc: "炉内自成暖屋与洞府空间，随炉阶扩容，危急时收容活人避难。" },
     { key: "zhen", char: "镇", name: "镇印·界钉", short: "镇界封蚀", unlockCh: 14, desc: "与界钉、旧炉锤及四灵共鸣，镇住界缝与蚀潮，拆分升仙台总阀。" },
-    { key: "gui",  char: "归", name: "归印·共炉", short: "万炉同燃", unlockCh: 23, desc: "真结局分火万家，把母炉火种投向四界地脉，点燃千万座小炉。" }
+    { key: "gui",  char: "归", name: "归印·共炉", short: "万炉同燃", unlockCh: 23, desc: "真结局分火万家，把母炉火种投向三界地脉，点燃千万座小炉。" }
   ],
 
   SECT_TIERS: [
     { key: "hut",      name: "炉庐（雏形）",     minLv: 11, members: 6,     veinSupply: 60,   wall: 200,  netRef: 17 },
     { key: "small",    name: "小宗",             minLv: 55, members: 30,    veinSupply: 200,  wall: 1200, netRef: 150 },
     { key: "mountain", name: "山门",             minLv: 70, members: 150,   veinSupply: 700,  wall: 2000, netRef: 600 },
-    { key: "great",    name: "大宗（四界分号）", minLv: 81, members: 1200,  veinSupply: 3000, wall: 3000, netRef: 2500 },
-    { key: "alliance", name: "圣地 · 万炉盟",    minLv: 201, members: 10000, veinSupply: 8000, wall: 9999, netRef: 6000 }
+    { key: "great",    name: "大宗（三界分号）", minLv: 73, members: 1200,  veinSupply: 3000, wall: 3000, netRef: 2500 },
+    { key: "alliance", name: "圣地 · 万炉盟",    minLv: 190, members: 10000, veinSupply: 8000, wall: 9999, netRef: 6000 }
   ],
 
-  // 四界一墟 17 处主要地点
+  // 三界一墟 17 处主要地点
   LOCATIONS: [
     { id: "qingwu",    name: "青芜宗 · 山门",     realm: "人界", cls: "",               qi: 0.85, danger: 1, x: 14, y: 74, unlockCh: 1,  desc: "没落小宗青芜宗，代掌门柳阿婆收留杂役的避风港。丹炉殿里曾扔着那口没人要的破炉。" },
     { id: "qixia",     name: "栖霞山灵祠",        realm: "人界", cls: "",               qi: 1.0,  danger: 2, x: 24, y: 58, unlockCh: 4,  desc: "前山蚀雾弥漫，深处有被凿去名字的第107号灵祠地宫与共炉壁画。" },
@@ -428,16 +432,16 @@ BMYL.Constants = {
     { id: "huanggu",   name: "荒骨原 · 契坛",     realm: "人界", cls: "",               qi: 1.15, danger: 3, x: 26, y: 40, unlockCh: 8,  desc: "白牙部祖地，雷暴夜诞紫电炎，契坛镇着荒兽吞月犴。" },
     { id: "qizhong",   name: "天工器冢",          realm: "人界", cls: "",               qi: 1.25, danger: 3, x: 40, y: 38, unlockCh: 9,  desc: "天工阁废弃器冢，蒙眼器修谢观澜在此守着残尺与八封炉图。" },
     { id: "tianxu",    name: "天序城 · 升仙台",   realm: "人界", cls: "",               qi: 1.5,  danger: 4, x: 52, y: 50, unlockCh: 10, desc: "天序院中枢。纯脉筛检与抽灵升仙台高耸入云，蚀渣排向归墟。" },
-    { id: "lingdu",    name: "玄溟灵都 · 旧鲸坞", realm: "灵界", cls: "realm-spirit",   qi: 2.0,  danger: 3, x: 60, y: 26, unlockCh: 11, desc: "灵界浮岛海港，第15章在此旧鲸坞开山立「百炉宗」。" },
-    { id: "fuguang",   name: "浮光海 · 鲸落",     realm: "灵界", cls: "realm-spirit",   qi: 2.3,  danger: 3, x: 48, y: 18, unlockCh: 12, desc: "海眼寒泉生寒溟焰，第二灵浮光沉睡于此。" },
-    { id: "wanqi",     name: "万契林",            realm: "灵界", cls: "realm-spirit",   qi: 2.4,  danger: 4, x: 70, y: 18, unlockCh: 13, desc: "万兽契修圣地，猎契与护灵两派对峙，祖树契坛连接炼虚道试。" },
-    { id: "cange",     name: "天工残阁",          realm: "灵界", cls: "realm-spirit",   qi: 2.2,  danger: 4, x: 62, y: 42, unlockCh: 14, desc: "漂浮于旧界壁残骸的古阁，藏《八封炉图》全卷与界钉图纸。" },
-    { id: "shenhuang", name: "神荒古战场",        realm: "灵界", cls: "realm-spirit",   qi: 3.0,  danger: 4, x: 78, y: 34, unlockCh: 16, desc: "灵界界压沉重古战场，父亲沈拙隐居界缝废炉堆；南麓隐有朱明残巢。" },
-    { id: "shouling",  name: "守灵原 · 界缝",     realm: "灵界", cls: "realm-spirit",   qi: 3.2,  danger: 5, x: 86, y: 48, unlockCh: 17, desc: "第三灵磐岳与蚀化檀母之地；底层界缝是父亲沈拙守炉之所。" },
-    { id: "tiangong",  name: "衡光天宫 · 主枢",   realm: "灵界", cls: "realm-spirit",   qi: 3.5,  danger: 5, x: 75, y: 58, unlockCh: 19, desc: "灵界天序主枢，重铸界钉、逆闯南天界门飞升太初之前最后一关。" },
+    { id: "lingdu",    name: "玄溟上都 · 旧鲸坞", realm: "人界", cls: "realm-spirit",   qi: 2.0,  danger: 3, x: 60, y: 26, unlockCh: 11, desc: "人界上域浮岛海港，第15章在此旧鲸坞开山立「百炉宗」。" },
+    { id: "fuguang",   name: "浮光海 · 鲸落",     realm: "人界", cls: "realm-spirit",   qi: 2.3,  danger: 3, x: 48, y: 18, unlockCh: 12, desc: "海眼寒泉生寒溟焰，第二灵浮光沉睡于此。" },
+    { id: "wanqi",     name: "万契林",            realm: "人界", cls: "realm-spirit",   qi: 2.4,  danger: 4, x: 70, y: 18, unlockCh: 13, desc: "万兽契修圣地，猎契与护灵两派对峙，祖树契坛连接炼虚道试。" },
+    { id: "cange",     name: "天工残阁",          realm: "人界", cls: "realm-spirit",   qi: 2.2,  danger: 4, x: 62, y: 42, unlockCh: 14, desc: "漂浮于旧界壁残骸的古阁，藏《八封炉图》全卷与界钉图纸。" },
+    { id: "shenhuang", name: "神荒古战场",        realm: "人界", cls: "realm-spirit",   qi: 3.0,  danger: 4, x: 78, y: 34, unlockCh: 16, desc: "上域界压沉重古战场，父亲沈拙隐居界缝废炉堆；南麓隐有朱明残巢。" },
+    { id: "shouling",  name: "守灵原 · 界缝",     realm: "人界", cls: "realm-spirit",   qi: 3.2,  danger: 5, x: 86, y: 48, unlockCh: 17, desc: "第三灵磐岳与蚀化檀母之地；底层界缝是父亲沈拙守炉之所。" },
+    { id: "tiangong",  name: "衡光天宫 · 主枢",   realm: "人界", cls: "realm-spirit",   qi: 3.5,  danger: 5, x: 75, y: 58, unlockCh: 19, desc: "上域天序主枢，重铸界钉、逆闯南天界门飞升仙界之前最后一关。" },
     { id: "taichu",    name: "太初仙域 · 清尘巷", realm: "仙界", cls: "realm-immortal", qi: 4.5,  danger: 5, x: 86, y: 20, unlockCh: 21, desc: "仙庭底层清尘巷，凡尘香火抗衡纯度天劫。" },
     { id: "wanludian", name: "万炉殿",            realm: "仙界", cls: "realm-immortal", qi: 4.8,  danger: 5, x: 91, y: 60, unlockCh: 22, desc: "仙庭以炼界炉抽灵之地；顶层隐有日炉残室（太阳真火）。" },
-    { id: "youming",   name: "幽冥地府 · 忘川",   realm: "灵界", cls: "realm-ruin",     qi: 2.0,  danger: 4, x: 54, y: 36, unlockCh: 17, desc: "鬼门关、黑白无常、崔判官生死簿所在，渡劫散仙与救魂暗线。" },
+    { id: "youming",   name: "幽冥地府 · 忘川",   realm: "人界", cls: "realm-ruin",     qi: 2.0,  danger: 4, x: 54, y: 36, unlockCh: 17, desc: "鬼门关、黑白无常、崔判官生死簿所在，渡劫散仙与救魂暗线。" },
     { id: "wuzhuang",  name: "五庄观 · 人参果园", realm: "仙界", cls: "realm-immortal", qi: 4.2,  danger: 4, x: 78, y: 12, unlockCh: 25, desc: "镇元子隐世道场，以太清净蚀灰救活果树获赠草还丹。" },
     { id: "yaochi",    name: "瑶池 · 蟠桃园",     realm: "仙界", cls: "realm-immortal", qi: 4.6,  danger: 4, x: 92, y: 12, unlockCh: 26, desc: "西王母仙园，三/六/九千年蟠桃助重塑老君仙尊躯体。" },
     { id: "shenyu",    name: "诸天神域 · 神墓",   realm: "神界", cls: "realm-god",      qi: 5.5,  danger: 5, x: 92, y: 42, unlockCh: 31, desc: "归灵古神族与荒古神墓所在，香火凝神国直逼晦天神庭！" },
@@ -449,7 +453,7 @@ BMYL.Constants = {
     { key: "array",    name: "聚灵阵",   maxLv: 3, unlockCh: 6, costBase: 25, desc: "采集地脉补给入公共储备。过采(>80%)会导致地脉疲劳！" },
     { key: "farm",     name: "灵田",     maxLv: 3, unlockCh: 6, costBase: 18, desc: "大面积种植青芜草、回春花、灵谷，接入回元灰增产。" },
     { key: "alchemy",  name: "丹房",     maxLv: 3, unlockCh: 6, costBase: 22, desc: "配合丹印稳定出极品丹与丹渣（回元灰原料）。" },
-    { key: "forge",    name: "器坊",     maxLv: 3, unlockCh: 3, costBase: 28, desc: "锻打炉材、炉铸灵宝、协助精修炉壁裂纹。" },
+    { key: "forge",    name: "器坊",     maxLv: 3, unlockCh: 3, costBase: 28, desc: "锻打炉材、炉铸法宝、协助精修炉壁裂纹。" },
     { key: "talisman", name: "符室",     maxLv: 3, unlockCh: 9, costBase: 24, desc: "绘制引火/封蚀/金刚等灵符，符灰可入炉解。" },
     { key: "body",     name: "淬体室",   maxLv: 3, unlockCh: 4, costBase: 20, desc: "炼体加厚人身“炉壁”，负荷回落-50%，防虚不受补。" },
     { key: "pet",      name: "育灵室",   maxLv: 3, unlockCh: 8, costBase: 20, desc: "温养阿团、栗子等灵宠，提升产出与心情。" },
@@ -473,24 +477,24 @@ BMYL.Constants = {
     { id: "CAO-057", name: "玄玉参", growDays: 150, baseYield: 2, desc: "八阶固本仙参。" }
   ],
 
-  // 炉铸炼器配方（16件：法器 → 灵器 → 灵宝 → 仙器 → 神器，铸成可直接穿戴生效！）
+  // 炉铸炼器配方（16件：统一为一~九品法宝 / 仙器 / 神器，铸成可直接穿戴生效！）
   FORGE_RECIPES: [
-    { id: "FG-01", name: "赤目护腕",   tier: "法器", ess: 6,   stones: 8,    mat: "CAI-001", matQty: 2, bonus: { 筋骨: 4 }, desc: "外防护腕，筋骨+4。" },
-    { id: "FG-02", name: "青芜玉佩",   tier: "法器", ess: 8,   stones: 10,   mat: "CAO-001", matQty: 2, bonus: { 经脉: 4 }, desc: "温养经脉，经脉+4。" },
-    { id: "FG-03", name: "铁纹百炼锤", tier: "灵器", ess: 16,  stones: 22,   mat: "CAI-001", matQty: 3, bonus: { 筋骨: 8, 丹田: 4 }, desc: "沉重炉兵，破绽与出力兼备。" },
-    { id: "FG-04", name: "观微铜镜",   tier: "灵器", ess: 20,  stones: 28,   mat: "CAO-009", matQty: 2, bonus: { 神魂: 10 }, desc: "稳固识海，神魂+10。" },
-    { id: "FG-05", name: "赤铜炉甲",   tier: "灵宝", ess: 36,  stones: 55,   mat: "CAO-017", matQty: 2, bonus: { 筋骨: 18, 丹田: 10 }, desc: "地火锻造，扛压极佳。" },
-    { id: "FG-06", name: "紫电穿云靴", tier: "灵宝", ess: 44,  stones: 68,   mat: "CAO-018", matQty: 2, bonus: { 经脉: 16, 神魂: 12 }, desc: "步法迅捷如雷。" },
-    { id: "FG-07", name: "寒髓定心簪", tier: "灵宝", ess: 58,  stones: 90,   mat: "CAO-025", matQty: 2, bonus: { 神魂: 22, 经脉: 14 }, desc: "寒眼玉髓雕琢，稳护元婴。" },
-    { id: "FG-08", name: "赤檀镇魂印", tier: "灵宝", ess: 65,  stones: 110,  mat: "CAO-073", matQty: 3, bonus: { 丹田: 22, 神魂: 18 }, desc: "古赤檀心木刻就，护道压邪。" },
-    { id: "FG-09", name: "照胆玄雷剑", tier: "法宝", ess: 95,  stones: 180,  mat: "CAI-010", matQty: 4, bonus: { 筋骨: 30, 神魂: 24 }, desc: "残韵灵屑淬成，斩魔破妄。" },
-    { id: "FG-10", name: "太清护心镜", tier: "法宝", ess: 130, stones: 260,  mat: "CAO-041", matQty: 2, bonus: { 丹田: 36, 神魂: 32 }, desc: "化神渡劫护身宝镜。" },
-    { id: "FG-11", name: "九节蕴灵袍", tier: "仙器", ess: 190, stones: 420,  mat: "CAO-049", matQty: 2, bonus: { 经脉: 48, 丹田: 40 }, desc: "九节云芝织就，灵机循环生生不息。" },
-    { id: "FG-12", name: "望舒月轮环", tier: "仙器", ess: 240, stones: 540,  mat: "CAO-050", matQty: 2, bonus: { 神魂: 62, 经脉: 36 }, desc: "抗无明业火之太阴仙器。" },
-    { id: "FG-13", name: "玄玉混沌盾", tier: "仙器", ess: 310, stones: 720,  mat: "CAO-057", matQty: 2, bonus: { 筋骨: 75, 丹田: 55 }, desc: "八转固本仙盾，扛界压如无物。" },
-    { id: "FG-14", name: "定风辟雷珠", tier: "仙器", ess: 380, stones: 960,  mat: "CORE-1000", matQty: 2, bonus: { 筋骨: 60, 神魂: 70 }, desc: "渡劫避雷镇风仙宝。" },
-    { id: "FG-15", name: "万炉星河幡", tier: "神器", ess: 620, stones: 1600, mat: "CORE-10000", matQty: 2, bonus: { 筋骨: 120, 丹田: 120 }, desc: "引四界星火护持神国。" },
-    { id: "FG-16", name: "归元天道炉甲",tier: "神器", ess: 900, stones: 2400, mat: "MYTH-HZL", matQty: 1, bonus: { 筋骨: 180, 经脉: 160, 丹田: 160, 神魂: 160 }, desc: "至高神器，神帝终战战甲！" }
+    { id: "FG-01", name: "赤目护腕",   tier: "一品法宝", ess: 6,   stones: 8,    mat: "CAI-001", matQty: 2, bonus: { 筋骨: 4 }, desc: "外防护腕，筋骨+4。" },
+    { id: "FG-02", name: "青芜玉佩",   tier: "一品法宝", ess: 8,   stones: 10,   mat: "CAO-001", matQty: 2, bonus: { 经脉: 4 }, desc: "温养经脉，经脉+4。" },
+    { id: "FG-03", name: "铁纹百炼锤", tier: "二品法宝", ess: 16,  stones: 22,   mat: "CAI-001", matQty: 3, bonus: { 筋骨: 8, 丹田: 4 }, desc: "沉重炉兵，破绽与出力兼备。" },
+    { id: "FG-04", name: "观微铜镜",   tier: "二品法宝", ess: 20,  stones: 28,   mat: "CAO-009", matQty: 2, bonus: { 神魂: 10 }, desc: "稳固识海，神魂+10。" },
+    { id: "FG-05", name: "赤铜炉甲",   tier: "三品法宝", ess: 36,  stones: 55,   mat: "CAO-017", matQty: 2, bonus: { 筋骨: 18, 丹田: 10 }, desc: "地火锻造，扛压极佳。" },
+    { id: "FG-06", name: "紫电穿云靴", tier: "三品法宝", ess: 44,  stones: 68,   mat: "CAO-018", matQty: 2, bonus: { 经脉: 16, 神魂: 12 }, desc: "步法迅捷如雷。" },
+    { id: "FG-07", name: "寒髓定心簪", tier: "四品法宝", ess: 58,  stones: 90,   mat: "CAO-025", matQty: 2, bonus: { 神魂: 22, 经脉: 14 }, desc: "寒眼玉髓雕琢，稳护元婴。" },
+    { id: "FG-08", name: "赤檀镇魂印", tier: "四品法宝", ess: 65,  stones: 110,  mat: "CAO-073", matQty: 3, bonus: { 丹田: 22, 神魂: 18 }, desc: "古赤檀心木刻就，护道压邪。" },
+    { id: "FG-09", name: "照胆玄雷剑", tier: "五品法宝", ess: 95,  stones: 180,  mat: "CAI-010", matQty: 4, bonus: { 筋骨: 30, 神魂: 24 }, desc: "残韵灵屑淬成，斩魔破妄。" },
+    { id: "FG-10", name: "太清护心镜", tier: "六品法宝", ess: 130, stones: 260,  mat: "CAO-041", matQty: 2, bonus: { 丹田: 36, 神魂: 32 }, desc: "炼虚护身宝镜。" },
+    { id: "FG-11", name: "九节蕴灵袍", tier: "仙器",     ess: 190, stones: 420,  mat: "CAO-049", matQty: 2, bonus: { 经脉: 48, 丹田: 40 }, desc: "九节云芝织就，灵机循环生生不息。" },
+    { id: "FG-12", name: "望舒月轮环", tier: "仙器",     ess: 240, stones: 540,  mat: "CAO-050", matQty: 2, bonus: { 神魂: 62, 经脉: 36 }, desc: "抗无明业火之太阴仙器。" },
+    { id: "FG-13", name: "玄玉混沌盾", tier: "仙器",     ess: 310, stones: 720,  mat: "CAO-057", matQty: 2, bonus: { 筋骨: 75, 丹田: 55 }, desc: "固本仙盾，扛界压如无物。" },
+    { id: "FG-14", name: "定风辟雷珠", tier: "仙器",     ess: 380, stones: 960,  mat: "CORE-1000", matQty: 2, bonus: { 筋骨: 60, 神魂: 70 }, desc: "渡劫避雷镇风仙宝。" },
+    { id: "FG-15", name: "万炉星河幡", tier: "神器",     ess: 620, stones: 1600, mat: "CORE-10000", matQty: 2, bonus: { 筋骨: 120, 丹田: 120 }, desc: "引三界星火护持神国。" },
+    { id: "FG-16", name: "归元天道炉甲",tier: "神器",    ess: 900, stones: 2400, mat: "MYTH-HZL", matQty: 1, bonus: { 筋骨: 180, 经脉: 160, 丹田: 160, 神魂: 160 }, desc: "至高神器，终战战甲！" }
   ],
 
   // 百艺五道熟练度阶位（灵植 / 炼丹 / 炼器 / 制符 / 布阵）

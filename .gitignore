@@ -1,5 +1,6 @@
-# 本地运行期文件（不入库）
+# 本地运行期文件与 IDE 产物（不入库）
 _归档_百脉一炉旧稿/simulator/save.json
+.codebuddy/
 *.log
 .DS_Store
 Thumbs.db

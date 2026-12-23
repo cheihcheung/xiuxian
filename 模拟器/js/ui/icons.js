@@ -262,7 +262,7 @@ BMYL.Icons = {
   enemySprite(elem = "蚀", name = "", isBoss = false) {
     const colors = { "金": "#e8c96c", "木": "#52c484", "水": "#4fa8e0", "火": "#f07043", "土": "#c29563", "雷": "#b488ff", "冰": "#8be0f7", "蚀": "#a468de", "净": "#7be3be" };
     const c = colors[elem] || "#a468de";
-    const isHuman = /闻人|衡钧|仙帝|神帝|阴玄|判官|天王|剑修|典狱|神将|劫修/.test(name);
+    const isHuman = /闻人|衡钧|仙尊|神帝|阴玄|判官|天王|剑修|典狱|神将|劫修/.test(name);
     const isBeast = /狼|獾|豹|狐|虎|犴|貘|兽|鼠/.test(name);
     if (isHuman) {
       return `<svg viewBox="0 0 110 124" class="rpg-sprite-svg enemy">

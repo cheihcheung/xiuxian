@@ -1,5 +1,5 @@
 /* 《炉天问道》大千修仙万物全库：8大品类 × 9品(一品~九品) × 4品质(下/中/上/极品) × 10种 = 2880 件！
- * 紧凑结构：[id, cat, name, rank(1-9), qualIdx(0下/1中/2上/3极), unlockLv(1-240), elemIdx, price]
+ * 紧凑结构：[id, cat, name, rank(1-9), qualIdx(0下/1中/2上/3极), unlockLv(1-243), elemIdx, price]
  * 游戏内默认只展示 <= 当前等级 的已激活条目，每升 1 级自动激活新物品！
  */
 window.BMYL = window.BMYL || {};

@@ -74,7 +74,7 @@ BMYL.Turn = (function () {
       const uses = s.lifespan.lifePillUses || 0;
       const mult = uses === 0 ? 1 : uses === 1 ? 0.5 : uses === 2 ? 0.25 : 0;
       if (mult > 0) {
-        const capAdd = s.lifespan.base * 0.5;
+        const capAdd = s.lifespan.base;
         const add = Math.round(Math.min(capAdd - s.lifespan.bonus, s.lifespan.base * eff.lifespanAdd * mult));
         s.lifespan.bonus = Math.max(0, s.lifespan.bonus + add);
         s.lifespan.max = s.lifespan.base + s.lifespan.bonus;
@@ -99,13 +99,13 @@ BMYL.Turn = (function () {
       s.level = 1;
       s.body = { 筋骨: 20, 经脉: 20, 丹田: 20, 神魂: 20 };
       if (s.constiMod) Object.entries(s.constiMod).forEach(([k, v]) => { s.body[k] += v * 5; });
-      s.lifespan.base = 100;
-      s.lifespan.max = 100 + s.lifespan.bonus;
+      s.lifespan.base = 120;
+      s.lifespan.max = 120 + s.lifespan.bonus;
       s.apMax = BMYL.Constants.getApMax(1);
       s.ap = s.apMax;
       const st = BMYL.Math.calcStats(s);
       s.hp = st.hpMax; s.qi = st.qiMax;
-      BMYL.State.addLog(s, `感气开脉成功！正式踏入【炼气一层】，精力上限 100→${s.apMax}，寿元升至 100 岁！`, "epic");
+      BMYL.State.addLog(s, `感气开脉成功！正式踏入【炼气一层】，精力上限 100→${s.apMax}，寿元升至 120 岁！`, "epic");
       BMYL.State.recordChronicle(s, "入道", "完成凡人序章，踏入炼气一层。");
       BMYL.Audio.breakthrough();
     }
@@ -318,7 +318,7 @@ BMYL.Turn = (function () {
                   s.items[v.coreDrop] = (s.items[v.coreDrop] || 0) + 1;
                   s.items[v.herbDrop] = (s.items[v.herbDrop] || 0) + 2;
                   if (s.sect) s.sect.incense = (s.sect.incense || 0) + 35;
-                  d.lv = Math.min(240, (d.lv || 1) + 1);
+                  d.lv = Math.min(BMYL.Constants.MAX_LEVEL, (d.lv || 1) + 1);
                   d.loyalty = Math.min(100, (d.loyalty || 70) + 6);
                   BMYL.State.addLog(s, `弟子【${d.name}】自 ${v.name} 平安归来！献上内丹×1、灵草×2、香火+35！`, "epic");
                 } else {
@@ -501,7 +501,7 @@ BMYL.Turn = (function () {
   function pickEncounter(s) {
     const basePool = BMYL.Events.ENCOUNTERS.filter(e => e.minLv <= s.level && !s.encountersDone.includes(e.id));
     const adv12 = ((BMYL.Compendium && BMYL.Compendium.adventures12) || [])
-      .filter(a => (a.minLv || 1) <= s.level && s.level <= (a.maxLv || 240) && !s.encountersDone.includes(a.id))
+      .filter(a => (a.minLv || 1) <= s.level && s.level <= (a.maxLv || BMYL.Constants.MAX_LEVEL) && !s.encountersDone.includes(a.id))
       .map(a => ({
         id: a.id, name: a.name, text: a.text, cost: "顺手收取",
         eff: { stones: (a.effect && a.effect.stones) || 12, exp: 35, ess: 6 }
@@ -587,7 +587,7 @@ BMYL.Turn = (function () {
     return { ok: true, msg: `喜获${yrs >= 10 ? `${yrs}年` : ""}【${crop.name}】×${qty}！修为+${20 * yearMul}，${mNote}。` };
   }
 
-  // 实时生命线心跳（一进游戏就会真实流逝寿元，啥也不干到 100 岁力竭坐化！）
+  // 实时生命线心跳（一进游戏就会真实流逝寿元，啥也不干到 120 岁力竭坐化！）
   function tickLife(s, days = 1) {
     if (!s || s.ended || days <= 0) return { died: false };
     s.time.totalDays += days;
@@ -1063,9 +1063,9 @@ BMYL.Turn = (function () {
     }
     if (def.minLv && s.level < def.minLv) return { ok: false, msg: `境界不足！须至少达 Lv${def.minLv} 后再应考【${def.name}】。` };
     // 实考丹药/条件校验（1~3 品耗用试丹作为公会当场开炉检验凭证）
-    if (targetRank === 1 && (s.items["DAN-001"] || 0) < 2) return { ok: false, msg: "实考要求：请先备齐 1 转【青芜回春丹】×2 作为试丹！" };
-    if (targetRank === 2 && (s.items["DAN-009"] || 0) < 1) return { ok: false, msg: "实考要求：请先备齐 2 转【锻骨丹】×1 作为试丹！" };
-    if (targetRank === 3 && (s.items["DAN-025"] || 0) < 1) return { ok: false, msg: "实考要求：请先备齐 4 转【金纹破境丹】×1 作为试丹！" };
+    if (targetRank === 1 && (s.items["DAN-001"] || 0) < 2) return { ok: false, msg: "实考要求：请先备齐 一品【青芜回春丹】×2 作为试丹！" };
+    if (targetRank === 2 && (s.items["DAN-009"] || 0) < 1) return { ok: false, msg: "实考要求：请先备齐 二品【锻骨丹】×1 作为试丹！" };
+    if (targetRank === 3 && (s.items["DAN-025"] || 0) < 1) return { ok: false, msg: "实考要求：请先备齐 三品【金纹破境丹】×1 作为试丹！" };
     if (targetRank === 4 && (s.fusedFlames || []).length < 1) return { ok: false, msg: "实考要求：四品丹王须先融炼至少 1 道奇焰！" };
     if (targetRank === 5 && (!s.spiritAttack || !s.spiritAttack.huafanDone)) return { ok: false, msg: "实考要求：五品丹皇须先完成【化凡悟道】！" };
     if (targetRank === 6 && s.furnace.tierKey === "fan") return { ok: false, msg: "实考要求：六品丹尊须先将八卦炉升至【灵炉】以上！" };
@@ -1412,7 +1412,7 @@ BMYL.Turn = (function () {
     return { ok: true, msg, expGain, followup: advRes.followup };
   }
 
-  // v5.0 大境界质变同步：更新 AP 上限、寿元、飞升 100:1 货币折算、生成破境贺报！
+  // v6.0 大境界质变同步：更新 AP 上限、寿元、飞升 1:1,000 货币折算、生成破境贺报！
   function applyMajorBreakthrough(s, oldLv, newLv, targetRealm) {
     const oldA = BMYL.Constants.getA(oldLv);
     const newA = BMYL.Constants.getA(newLv);
@@ -1421,6 +1421,7 @@ BMYL.Turn = (function () {
     const oldLife = s.lifespan.max;
     const oldWorld = BMYL.Constants.getWorldForLevel(oldLv);
     const newWorld = BMYL.Constants.getWorldForLevel(newLv);
+    const ratio = BMYL.Constants.CURRENCY_RATIO || 1000;
 
     BMYL.Math.growBodyOnLevelUp(s, oldLv, newLv);
     const r = BMYL.Math.getRealm(newLv);
@@ -1433,13 +1434,13 @@ BMYL.Turn = (function () {
     if (oldWorld !== newWorld) {
       if ((oldWorld === "人界" || oldWorld === "上域") && newWorld === "仙界") {
         const oldS = s.stones;
-        s.stones = Math.max(10, Math.round(oldS / 100));
-        convNote = `飞升仙界！${BMYL.Constants.fmtNum(oldS)} 灵石 → ${BMYL.Constants.fmtNum(s.stones)} 仙玉（100:1）。`;
+        s.stones = Math.max(10, Math.round(oldS / ratio));
+        convNote = `飞升仙界！${BMYL.Constants.fmtNum(oldS)} 灵石 → ${BMYL.Constants.fmtNum(s.stones)} 仙玉（${ratio}:1）。`;
         BMYL.State.addLog(s, convNote, "epic");
       } else if (oldWorld === "仙界" && newWorld === "神界") {
         const oldS = s.stones;
-        s.stones = Math.max(10, Math.round(oldS / 100));
-        convNote = `飞升神界！${BMYL.Constants.fmtNum(oldS)} 仙玉 → ${BMYL.Constants.fmtNum(s.stones)} 神晶（100:1）。`;
+        s.stones = Math.max(10, Math.round(oldS / ratio));
+        convNote = `飞升神界！${BMYL.Constants.fmtNum(oldS)} 仙玉 → ${BMYL.Constants.fmtNum(s.stones)} 神晶（${ratio}:1）。`;
         BMYL.State.addLog(s, convNote, "epic");
       }
     }
@@ -1553,9 +1554,9 @@ BMYL.Turn = (function () {
       s.laojun.awake = true;
       s.laojun.soul = 100;
       s.laojun.sleeping = false;
-      if (s.pact && !s.pact.resolved) { s.pact.active = true; s.pact.daysLeft = 30; }
+      if (s.pact && !s.pact.resolved) { s.pact.active = true; s.pact.name = "百日交丹之约"; s.pact.daysLeft = 100; }
       s.spiritAttack.extremeUnlocked = true;
-      BMYL.State.addLog(s, "太上老君残魂苏醒（魂力 100/100）！周衍立下【三十日交丹之约】！", "epic");
+      BMYL.State.addLog(s, "太上老君残魂苏醒（魂力 100/100）！周衍立下【百日交丹之约】！", "epic");
     }
     if (chObj.ch === 5 && s.laojun) {
       s.laojun.soul = 0;

@@ -81,7 +81,7 @@ window.BMYL = window.BMYL || {};
       options: [{ text: "手把手教她写「炉天问道」", tag: "心情+20/心魔-18", eff: { mood: 20, demon: -18, exp: 160 } }, { text: "赏她一颗灵谷糖", tag: "炉灰+3/丹毒-1", eff: { items: { "HUI-01": 3 }, toxin: -1 } }] },
     { id: "rd_27", tier: "small", realm: "神界", minCh: 37, minLv: 230, title: "混沌神雷前夜", text: "终战将至，全队围坐神国小院煮着青芜灵谷粥。苏青梧笑问：“成主宰以后，第一道天条打算写什么？”",
       options: [{ text: "「从此世间再无废籍」", tag: "全属性/心魔归零", eff: { demon: -100, body: { 筋骨: 10, 神魂: 10 }, exp: 10000 } }, { text: "「先放十天假喝粥」", tag: "气血灵力全满/心情+", eff: { hpPct: 1, qiPct: 1, mood: 25, exp: 6000 } }] },
-    { id: "rd_28", tier: "small", realm: "any", minCh: 30, minLv: 171, title: "茶楼说书人的新段子", text: "下界茶楼竟已改口讲起《炉天问道》，说一位杂灵根少年踢翻破炉，一路烧穿了仙帝的凌霄宝殿！",
+    { id: "rd_28", tier: "small", realm: "any", minCh: 30, minLv: 154, title: "茶楼说书人的新段子", text: "下界茶楼竟已改口讲起《炉天问道》，说一位杂灵根少年踢翻破炉，一路烧穿了伪仙尊的凌霄宝殿！",
       options: [{ text: "笑掷一锭碎灵石打赏", tag: "功德+8/声望", eff: { merit: 8, stones: -5, exp: 120 } }, { text: "坐后排静静听完", tag: "悟性+1/心魔-12", eff: { insight: 1, demon: -12 } }] }
   ];
 

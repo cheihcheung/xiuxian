@@ -50,7 +50,7 @@ BMYL.State = (function () {
       title: "青芜宗 108 号杂役 · 守炉匠之后",
       age: 18,
       ageExact: 18,
-      lifespan: { base: 100, bonus: 0, max: 100, lifePillUses: 0 },
+      lifespan: { base: 120, bonus: 0, max: 120, lifePillUses: 0 },
       lifeSpeed: 1, // 0=暂停 1=正常实时流逝 5=五倍速
       level: 1,
       exp: 0,
@@ -137,8 +137,8 @@ BMYL.State = (function () {
       // 太上老君残魂（魂力条，0则沉睡；卷六重塑仙尊躯体）
       laojun: { awake: false, soul: 0, soulMax: 100, sleeping: false, bodyParts: { root: false, bone: false, pill: false } },
 
-      // 卷一核心：30天交丹之约（实时倒计时 + 双抉择）
-      pact: { active: false, name: "三十日交丹之约", daysLeft: 30, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null },
+      // 卷一核心：百日交丹之约（实时倒计时 + 双抉择）
+      pact: { active: false, name: "百日交丹之约", daysLeft: 100, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null },
 
       // 极境神识 & 神念意境（卷二化凡悟道后凝成 domain）
       spiritAttack: { extremeUnlocked: false, domain: null, extremeWarnCount: 0, huafanDone: false },
@@ -332,7 +332,12 @@ BMYL.State = (function () {
     if (typeof s.exposure !== "number") s.exposure = 0;
     if (typeof s.reputation !== "number") s.reputation = 0;
     if (!s.laojun) s.laojun = { awake: s.chapter >= 2, soul: s.chapter >= 2 ? 80 : 0, soulMax: 100, sleeping: false, bodyParts: { root: false, bone: false, pill: false } };
-    if (!s.pact) s.pact = { active: false, name: "三十日交丹之约", daysLeft: 30, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null };
+    if (!s.pact) s.pact = { active: false, name: "百日交丹之约", daysLeft: 100, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null };
+    else if (s.pact.name === "三十日交丹之约") s.pact.name = "百日交丹之约";
+    if (s.level >= 1 && s.level <= 9 && s.lifespan && s.lifespan.base === 100) {
+      s.lifespan.base = 120;
+      s.lifespan.max = 120 + (s.lifespan.bonus || 0);
+    }
     if (!s.spiritAttack) s.spiritAttack = { extremeUnlocked: false, domain: null, extremeWarnCount: 0, huafanDone: false };
     if (typeof s.spiritAttack.huafanDone !== "boolean") s.spiritAttack.huafanDone = false;
     if (!s.mastery) s.mastery = { garden: 0, alchemy: 0, forge: 0, talisman: 0, formation: 0 };

@@ -69,15 +69,15 @@ BMYL.Constants = {
     const r = this.getRealmIndex(lv); // 1..27
     return ((r - 1) % 9) + 1;
   },
-  // 法宝/仙器/神器统一按 1~9 品直称映射（保留旧字符串回退兼容）
+  // 法宝统一按 1~9 品直称映射（保留旧标签回退兼容）
   getForgeRank(tierName) {
     const m = /^([一二三四五六七八九1-9])品/.exec(String(tierName || ""));
     if (m) {
       const idx = "一二三四五六七八九".indexOf(m[1]);
       return idx >= 0 ? idx + 1 : Number(m[1]);
     }
-    if (tierName === "仙器") return 8;
-    if (tierName === "神器") return 9;
+    if (tierName === "仙品法宝" || tierName === "仙器") return 8;
+    if (tierName === "神品法宝" || tierName === "神器") return 9;
     return 1;
   },
 
@@ -489,12 +489,12 @@ BMYL.Constants = {
     { id: "FG-08", name: "赤檀镇魂印", tier: "四品法宝", ess: 65,  stones: 110,  mat: "CAO-073", matQty: 3, bonus: { 丹田: 22, 神魂: 18 }, desc: "古赤檀心木刻就，护道压邪。" },
     { id: "FG-09", name: "照胆玄雷剑", tier: "五品法宝", ess: 95,  stones: 180,  mat: "CAI-010", matQty: 4, bonus: { 筋骨: 30, 神魂: 24 }, desc: "残韵灵屑淬成，斩魔破妄。" },
     { id: "FG-10", name: "太清护心镜", tier: "六品法宝", ess: 130, stones: 260,  mat: "CAO-041", matQty: 2, bonus: { 丹田: 36, 神魂: 32 }, desc: "炼虚护身宝镜。" },
-    { id: "FG-11", name: "九节蕴灵袍", tier: "仙器",     ess: 190, stones: 420,  mat: "CAO-049", matQty: 2, bonus: { 经脉: 48, 丹田: 40 }, desc: "九节云芝织就，灵机循环生生不息。" },
-    { id: "FG-12", name: "望舒月轮环", tier: "仙器",     ess: 240, stones: 540,  mat: "CAO-050", matQty: 2, bonus: { 神魂: 62, 经脉: 36 }, desc: "抗无明业火之太阴仙器。" },
-    { id: "FG-13", name: "玄玉混沌盾", tier: "仙器",     ess: 310, stones: 720,  mat: "CAO-057", matQty: 2, bonus: { 筋骨: 75, 丹田: 55 }, desc: "固本仙盾，扛界压如无物。" },
-    { id: "FG-14", name: "定风辟雷珠", tier: "仙器",     ess: 380, stones: 960,  mat: "CORE-1000", matQty: 2, bonus: { 筋骨: 60, 神魂: 70 }, desc: "渡劫避雷镇风仙宝。" },
-    { id: "FG-15", name: "万炉星河幡", tier: "神器",     ess: 620, stones: 1600, mat: "CORE-10000", matQty: 2, bonus: { 筋骨: 120, 丹田: 120 }, desc: "引三界星火护持神国。" },
-    { id: "FG-16", name: "归元天道炉甲",tier: "神器",    ess: 900, stones: 2400, mat: "MYTH-HZL", matQty: 1, bonus: { 筋骨: 180, 经脉: 160, 丹田: 160, 神魂: 160 }, desc: "至高神器，终战战甲！" }
+    { id: "FG-11", name: "九节蕴灵袍", tier: "八品法宝", ess: 190, stones: 420,  mat: "CAO-049", matQty: 2, bonus: { 经脉: 48, 丹田: 40 }, desc: "九节云芝织就，灵机循环生生不息。" },
+    { id: "FG-12", name: "望舒月轮环", tier: "八品法宝", ess: 240, stones: 540,  mat: "CAO-050", matQty: 2, bonus: { 神魂: 62, 经脉: 36 }, desc: "抗无明业火之太阴仙品法宝。" },
+    { id: "FG-13", name: "玄玉混沌盾", tier: "八品法宝", ess: 310, stones: 720,  mat: "CAO-057", matQty: 2, bonus: { 筋骨: 75, 丹田: 55 }, desc: "固本仙盾，扛界压如无物。" },
+    { id: "FG-14", name: "定风辟雷珠", tier: "八品法宝", ess: 380, stones: 960,  mat: "CORE-1000", matQty: 2, bonus: { 筋骨: 60, 神魂: 70 }, desc: "渡劫避雷镇风仙宝。" },
+    { id: "FG-15", name: "万炉星河幡", tier: "九品法宝", ess: 620, stones: 1600, mat: "CORE-10000", matQty: 2, bonus: { 筋骨: 120, 丹田: 120 }, desc: "引三界星火护持神国。" },
+    { id: "FG-16", name: "归元天道炉甲",tier: "九品法宝", ess: 900, stones: 2400, mat: "MYTH-HZL", matQty: 1, bonus: { 筋骨: 180, 经脉: 160, 丹田: 160, 神魂: 160 }, desc: "至高神品法宝，终战战甲！" }
   ],
 
   // 百艺五道熟练度阶位（灵植 / 炼丹 / 炼器 / 制符 / 布阵）

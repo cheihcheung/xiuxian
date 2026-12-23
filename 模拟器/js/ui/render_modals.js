@@ -26,7 +26,7 @@ BMYL.RenderModals = {
         <div class="filter-pills" style="margin-top:8px;">
           ${presets.map(n => `<button class="filter-pill" data-pick-cname="${n}">${n}</button>`).join("")}
         </div>
-        <div class="modal-story-text" style="font-size:12px;margin-top:6px;">身份：青芜宗 108 号杂役 · 五行杂灵根（废籍无监控）\n开局：验脉退婚 → 踢炉滴血认主 → 太上老君残魂苏醒 → 30天交丹之约</div>
+        <div class="modal-story-text" style="font-size:12px;margin-top:6px;">身份：青芜宗 108 号杂役 · 五行杂灵根（废籍无监控）\n开局：验脉退婚 → 踢炉滴血认主 → 太上老君残魂苏醒 → 百日交丹之约</div>
       </div>
       <div class="modal-foot">
         <button class="jade-btn" data-close-modal>取消</button>
@@ -48,14 +48,14 @@ BMYL.RenderModals = {
     inp?.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   },
 
-  // 卷一核心：三十日交丹之约双抉择弹窗
+  // 卷一核心：百日交丹之约双抉择弹窗
   openPactChoice(app) {
     const s = app.state;
     const curName = BMYL.Constants.getCurrencyName(s.level);
     const need = s.pact.targetQty || 10;
     const have = s.items[s.pact.targetItem] || 0;
     this.open(`
-      <div class="modal-head"><h3>◈ 三十日交丹之约 · 抉择时刻</h3></div>
+      <div class="modal-head"><h3>◈ 百日交丹之约 · 抉择时刻</h3></div>
       <div class="modal-body">
         <div class="modal-story-text">周衍带执事上门逼债，索要 <strong>${need} 枚回春丹</strong>（你当前持有 <strong>${have}</strong> 枚）。\n\n此刻决定青芜宗命运，也决定你的财露风险：</div>
         <div class="modal-choices">
@@ -1199,7 +1199,7 @@ BMYL.RenderModals = {
   catShowAll: false,
   openCatalog(app) {
     const s = app && app.state;
-    const playerLv = s ? s.level : 240;
+    const playerLv = s ? s.level : BMYL.Constants.MAX_LEVEL;
     const gl = BMYL.GrandLibrary;
     const comp = BMYL.Compendium;
     const mode = gl && this.catMode !== "lore" ? "grand" : "lore";

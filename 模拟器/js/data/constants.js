@@ -89,13 +89,38 @@ BMYL.Constants = {
     { key: "ji",    name: "极品", effMul: 1.40, toxinMul: 0.2, costMul: 0.8, recoil: "几乎无副作用", color: "#ffd578" }
   ],
 
-  // 炉影重铸（倍化提纯）时间与代价规则（04 号圣经：防崩数值、禁二次套娃）
+  // 炉影淬丹（v2.3 纯粹淬丹：仅限丹药/废丹，1→1 强制去毒升品，无倍化，禁二次套娃）
   RECAST_RULES: {
-    1: { days: 10, wallCost: 2, soulCost: 0, label: "凡品提纯（1→2极品）" },
-    2: { days: 10, wallCost: 3, soulCost: 4, label: "灵品二阶（1→2极品）" },
-    3: { days: 20, wallCost: 4, soulCost: 8, label: "灵品三阶（1→2极品）" },
-    4: { days: 30, wallCost: 6, soulCost: 12, label: "玄品重铸（提纯+1）" }
+    1: { days: 10, wallCost: 2, soulCost: 0, label: "一品淬丹（1→1极品·无倍化）" },
+    2: { days: 10, wallCost: 3, soulCost: 4, label: "二品淬丹（1→1极品·无倍化）" },
+    3: { days: 20, wallCost: 4, soulCost: 8, label: "三品淬丹（1→1极品·无倍化）" },
+    4: { days: 30, wallCost: 6, soulCost: 12, label: "四品淬丹（1→1极品·无倍化）" }
   },
+
+  // 太上老君「五阶段剥洋葱」天庭秘辛解锁表（严禁过早剧透，须随境界 + 喂丹次数解锁）
+  LAOJUN_LORE_STAGES: [
+    { stage: 1, minLv: 1,   minFed: 0, title: "一阶 · 天上有乱（1分）",
+      text: "“天上那帮混账把天庭搅得乌烟瘴气，老道才封炉坠凡。你眼下修为太浅，知道多了只会招杀身大祸——先活下去，定期喂点丹药给老道恢复，等你筑基结丹再问！”" },
+    { stage: 2, minLv: 19,  minFed: 2, title: "二阶 · 假旨夺炉（3分）",
+      text: "“万余年前有人假借玉帝圣旨逼老道交出八卦炉，想握死金丹与蟠桃、卡住全天庭寿命咽喉、封死飞升万余载！老道不交被打碎仙躯逃下来……幕后牵着哪几位老家伙和外来脏手，等你再强些再说！”" },
+    { stage: 3, minLv: 28,  minFed: 4, title: "三阶 · 西极暗影（5分）",
+      text: "“你既已查到天序院暗运纯脉、地府生死簿遭改……老道便直说了：不止天庭内鬼，背后还牵着「西极须弥净土」的势力，用‘认命修来世’的温柔毒药暗抽人间香火气运！”" },
+    { stage: 4, minLv: 73,  minFed: 6, title: "四阶 · 碧游生变（8分）",
+      text: "“既已撞破南天门，瞒也瞒不住了……当年带头假传圣旨逼炉的，正是因封神旧怨心怀不甘的三师弟「碧游尊」！而凌霄宝殿上坐着的只是具傀儡假玉帝，真昊天玉帝还在幽禁之中！”" },
+    { stage: 5, minLv: 163, minFed: 8, title: "五阶 · 玉虚未死与三清重聚（10分）",
+      text: "“二师兄「玉虚尊」绝未身死，只是被「碧游诛仙残阵 + 西极莲海大阵」双重困在神界虚空！只要破阵救出他、拿出西极暗抽东方祖脉的铁证，三师弟自会醒悟，三清必将重聚！”" }
+  ],
+
+  // 《五气归元轮转诀》主脉切换模式（v2.3 核心招牌玩法）
+  MERIDIAN_MODES: [
+    { key: "balance", label: "均衡", minLv: 1,   cultMul: 1.0, stoneCost: 0,  loadAdd: 0, desc: "五气错峰纳气，稳健低耗防炸脉" },
+    { key: "火",      label: "单火", minLv: 10,  cultMul: 1.35, stoneCost: 2, loadAdd: 2, desc: "收拢四脉化单火：炼丹与火法亲和大幅提升" },
+    { key: "木",      label: "单木", minLv: 10,  cultMul: 1.35, stoneCost: 2, loadAdd: 1, desc: "收拢四脉化单木：灵植生长与疗伤效率提升" },
+    { key: "水",      label: "单水", minLv: 10,  cultMul: 1.35, stoneCost: 2, loadAdd: 1, desc: "收拢四脉化单水：回元与清解丹毒更快" },
+    { key: "金",      label: "单金", minLv: 10,  cultMul: 1.35, stoneCost: 2, loadAdd: 2, desc: "收拢四脉化单金：破甲与炼器淬纹增强" },
+    { key: "土",      label: "单土", minLv: 10,  cultMul: 1.35, stoneCost: 2, loadAdd: 0, desc: "收拢四脉化单土：炼体承压与防御显著增强" },
+    { key: "all",     label: "五脉齐开", minLv: 19, cultMul: 3.0, stoneCost: 15, loadAdd: 8, desc: "五条灵根全功率暴走！修速×3，但极耗资源与肉身负荷" }
+  ],
 
   // 具名弟子姓氏/名字池（《聚宝仙盆》式家族/宗门养成）
   DISCIPLE_SURNAMES: ["陈", "林", "王", "张", "苏", "陆", "韩", "周", "叶", "赵", "柳", "顾", "许", "沈"],
@@ -377,10 +402,10 @@ BMYL.Constants = {
     { key: "npcs",      name: "人物志",   hint: "开局可用（仅展示已踏入界域且结识之角色）" },
     { key: "catalog",   name: "百艺图鉴", hint: "开局可用（随等级激活万宝谱）" },
     { key: "map",       name: "三界舆图", hint: "开局可用（未知界域暂隐藏）" },
-    { key: "cultivate", name: "吐纳修炼", hint: "完成第1章第1幕《雨夜青芜宗》（行动2次）解锁" },
-    { key: "explore",   name: "历练战斗", hint: "完成第1章《踢炉认主》解锁" },
-    { key: "furnace",   name: "百炼炉台", hint: "完成第1章踢炉滴血认主后解锁" },
-    { key: "garden",    name: "墙角药圃", hint: "完成第1章踢炉滴血认主后解锁" },
+    { key: "cultivate", name: "吐纳修炼", hint: "完成第1章第1幕《雨夜青云宗》（行动2次）解锁" },
+    { key: "explore",   name: "历练战斗", hint: "完成第1章《坠崖拾炉与偷丹激活》解锁" },
+    { key: "furnace",   name: "百炼炉台", hint: "完成第1章怒摔割手激活后解锁" },
+    { key: "garden",    name: "墙角药圃", hint: "完成第1章怒摔割手激活后解锁" },
     { key: "gear",      name: "心法法宝", hint: "获得第2部功法或第1件法宝后解锁" },
     { key: "party",     name: "众灵道侣", hint: "第2章结识苏青梧等同伴后解锁" },
     { key: "valley",    name: "秘境谷",   hint: "晋升 Lv2 或进入第2章后解锁" },
@@ -425,7 +450,7 @@ BMYL.Constants = {
 
   // 三界一墟 17 处主要地点
   LOCATIONS: [
-    { id: "qingwu",    name: "青芜宗 · 山门",     realm: "人界", cls: "",               qi: 0.85, danger: 1, x: 14, y: 74, unlockCh: 1,  desc: "没落小宗青芜宗，代掌门柳阿婆收留杂役的避风港。丹炉殿里曾扔着那口没人要的破炉。" },
+    { id: "qingwu",    name: "青云宗 · 山门",     realm: "人界", cls: "",               qi: 0.85, danger: 1, x: 14, y: 74, unlockCh: 1,  desc: "没落小宗青云宗，代掌门柳阿婆收留杂役的避风港。丹炉殿里曾扔着那口没人要的破炉。" },
     { id: "qixia",     name: "栖霞山灵祠",        realm: "人界", cls: "",               qi: 1.0,  danger: 2, x: 24, y: 58, unlockCh: 4,  desc: "前山蚀雾弥漫，深处有被凿去名字的第107号灵祠地宫与共炉壁画。" },
     { id: "danxia",    name: "丹霞城 · 歇云小院", realm: "人界", cls: "",               qi: 1.2,  danger: 2, x: 35, y: 76, unlockCh: 6,  desc: "九州丹修重镇，百草评鉴会与一秤斋所在。歇云小院是你的第一座洞府。" },
     { id: "dihuo",     name: "地火窟",            realm: "人界", cls: "",               qi: 1.35, danger: 3, x: 44, y: 60, unlockCh: 7,  desc: "丹霞谷地火脉深处，藏着赤铜焰、古丹庭壁画与九转丹灵小满。" },
@@ -436,16 +461,16 @@ BMYL.Constants = {
     { id: "fuguang",   name: "浮光海 · 鲸落",     realm: "人界", cls: "realm-spirit",   qi: 2.3,  danger: 3, x: 48, y: 18, unlockCh: 12, desc: "海眼寒泉生寒溟焰，第二灵浮光沉睡于此。" },
     { id: "wanqi",     name: "万契林",            realm: "人界", cls: "realm-spirit",   qi: 2.4,  danger: 4, x: 70, y: 18, unlockCh: 13, desc: "万兽契修圣地，猎契与护灵两派对峙，祖树契坛连接炼虚道试。" },
     { id: "cange",     name: "天工残阁",          realm: "人界", cls: "realm-spirit",   qi: 2.2,  danger: 4, x: 62, y: 42, unlockCh: 14, desc: "漂浮于旧界壁残骸的古阁，藏《八封炉图》全卷与界钉图纸。" },
-    { id: "shenhuang", name: "神荒古战场",        realm: "人界", cls: "realm-spirit",   qi: 3.0,  danger: 4, x: 78, y: 34, unlockCh: 16, desc: "上域界压沉重古战场，父亲沈拙隐居界缝废炉堆；南麓隐有朱明残巢。" },
-    { id: "shouling",  name: "守灵原 · 界缝",     realm: "人界", cls: "realm-spirit",   qi: 3.2,  danger: 5, x: 86, y: 48, unlockCh: 17, desc: "第三灵磐岳与蚀化檀母之地；底层界缝是父亲沈拙守炉之所。" },
+    { id: "shenhuang", name: "神荒古战场",        realm: "人界", cls: "realm-spirit",   qi: 3.0,  danger: 4, x: 78, y: 34, unlockCh: 16, desc: "上域界压沉重古战场，父亲李拙隐居界缝废炉堆；南麓隐有朱明残巢。" },
+    { id: "shouling",  name: "守灵原 · 界缝",     realm: "人界", cls: "realm-spirit",   qi: 3.2,  danger: 5, x: 86, y: 48, unlockCh: 17, desc: "第三灵磐岳与蚀化檀母之地；底层界缝是父亲李拙守炉之所。" },
     { id: "tiangong",  name: "衡光天宫 · 主枢",   realm: "人界", cls: "realm-spirit",   qi: 3.5,  danger: 5, x: 75, y: 58, unlockCh: 19, desc: "上域天序主枢，重铸界钉、逆闯南天界门飞升仙界之前最后一关。" },
     { id: "taichu",    name: "太初仙域 · 清尘巷", realm: "仙界", cls: "realm-immortal", qi: 4.5,  danger: 5, x: 86, y: 20, unlockCh: 21, desc: "仙庭底层清尘巷，凡尘香火抗衡纯度天劫。" },
     { id: "wanludian", name: "万炉殿",            realm: "仙界", cls: "realm-immortal", qi: 4.8,  danger: 5, x: 91, y: 60, unlockCh: 22, desc: "仙庭以炼界炉抽灵之地；顶层隐有日炉残室（太阳真火）。" },
     { id: "youming",   name: "幽冥地府 · 忘川",   realm: "人界", cls: "realm-ruin",     qi: 2.0,  danger: 4, x: 54, y: 36, unlockCh: 17, desc: "鬼门关、黑白无常、崔判官生死簿所在，渡劫散仙与救魂暗线。" },
     { id: "wuzhuang",  name: "五庄观 · 人参果园", realm: "仙界", cls: "realm-immortal", qi: 4.2,  danger: 4, x: 78, y: 12, unlockCh: 25, desc: "镇元子隐世道场，以太清净蚀灰救活果树获赠草还丹。" },
     { id: "yaochi",    name: "瑶池 · 蟠桃园",     realm: "仙界", cls: "realm-immortal", qi: 4.6,  danger: 4, x: 92, y: 12, unlockCh: 26, desc: "西王母仙园，三/六/九千年蟠桃助重塑老君仙尊躯体。" },
-    { id: "shenyu",    name: "诸天神域 · 神墓",   realm: "神界", cls: "realm-god",      qi: 5.5,  danger: 5, x: 92, y: 42, unlockCh: 31, desc: "归灵古神族与荒古神墓所在，香火凝神国直逼晦天神庭！" },
-    { id: "huitian",   name: "晦天神庭 · 裂口",   realm: "神界", cls: "realm-god",      qi: 6.2,  danger: 5, x: 94, y: 74, unlockCh: 35, desc: "万古幕后黑手晦天神帝盘踞之地，补全《炉谱》终战舞台！" },
+    { id: "shenyu",    name: "诸天神域 · 神墓",   realm: "神界", cls: "realm-god",      qi: 5.5,  danger: 5, x: 92, y: 42, unlockCh: 31, desc: "归灵古神族与荒古神墓所在，香火凝神国直逼假天庭！" },
+    { id: "huitian",   name: "假天庭 · 裂口",   realm: "神界", cls: "realm-god",      qi: 6.2,  danger: 5, x: 94, y: 74, unlockCh: 35, desc: "万古幕后黑手碧游尊盘踞之地，补全《炉谱》终战舞台！" },
     { id: "guixu",     name: "归墟炉心",          realm: "归墟", cls: "realm-ruin",     qi: 0.7,  danger: 5, x: 82, y: 78, unlockCh: 23, desc: "废灵与蚀海汇聚之地，第四灵墟莲归位、八印全亮之所；炉解收益+50%。" }
   ],
 
@@ -480,7 +505,7 @@ BMYL.Constants = {
   // 炉铸炼器配方（16件：统一为一~九品法宝 / 仙器 / 神器，铸成可直接穿戴生效！）
   FORGE_RECIPES: [
     { id: "FG-01", name: "赤目护腕",   tier: "一品法宝", ess: 6,   stones: 8,    mat: "CAI-001", matQty: 2, bonus: { 筋骨: 4 }, desc: "外防护腕，筋骨+4。" },
-    { id: "FG-02", name: "青芜玉佩",   tier: "一品法宝", ess: 8,   stones: 10,   mat: "CAO-001", matQty: 2, bonus: { 经脉: 4 }, desc: "温养经脉，经脉+4。" },
+    { id: "FG-02", name: "青云玉佩",   tier: "一品法宝", ess: 8,   stones: 10,   mat: "CAO-001", matQty: 2, bonus: { 经脉: 4 }, desc: "温养经脉，经脉+4。" },
     { id: "FG-03", name: "铁纹百炼锤", tier: "二品法宝", ess: 16,  stones: 22,   mat: "CAI-001", matQty: 3, bonus: { 筋骨: 8, 丹田: 4 }, desc: "沉重炉兵，破绽与出力兼备。" },
     { id: "FG-04", name: "观微铜镜",   tier: "二品法宝", ess: 20,  stones: 28,   mat: "CAO-009", matQty: 2, bonus: { 神魂: 10 }, desc: "稳固识海，神魂+10。" },
     { id: "FG-05", name: "赤铜炉甲",   tier: "三品法宝", ess: 36,  stones: 55,   mat: "CAO-017", matQty: 2, bonus: { 筋骨: 18, 丹田: 10 }, desc: "地火锻造，扛压极佳。" },

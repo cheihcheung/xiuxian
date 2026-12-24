@@ -41,13 +41,13 @@ BMYL.State = (function () {
     try { localStorage.setItem(LEGACY_KEY, JSON.stringify(pack)); } catch {}
   }
 
-  function createCanonState(customName = "沈渡") {
-    const playerName = (String(customName || "").trim() || "沈渡").slice(0, 8);
+  function createCanonState(customName = "李青风") {
+    const playerName = (String(customName || "").trim() || "李青风").slice(0, 8);
     const s = {
       version: "3.0",
       mode: "canon",
       name: playerName,
-      title: "青芜宗 108 号杂役 · 守炉匠之后",
+      title: "青云宗 108 号杂役 · 守炉匠之后",
       age: 18,
       ageExact: 18,
       lifespan: { base: 120, bonus: 0, max: 120, lifePillUses: 0 },
@@ -63,14 +63,14 @@ BMYL.State = (function () {
         harmonized: false
       },
       constitution: "逆序胚",
-      originName: "青芜宗杂役",
+      originName: "青云宗杂役",
       hookName: "验脉之辱与丹炉殿破炉",
       body: { 筋骨: 20, 经脉: 20, 丹田: 20, 神魂: 20 },
       insightBonus: 0,
       hp: 120,
       qi: 120,
       load: 0,
-      techName: "《青芜养脉诀（残）》",
+      techName: "《青云养脉诀（残）》",
       techConv: 0.66,
       daoHeart: { 护: 1, 问: 1, 容: 1 },
       karma: { merit: 0, debt: 0 },
@@ -134,10 +134,13 @@ BMYL.State = (function () {
       exposure: 0,
       reputation: 0,
 
-      // 太上老君残魂（魂力条，0则沉睡；卷六重塑仙尊躯体）
-      laojun: { awake: false, soul: 0, soulMax: 100, sleeping: false, bodyParts: { root: false, bone: false, pill: false } },
+      // 太上老君残魂（魂力条，0则沉睡；fedCount=养魂投丹次数，loreStage=已解锁天庭秘辛阶数1~5）
+      laojun: { awake: false, soul: 0, soulMax: 100, sleeping: false, fedCount: 0, loreStage: 0, bodyParts: { root: false, bone: false, pill: false } },
 
-      // 卷一核心：百日交丹之约（实时倒计时 + 双抉择）
+      // 《五气归元轮转诀》主脉切换器（v2.3 招牌玩法）
+      meridian: { mode: "balance", tempDays: 0 },
+
+      // 卷一核心：百日交丹抵税之约（欠50下品灵石供奉，周衍故意逼交10枚一品回春丹抵税）
       pact: { active: false, name: "百日交丹之约", daysLeft: 100, targetItem: "DAN-001", targetQty: 10, resolved: false, outcome: null },
 
       // 极境神识 & 神念意境（卷二化凡悟道后凝成 domain）
@@ -167,7 +170,7 @@ BMYL.State = (function () {
         tianxu:   { name: "天序院",   world: "人界", minCh: 10, minLv: 31,  rel: -20, allied: false, tradeCd: 0, raidCd: 0, desc: "巡查纯脉、收取供奉的冷面强宗" },
         wanqi:    { name: "万契林",   world: "上域", minCh: 13, minLv: 56,  rel: 10,  allied: false, tradeCd: 0, raidCd: 0, desc: "上域灵兽与归灵契修聚集的古老山门" },
         tiangong: { name: "天工阁",   world: "上域", minCh: 14, minLv: 60,  rel: 5,   allied: false, tradeCd: 0, raidCd: 0, desc: "上域炼器阵法绝艺宗门，善修古炉界钉" },
-        huitian:  { name: "晦天哨站", world: "神界", minCh: 31, minLv: 181, rel: -50, allied: false, tradeCd: 0, raidCd: 0, desc: "神界黑手前哨暗桩，踏入神界后方可讨伐" }
+        huitian:  { name: "假天庭哨站", world: "神界", minCh: 31, minLv: 181, rel: -50, allied: false, tradeCd: 0, raidCd: 0, desc: "神界黑手前哨暗桩，踏入神界后方可讨伐" }
       },
       extraEventsDone: [],
 
@@ -177,7 +180,7 @@ BMYL.State = (function () {
       arenaBeaten: [],
       isLooseImmortal: false,
 
-      // 炉影重铸防套娃标记（itemId -> true）
+      // 炉影淬丹防套娃标记（itemId -> true）
       recastMarks: {},
 
       furnace: {
@@ -225,7 +228,7 @@ BMYL.State = (function () {
     const st = BMYL.Math.calcStats(s);
     s.hp = st.hpMax; s.qi = st.qiMax;
     addLog(s, "大雨初歇，108 号杂役木牌温热。先去采药或休整，静待丹炉殿的变局。", "epic");
-    recordChronicle(s, "序幕", "天序院验脉判五行驳脉废籍，柳如烟撕婚书、周衍踢下高台。雨夜倒在青芜宗门前，得柳阿婆收留。");
+    recordChronicle(s, "序幕", "天序院验脉判五行驳脉废籍，柳如烟撕婚书、周衍踢下高台。雨夜倒在青云宗门前，得柳阿婆收留。");
     return s;
   }
 
@@ -366,6 +369,7 @@ BMYL.State = (function () {
     if (!s.compStage) s.compStage = {};
     if (!Array.isArray(s.disciples)) s.disciples = [];
     if (typeof s.nextWaveDay !== "number") s.nextWaveDay = 360;
+    if (!s.sect) s.sect = { unlocked: false, tierKey: "hut", members: 0, incense: 0, spiritLv: 1, role: "杂役" };
     if (typeof s.sect.incense !== "number") s.sect.incense = 0;
     if (typeof s.sect.spiritLv !== "number") s.sect.spiritLv = 1;
     if (!s.sect.role) s.sect.role = "杂役";
@@ -389,7 +393,7 @@ BMYL.State = (function () {
       tianxu:   { name: "天序院",   world: "人界", minCh: 10, minLv: 31,  rel: -20, allied: false, tradeCd: 0, raidCd: 0, desc: "巡查纯脉、收取供奉的冷面强宗" },
       wanqi:    { name: "万契林",   world: "上域", minCh: 13, minLv: 56,  rel: 10,  allied: false, tradeCd: 0, raidCd: 0, desc: "上域灵兽与归灵契修聚集的古老山门" },
       tiangong: { name: "天工阁",   world: "上域", minCh: 14, minLv: 60,  rel: 5,   allied: false, tradeCd: 0, raidCd: 0, desc: "上域炼器阵法绝艺宗门，善修古炉界钉" },
-      huitian:  { name: "晦天哨站", world: "神界", minCh: 31, minLv: 181, rel: -50, allied: false, tradeCd: 0, raidCd: 0, desc: "神界黑手前哨暗桩，踏入神界后方可讨伐" }
+      huitian:  { name: "假天庭哨站", world: "神界", minCh: 31, minLv: 181, rel: -50, allied: false, tradeCd: 0, raidCd: 0, desc: "神界黑手前哨暗桩，踏入神界后方可讨伐" }
     };
     if (!s.diplomacy) s.diplomacy = defaultDip;
     else {
@@ -405,6 +409,10 @@ BMYL.State = (function () {
         }
       });
     }
+    if (!s.laojun) s.laojun = { awake: false, soul: 0, soulMax: 100, sleeping: false, fedCount: 0, loreStage: 0, bodyParts: { root: false, bone: false, pill: false } };
+    if (typeof s.laojun.fedCount !== "number") s.laojun.fedCount = 0;
+    if (typeof s.laojun.loreStage !== "number") s.laojun.loreStage = 0;
+    if (!s.meridian) s.meridian = { mode: "balance", tempDays: 0 };
     if (!s.craftedRecipes) s.craftedRecipes = {};
     // 迁移与动态同步大数值精力上限（旧版 1~12 小数值存档按比例平滑缩放至新精力池！）
     const targetApMax = BMYL.Constants.getApMax(s.level);

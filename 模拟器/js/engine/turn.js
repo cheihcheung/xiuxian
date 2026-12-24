@@ -185,10 +185,25 @@ BMYL.Turn = (function () {
       msg = `休整调息（耗时3天）：精力+${BMYL.Constants.fmtNum(gainAp)}（${BMYL.Constants.fmtNum(s.ap)}/${BMYL.Constants.fmtNum(s.apMax)}），气血灵力回满，丹毒-1，负荷大幅回落。`;
     } else if (actKey === "cultivate") {
       const spd = BMYL.Math.calcCultSpeed(s);
-      const gain = Math.round(spd.value * 1.0);
+      const mKey = (s.meridian && s.meridian.mode) || "balance";
+      const mDef = (BMYL.Constants.MERIDIAN_MODES || []).find(x => x.key === mKey) || { label: "均衡", cultMul: 1.0, stoneCost: 0, loadAdd: 0 };
+      let useMul = mDef.cultMul || 1.0;
+      let costNote = "";
+      if (mDef.stoneCost > 0) {
+        if (s.stones >= mDef.stoneCost) {
+          s.stones -= mDef.stoneCost;
+          costNote = `，耗${BMYL.Constants.getCurrencyName(s.level)}${mDef.stoneCost}`;
+        } else {
+          useMul = 1.0;
+          costNote = `（灵石不足，自动回落均衡）`;
+        }
+      }
+      const gain = Math.round(spd.value * useMul);
       s.exp += gain;
-      s.load = Math.max(0, s.load - Math.round(st.safeLoad * 0.12));
-      msg = `吐纳修炼：修为+${BMYL.Constants.fmtNum(gain)}${spd.capped ? "（触容量上限）" : ""}`;
+      s.load = mDef.loadAdd > 0
+        ? Math.min(st.safeLoad * 1.5, s.load + mDef.loadAdd)
+        : Math.max(0, s.load - Math.round(st.safeLoad * 0.12));
+      msg = `吐纳修炼【${mDef.label}】：修为+${BMYL.Constants.fmtNum(gain)}${costNote}${spd.capped ? "（触容量上限）" : ""}`;
     } else if (actKey === "spirit") {
       const std = BMYL.Math.getStdBody(s.level);
       const cap = Math.round(std * 1.35);
@@ -259,7 +274,7 @@ BMYL.Turn = (function () {
     BMYL.State.addLog(s, msg, "good");
     checkAutoLevelUp(s);
 
-    // 正典第 1 章节奏节点：行动满 2 次触发《雨夜青芜宗》，解锁修炼！
+    // 正典第 1 章节奏节点：行动满 2 次触发《雨夜青云宗》，解锁修炼！
     if (s.mode === "canon" && s.chapter === 1 && s.chapterActions === 2 && !s.seenScenes.includes("ch1_open")) {
       BMYL.State.unlock(s, "cultivate");
       followup = followup || { kind: "scene", sceneKey: "ch1_open" };
@@ -367,17 +382,17 @@ BMYL.Turn = (function () {
         return { ok: true, followup: { kind: "combat", mobs: BMYL.Enemies.makeExploreEncounter(loc, Math.max(2, s.level)), meta: { isBeastWave: true } } };
       }
 
-      // 炉影重铸（倍化提纯）进度推进
+      // 炉影淬丹（v2.3 纯粹淬丹：仅限丹药/废丹，1→1 去毒升极品无倍化 + 产药渣灰×1）
       if (s.furnace.recast && s.furnace.recast.itemId) {
         s.furnace.recast.daysLeft = Math.max(0, s.furnace.recast.daysLeft - 10);
         if (s.furnace.recast.daysLeft <= 0) {
           const rid = s.furnace.recast.itemId;
-          const outQty = s.furnace.recast.qtyOut || 2;
           const rInfo = BMYL.Catalog.items[rid];
-          s.items[rid] = (s.items[rid] || 0) + outQty;
+          s.items[rid] = (s.items[rid] || 0) + 1;
+          s.items["HUI-01"] = (s.items["HUI-01"] || 0) + 1;
           s.recastMarks[rid] = true; // 盖印防二次套娃！
           s.furnace.recast = { itemId: null, daysLeft: 0, totalDays: 0, qtyOut: 0 };
-          BMYL.State.addLog(s, `炉影重铸完成！得极品【${rInfo ? rInfo.name : rid}】×${outQty}（已烙炉影印，不可二次重铸）`, "epic");
+          BMYL.State.addLog(s, `炉影淬丹完成！去尽丹毒得无瑕极品【${rInfo ? rInfo.name : rid}】×1（无倍化，已烙炉影印禁二次强化）+ 药渣灰×1`, "epic");
         }
       }
 
@@ -395,7 +410,7 @@ BMYL.Turn = (function () {
         s.sect.incense = (s.sect.incense || 0) + gainInc;
       }
 
-      // 卷一核心：30 天交丹之约倒计时（到期立刻打断快进弹出双抉择！）
+      // 卷一核心：百日交丹之约倒计时（到期立刻打断快进弹出双抉择！）
       if (s.pact && s.pact.active && !s.pact.resolved) {
         s.pact.daysLeft = Math.max(0, s.pact.daysLeft - 10);
         if (s.pact.daysLeft <= 0) {
@@ -759,23 +774,74 @@ BMYL.Turn = (function () {
   }
 
   function startRecast(s, itemId) {
-    if (s.furnace.recast && s.furnace.recast.itemId) return { ok: false, msg: "炉影重铸槽已被占用，请先等待完成！" };
-    if (s.furnace.insideWorld) return { ok: false, msg: "当前处于炉中界避祸，须先出炉方可重铸！" };
+    if (s.furnace.recast && s.furnace.recast.itemId) return { ok: false, msg: "炉影淬丹槽已被占用，请先等待完成！" };
+    if (s.furnace.insideWorld) return { ok: false, msg: "当前处于炉中界避祸，须先出炉方可淬丹！" };
     const info = BMYL.Catalog.items[itemId];
     if (!info || (s.items[itemId] || 0) < 1) return { ok: false, msg: "库存不足。" };
-    if (s.recastMarks && s.recastMarks[itemId]) return { ok: false, msg: "此物已烙「炉影印」，遵循守恒不可二次套娃重铸！" };
+    if (!/^DAN-/.test(itemId) && info.cat !== "pill") {
+      return { ok: false, msg: "丹炉只管丹与火！活草无法直接提纯或倍化，请炉解成药渣灰后入墙角药圃培育。" };
+    }
+    if (s.recastMarks && s.recastMarks[itemId]) return { ok: false, msg: "此丹已烙「炉影印」，遵循守恒不可二次强化！" };
     const rule = BMYL.Constants.RECAST_RULES[Math.min(4, info.tier || 1)] || BMYL.Constants.RECAST_RULES[1];
-    if (s.furnace.wall <= rule.wallCost + 5) return { ok: false, msg: "炉壁耐久太低，强开重铸恐炸炉！先温炉。" };
+    if (s.furnace.wall <= rule.wallCost + 5) return { ok: false, msg: "炉壁耐久太低，强开淬丹恐炸炉！先温炉。" };
     if (rule.soulCost > 0 && (!s.laojun || s.laojun.sleeping || s.laojun.soul < rule.soulCost)) {
-      return { ok: false, msg: `老君魂力不足（需 ${rule.soulCost}），暂无法重铸此品阶！` };
+      return { ok: false, msg: `老君魂力不足（需 ${rule.soulCost}），请先投丹养魂！` };
     }
     s.items[itemId] -= 1;
     s.furnace.wall = Math.max(10, s.furnace.wall - rule.wallCost);
     if (rule.soulCost > 0) s.laojun.soul = Math.max(0, s.laojun.soul - rule.soulCost);
-    s.furnace.recast = { itemId, daysLeft: rule.days, totalDays: rule.days, qtyOut: 2 };
+    s.furnace.recast = { itemId, daysLeft: rule.days, totalDays: rule.days, qtyOut: 1 };
     BMYL.Audio.alchemy();
-    const msg = `投入【${info.name}】开启炉影重铸！需 ${rule.days} 天出炉×2极品（炉壁-${rule.wallCost}）。`;
+    const msg = `投入【${info.name}】开启炉影淬丹！需 ${rule.days} 天去毒升品出炉×1极品（无倍化，炉壁-${rule.wallCost}）。`;
     BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg };
+  }
+
+  // v2.3 太上老君「养魂投丹」与 5 阶段天庭秘辛解锁（严防提前剧透）
+  function feedLaojun(s, itemId) {
+    if (!s.laojun || !s.laojun.awake) return { ok: false, msg: "太上老君尚未苏醒（完成第1章激活）。" };
+    const info = BMYL.Catalog.items[itemId];
+    if (!info || (s.items[itemId] || 0) < 1) return { ok: false, msg: "无此丹药可投喂。" };
+    if (!/^DAN-/.test(itemId) && info.cat !== "pill") return { ok: false, msg: "老君只吸收丹药药韵，不吞生草铁块。" };
+    s.items[itemId] -= 1;
+    const soulGain = Math.min(35, 10 + (info.tier || 1) * 6);
+    s.laojun.soul = Math.min(s.laojun.soulMax || 100, (s.laojun.soul || 0) + soulGain);
+    s.laojun.sleeping = false;
+    s.laojun.fedCount = (s.laojun.fedCount || 0) + 1;
+
+    // 检查是否解锁下一阶段天庭秘辛
+    const stages = BMYL.Constants.LAOJUN_LORE_STAGES || [];
+    let newLore = null;
+    for (const st of stages) {
+      if (st.stage > (s.laojun.loreStage || 0) && s.level >= st.minLv && s.laojun.fedCount >= st.minFed) {
+        s.laojun.loreStage = st.stage;
+        newLore = st;
+        break;
+      }
+    }
+    BMYL.Audio.alchemy();
+    let msg = `向小炉投入【${info.name}】供养师尊：老君魂力+${soulGain}（当前 ${s.laojun.soul}/${s.laojun.soulMax || 100}，已供 ${s.laojun.fedCount} 次）。`;
+    if (newLore) msg += ` ★ 解锁秘辛【${newLore.title}】！`;
+    BMYL.State.addLog(s, msg, "epic");
+    BMYL.State.save(s);
+    return { ok: true, msg, newLore };
+  }
+
+  // v2.3 《五气归元轮转诀》主脉切换器
+  function switchMeridianMode(s, modeKey) {
+    const modes = BMYL.Constants.MERIDIAN_MODES || [];
+    const target = modes.find(m => m.key === modeKey);
+    if (!target) return { ok: false, msg: "未知脉法模式。" };
+    if (s.level < target.minLv) {
+      const hint = target.minLv === 10 ? "需筑基(Lv10)炼定脉转灵丹后开启单脉切换" : "需金丹(Lv19)后开启五脉齐开";
+      return { ok: false, msg: `修为未至（${hint}）！` };
+    }
+    if (!s.meridian) s.meridian = { mode: "balance", tempDays: 0 };
+    s.meridian.mode = modeKey;
+    BMYL.Audio.click();
+    const msg = `《五气归元轮转诀》切换至【${target.label}】：${target.desc}`;
+    BMYL.State.addLog(s, msg, "good");
     BMYL.State.save(s);
     return { ok: true, msg };
   }
@@ -783,7 +849,7 @@ BMYL.Turn = (function () {
   function toggleInsideWorld(s) {
     if (!BMYL.State.isUnlocked(s, "furnace")) return { ok: false, msg: "尚未认主太清八卦炉！" };
     if (s.furnace.recast && s.furnace.recast.itemId && !s.furnace.insideWorld) {
-      return { ok: false, msg: "炉中正在进行「炉影重铸」，暂无法躲入炉中界！" };
+      return { ok: false, msg: "炉中正在进行「炉影淬丹」，暂无法躲入炉中界！" };
     }
     s.furnace.insideWorld = !s.furnace.insideWorld;
     BMYL.Audio.shield();
@@ -811,7 +877,7 @@ BMYL.Turn = (function () {
       s.stones += 30;
       s.pact.outcome = "face";
       BMYL.State.addLog(s, `交丹之约：当众拍出十枚丹纹极品！狠打周衍脸面，声望+30、${curName}+30、财露+35！`, "epic");
-      BMYL.State.recordChronicle(s, "立威", "三十日之约当众交出丹纹极品回春丹，狠打天序院周衍之脸，名动青芜。");
+      BMYL.State.recordChronicle(s, "立威", "百日交丹之约当众交出丹纹极品回春丹，狠打天序院周衍之脸，名动青云。");
       BMYL.State.save(s);
       return { ok: true, sceneKey: "ch2_slap", msg: "当众打脸成功！财露+35，小心暗巷截杀！" };
     }
@@ -823,9 +889,9 @@ BMYL.Turn = (function () {
       s.stones += 12;
       s.pact.outcome = "hide";
       BMYL.State.addLog(s, `交丹之约：只交上品丹藏拙过关！${curName}+12、财露仅+6，稳妥保命。`, "good");
-      BMYL.State.recordChronicle(s, "藏拙", "三十日之约低调交丹保全青芜宗，未显锋芒。");
+      BMYL.State.recordChronicle(s, "藏拙", "百日交丹之约低调交丹保全青云宗，未显锋芒。");
       BMYL.State.save(s);
-      return { ok: true, msg: "藏拙稳妥过关！财露+6，青芜宗保住了。" };
+      return { ok: true, msg: "藏拙稳妥过关！财露+6，青云宗保住了。" };
     }
     // 赔货币过关
     const pay = Math.min(s.stones, 18);
@@ -1554,9 +1620,10 @@ BMYL.Turn = (function () {
       s.laojun.awake = true;
       s.laojun.soul = 100;
       s.laojun.sleeping = false;
+      s.laojun.loreStage = Math.max(s.laojun.loreStage || 0, 1);
       if (s.pact && !s.pact.resolved) { s.pact.active = true; s.pact.name = "百日交丹之约"; s.pact.daysLeft = 100; }
       s.spiritAttack.extremeUnlocked = true;
-      BMYL.State.addLog(s, "太上老君残魂苏醒（魂力 100/100）！周衍立下【百日交丹之约】！", "epic");
+      BMYL.State.addLog(s, "太上老君残魂苏醒（魂力 100/100）！已揭示一阶秘辛，周衍立下【百日交丹之约】！", "epic");
     }
     if (chObj.ch === 5 && s.laojun) {
       s.laojun.soul = 0;
@@ -2261,7 +2328,7 @@ BMYL.Turn = (function () {
     applyEffect, addMastery, checkAutoLevelUp, performAction, advanceDays, tickLife, seclude, applyMajorBreakthrough,
     unlockGardenPlot, plantCrop, fertilizePlot, harvestPlot, forgeItem, buyItem, sellItem,
     buyAndLearnScroll, craftTalisman, deployFormation,
-    startRecast, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
+    startRecast, feedLaojun, switchMeridianMode, toggleInsideWorld, resolvePact, buyAuctionLot, consignPillAuction, nurtureSectSpirit,
     startAuctionBid, raiseAuctionBid, cancelAuctionBid,
     recruitDisciple, setDiscipleRole, dispatchDisciple, advanceCompanionQuest,
     fuseFlameIntoTech, certifyAlchemist, engraveDanWen, enterSecretValley, resolveXiaoman, resolvePillThunder, completeHuafan,

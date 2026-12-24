@@ -17,7 +17,7 @@ BMYL.Catalog = {
     "CAO-049": { id: "CAO-049", name: "九节云芝", cat: "herb", tier: 7, eq: 456, price: 680, elem: "木", desc: "九节为年，蕴灵与护心高阶灵药。" },
     "CAO-050": { id: "CAO-050", name: "月见草", cat: "herb", tier: 7, eq: 456, price: 680, elem: "水", desc: "望舒月井夜开，稳神魂、抗业火。" },
     "CAO-057": { id: "CAO-057", name: "玄玉参", cat: "herb", tier: 8, eq: 1140, price: 1700, elem: "土", desc: "补气固本之珍，八转丹药基石。" },
-    "CAO-073": { id: "CAO-073", name: "赤檀叶", cat: "herb", tier: 3, eq: 10, price: 15, elem: "木", desc: "青芜坞古赤檀落叶，泡茶安神，灵祠亲和。" },
+    "CAO-073": { id: "CAO-073", name: "赤檀叶", cat: "herb", tier: 3, eq: 10, price: 15, elem: "木", desc: "青云坞古赤檀落叶，泡茶安神，灵祠亲和。" },
     "CAO-075": { id: "CAO-075", name: "灵泉水", cat: "mat", tier: 1, eq: 1.0, price: 1, elem: "水", desc: "常用炼丹媒材。" },
     // 仙界/神界神话灵果（07 号圣经）
     "MYTH-P3000": { id: "MYTH-P3000", name: "三千年蟠桃", cat: "herb", tier: 6, eq: 400, price: 900, elem: "木", effect: { lifespanAdd: 0.2, qiPct: 1.0 }, desc: "瑶池仙果，增寿稳元。" },
@@ -86,7 +86,7 @@ BMYL.Catalog = {
     { name: "天序衡炉", tier: "天炉·制式", owner: "天序院/闻人镜", desc: "纯化道果，却把杂韵排成海量蚀渣。" },
     { name: "万炉殿·炼界炉", tier: "仙炉/禁炉", owner: "仙庭万炉殿", desc: "仿八封炉只学抽灵不学循环。" },
     { name: "九地共炉", tier: "道炉/民炉", owner: "古炉祖/民间", desc: "把一地灵机炼成灯火暖炉与灵肥。" },
-    { name: "百炼炉（八封/归元）", tier: "道炉·谱外第一", owner: "沈渡/灰团", desc: "母炉最后火种。八印：丹田护录解庐镇归。" }
+    { name: "百炼炉（八封/归元）", tier: "道炉·谱外第一", owner: "李青风/灰团", desc: "母炉最后火种。八印：丹田护录解庐镇归。" }
   ],
 
   // 《焰谱图录》上卷七奇焰 + 下卷五源火
@@ -128,9 +128,9 @@ BMYL.Catalog = {
 
   // 功法代表
   TECHNIQUES: [
-    { id: "XG-01", name: "《青芜养脉诀（残）》", grade: "凡·残", conv: 0.66, elem: "木", desc: "青芜坞流传的吐纳残篇，温和引气。" },
+    { id: "XG-01", name: "《青云养脉诀（残）》", grade: "凡·残", conv: 0.66, elem: "木", desc: "青云坞流传的吐纳残篇，温和引气。" },
     { id: "XG-05", name: "《百炼锻骨篇》", grade: "凡→灵·炼体", conv: 0.85, elem: "土", desc: "第4章断碑所得：筋骨60%/丹田40%，加厚人身炉壁。" },
-    { id: "XG-73", name: "《百炼炉心诀》", grade: "谱外·随炉阶", conv: 1.25, elem: "归元", desc: "沈家守炉匠心法，调和驳脉相冲，对应八封神印。" }
+    { id: "XG-73", name: "《百炼炉心诀》", grade: "谱外·随炉阶", conv: 1.25, elem: "归元", desc: "李家守炉匠心法，调和驳脉相冲，对应八封神印。" }
   ],
 
   // 炉芯三选一

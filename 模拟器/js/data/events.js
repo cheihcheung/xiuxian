@@ -60,7 +60,7 @@ BMYL.Events = {
         { text: "请她演示拉桥机括", tag: "问+0.2｜悟性+1", eff: { insight: 1, dao: { 问: 0.2 } } }
       ] },
     { id: "EVT-10", tier: "small", realm: "any", minCh: 2, reqComp: "sang", title: "桑禾与红绳",
-      text: "桑禾坐在门槛上编新的祈福红绳，说哪怕远离青芜坞，也要记得赤檀的颜色。",
+      text: "桑禾坐在门槛上编新的祈福红绳，说哪怕远离青云坞，也要记得赤檀的颜色。",
       options: [
         { text: "一起编一条系在门环", tag: "容+0.2｜灵愿+2", eff: { wish: 2, dao: { 容: 0.2 } } },
         { text: "泡壶赤檀灵茶围炉听故事", tag: "心魔-6｜心情+8", eff: { demon: -6, mood: 8 } }

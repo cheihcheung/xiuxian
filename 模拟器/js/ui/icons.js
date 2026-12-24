@@ -325,7 +325,7 @@ BMYL.Icons = {
       const cMain = /冰|寒|清心|净|化浊|水/.test(name) || elem === "水" || elem === "冰" ? ["#d8f6ff", "#4aa8e0", "#174366"]
         : /火|赤|燃|炎|朱明|太阳/.test(name) || elem === "火" ? ["#ffe8b8", "#ee6c3f", "#662010"]
         : /雷|紫|电|悟|元婴|问神|太清|归元/.test(name) || elem === "雷" || tier >= 6 ? ["#fff3cc", "#cfa0ff", "#47206e"]
-        : /回春|青芜|疗伤|木|续命|生机|解毒/.test(name) || elem === "木" ? ["#dcffe8", "#48c78a", "#175237"]
+        : /回春|青云|疗伤|木|续命|生机|解毒/.test(name) || elem === "木" ? ["#dcffe8", "#48c78a", "#175237"]
         : ["#fff7d1", "#e6b355", "#694512"]; // 鎏金丹
       return wrap(`
         <defs><radialGradient id="pg_${uid}" cx="36%" cy="32%" r="68%">

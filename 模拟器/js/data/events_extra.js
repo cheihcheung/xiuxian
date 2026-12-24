@@ -126,7 +126,7 @@ window.BMYL = window.BMYL || {};
       { text: "顺势巩固神念", tag: "神魂+4｜修为+90", eff: { body: { 神魂: 4 }, exp: 90 } },
       { text: "趁机温炉炼壁", tag: "炉壁+10｜道源+14", eff: { wallAdd: 10, ess: 14 } }
     ]},
-    { id: "EV-EX-32", tier: "small", realm: "any", title: "凡人村童送花", text: "山脚小村的孩童采了一把野花放在青芜山门外，感谢你们去年救活庄稼。", options: [
+    { id: "EV-EX-32", tier: "small", realm: "any", title: "凡人村童送花", text: "山脚小村的孩童采了一把野花放在青云山门外，感谢你们去年救活庄稼。", options: [
       { text: "收下野花回报灵谷", tag: "灵谷-1｜功德+4｜心魔-15", eff: { items: { "CAO-003": -1 }, merit: 4, demon: -15 } },
       { text: "默默微笑守住心念", tag: "道心·护+0.2｜功德+2", eff: { dao: { 护: 0.2 }, merit: 2 } }
     ]}

@@ -17,16 +17,16 @@ BMYL.RenderModals = {
 
   // 正典创角（支持玩家自定义输入主角姓名 + 快捷模板！）
   openCanonCreator(app) {
-    const presets = ["沈渡", "陈凡", "陆尘", "苏牧", "江离", "林渊"];
+    const presets = ["李青风", "陈凡", "陆尘", "苏牧", "江离", "林渊"];
     this.open(`
       <div class="modal-head"><h3>✦ 凝魂入世 · 自定义主角名</h3><button class="modal-close" data-close-modal>×</button></div>
       <div class="modal-body">
         <p style="font-size:12px;color:var(--text-sub);">所有剧情对白、头像首字、战斗战报与小说传记都将自动替换为你的姓名（最多 8 字）。</p>
-        <input class="creator-input" id="canon-name-input" value="沈渡" maxlength="8" placeholder="请输入你的道号/姓名…" />
+        <input class="creator-input" id="canon-name-input" value="李青风" maxlength="8" placeholder="请输入你的道号/姓名…" />
         <div class="filter-pills" style="margin-top:8px;">
           ${presets.map(n => `<button class="filter-pill" data-pick-cname="${n}">${n}</button>`).join("")}
         </div>
-        <div class="modal-story-text" style="font-size:12px;margin-top:6px;">身份：青芜宗 108 号杂役 · 五行杂灵根（废籍无监控）\n开局：验脉退婚 → 踢炉滴血认主 → 太上老君残魂苏醒 → 百日交丹之约</div>
+        <div class="modal-story-text" style="font-size:12px;margin-top:6px;">身份：青云宗 108 号杂役 · 五行杂灵根（废籍无监控）\n开局：验脉退婚 → 怒摔割手激活 → 太上老君残魂苏醒 → 百日交丹之约</div>
       </div>
       <div class="modal-foot">
         <button class="jade-btn" data-close-modal>取消</button>
@@ -38,7 +38,7 @@ BMYL.RenderModals = {
       if (inp) inp.value = b.dataset.pickCname;
     }));
     const go = () => {
-      const name = (inp?.value || "沈渡").trim().slice(0, 8) || "沈渡";
+      const name = (inp?.value || "李青风").trim().slice(0, 8) || "李青风";
       app.state = BMYL.State.createCanonState(name);
       BMYL.State.save(app.state, true);
       this.close();
@@ -57,7 +57,7 @@ BMYL.RenderModals = {
     this.open(`
       <div class="modal-head"><h3>◈ 百日交丹之约 · 抉择时刻</h3></div>
       <div class="modal-body">
-        <div class="modal-story-text">周衍带执事上门逼债，索要 <strong>${need} 枚回春丹</strong>（你当前持有 <strong>${have}</strong> 枚）。\n\n此刻决定青芜宗命运，也决定你的财露风险：</div>
+        <div class="modal-story-text">周衍带执事上门逼债，索要 <strong>${need} 枚回春丹</strong>（你当前持有 <strong>${have}</strong> 枚）。\n\n此刻决定青云宗命运，也决定你的财露风险：</div>
         <div class="modal-choices">
           <button class="event-choice-btn" data-pact="face" ${have < need ? "disabled" : ""}><strong>当众拍出丹纹极品狠打脸！</strong><small>耗丹×${need} · 声望+30 · ${curName}+30 · 财露+35（小心截杀！）</small></button>
           <button class="event-choice-btn" data-pact="hide" ${have < need ? "disabled" : ""}><strong>只交上品丹藏拙过关</strong><small>耗丹×${need} · ${curName}+12 · 财露仅+6（稳妥潜伏）</small></button>
@@ -1285,7 +1285,7 @@ BMYL.RenderModals = {
     this.open(`
       <div class="modal-head"><h3>◈ 万炉同燃 · 终局三选一</h3></div>
       <div class="modal-body">
-        <div class="modal-story-text">晦天神帝陨落，归元源气与《太清天道炉谱》完本悬于掌心，由诸天至高【创世神】亲定三界未来：</div>
+        <div class="modal-story-text">碧游尊陨落，归元源气与《太清天道炉谱》完本悬于掌心，由诸天至高【创世神】亲定三界未来：</div>
         <div class="modal-choices">
           <button class="event-choice-btn" data-end="xudeng"><strong>兜率重开 · 旧序复辟</strong><small>老君重坐兜率，削减索取，万年安宁</small></button>
           <button class="event-choice-btn" data-end="duanti"><strong>三界自治 · 断绝天梯</strong><small>斩断神/仙强控锁链，各自为政</small></button>

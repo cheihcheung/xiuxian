@@ -1,4 +1,4 @@
-/* 五大场景渲染器 v2.0：百艺入口激活前置 / 炉台含药圃与炉铸 2 列卡片格 / 舒展留白 */
+/* 五大场景渲染器 v2.3：五气主脉切换 / 炉影淬丹 1→1 / 太上老君养魂投丹与五阶防剧透秘辛 */
 window.BMYL = window.BMYL || {};
 
 BMYL.RenderScenes = {
@@ -111,8 +111,8 @@ BMYL.RenderScenes = {
       { key: "npcs",      label: "人物志",   icon: "party",   unlocked: true, sub: `已识 ${metNpcCnt} 人`, act: () => BMYL.RenderModals.openNpcs(app) },
       { key: "catalog",   label: "百艺图鉴", icon: "map",     unlocked: true, sub: `谱${BMYL.GrandLibrary ? `${BMYL.GrandLibrary.countUnlocked(s.level)}/${BMYL.GrandLibrary.total}` : 731}`, act: () => BMYL.RenderModals.openCatalog(app) },
       { key: "map",       label: "三界舆图", icon: "map",     unlocked: true, sub: loc.realm, act: () => app.switchScene("map") },
-      { key: "furnace",   label: "百炼炉",   icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
-      { key: "garden",    label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章踢炉认主后解锁", sub: "五性炉灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
+      { key: "furnace",   label: "百炼炉",   icon: "furnace", unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章坠崖拾炉与偷丹激活后解锁", sub: fTier.name, focal: true, act: () => app.switchScene("furnace") },
+      { key: "garden",    label: "墙角药圃", icon: "herb",    unlocked: BMYL.State.isUnlocked(s, "furnace"), hint: "完成第1章坠崖拾炉与偷丹激活后解锁", sub: "五性炉灰", act: () => { app.furnaceTab = "garden"; app.switchScene("furnace"); } },
       { key: "gear",      label: "心法法宝", icon: "repair",  unlocked: hasGearUnlock, hint: "获得第2部功法或第1件法宝后解锁", sub: `戴${(s.equippedTreasures || []).length}/4`, act: () => BMYL.RenderModals.openGear(app) },
       { key: "party",     label: "众灵道侣", icon: "party",   unlocked: s.chapter >= 2 || s.companions.length > 0, hint: "第2章结识苏青梧等同伴后解锁", sub: `出战${Math.min(5, 1 + s.companions.length)}/5`, act: () => app.switchScene("party") },
       { key: "valley",    label: "秘境谷",   icon: "compass", unlocked: s.chapter >= 2 || s.level >= 2, hint: "晋升 Lv2 或进入第2章后解锁", sub: "三层深入", act: () => BMYL.RenderModals.openSecretValleys(app) },
@@ -129,6 +129,19 @@ BMYL.RenderScenes = {
     rawEntries.sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
 
     const lastLog = s.logs[0];
+    const mMode = (s.meridian && s.meridian.mode) || "balance";
+    const mDefs = BMYL.Constants.MERIDIAN_MODES || [];
+    const mCur = mDefs.find(m => m.key === mMode) || mDefs[0] || { label: "均衡", desc: "" };
+    const meridianHtml = `
+      <div class="cycle-ribbon" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 2px;padding:6px 10px;border-color:rgba(123,227,190,0.4);background:rgba(10,24,26,0.68);">
+        <strong style="color:var(--jade-bright);white-space:nowrap;font-size:12px;">◈ 五气轮转：</strong>
+        ${mDefs.map(m => {
+          const locked = s.level < m.minLv;
+          const active = m.key === mMode;
+          return `<button class="filter-pill ${active ? "active" : ""}" data-meridian="${m.key}" style="${locked ? "opacity:0.48;" : ""}font-size:11.5px;padding:3px 8px;" title="${m.desc}${locked ? `（Lv${m.minLv}解锁）` : ""}">${locked ? "🔒" : ""}${m.label}</button>`;
+        }).join("")}
+        <small style="color:var(--text-dim);margin-left:auto;font-size:11px;">${mCur.desc || ""}</small>
+      </div>`;
 
     host.innerHTML = `
       <div class="scene-backdrop-box ${loc.cls}">
@@ -144,6 +157,7 @@ BMYL.RenderScenes = {
         </div>
 
         <div class="stage-hotspots-wrap">
+          ${meridianHtml}
           <div class="entry-grid">
             ${rawEntries.map((en, i) => `
               <button class="entry-tile ${en.focal && en.unlocked ? "focal" : ""} ${!en.unlocked ? "locked" : ""}" data-entry-idx="${i}">
@@ -168,6 +182,14 @@ BMYL.RenderScenes = {
           return;
         }
         en.act();
+      });
+    });
+
+    host.querySelectorAll("[data-meridian]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const res = BMYL.Turn.switchMeridianMode(s, btn.dataset.meridian);
+        app.toast(res.msg, res.ok ? "good" : "bad");
+        if (res.ok) app.renderAll();
       });
     });
 
@@ -311,8 +333,7 @@ BMYL.RenderScenes = {
     } else if (tab === "forge") {
       const curName = BMYL.Constants.getCurrencyName(s.level);
       const maxTier = BMYL.Constants.getMaxTierForLevel(s.level);
-      const fOrder = { "法宝": 1, "法宝": 2, "法宝": 4, "法宝": 6, "仙器": 8, "神器": 9 };
-      const shownForge = BMYL.Constants.FORGE_RECIPES.filter(r => s.forgedItems.includes(r.id) || (fOrder[r.tier] || 1) <= maxTier + 1);
+      const shownForge = BMYL.Constants.FORGE_RECIPES.filter(r => s.forgedItems.includes(r.id) || BMYL.Constants.getForgeRank(r.tier) <= maxTier + 1);
       const hidForge = BMYL.Constants.FORGE_RECIPES.length - shownForge.length;
       bodyHtml = `
         ${renderMasteryStrip("forge")}
@@ -398,23 +419,48 @@ BMYL.RenderScenes = {
     } else if (tab === "recast") {
       const rc = s.furnace.recast || {};
       const rcInfo = rc.itemId ? BMYL.Catalog.items[rc.itemId] : null;
-      const elig = Object.entries(s.items).filter(([id, q]) => q > 0 && BMYL.Catalog.items[id] && BMYL.Catalog.items[id].cat !== "ash" && (BMYL.Catalog.items[id].tier || 1) <= 4);
+      const elig = Object.entries(s.items).filter(([id, q]) => q > 0 && BMYL.Catalog.items[id] && (/^DAN-/.test(id) || BMYL.Catalog.items[id].cat === "pill") && (BMYL.Catalog.items[id].tier || 1) <= 4);
       bodyHtml = `
-        <div class="cycle-ribbon">炉影重铸（倍化提纯）：耗时间与炉壁耐久将 1 份提纯为 2 份极品！已烙<strong>炉影印</strong>者不可二次套娃。</div>
+        <div class="cycle-ribbon">炉影淬丹（v2.3 纯粹淬丹）：<strong>仅限丹药</strong>！<strong>1→1 去毒升品（无倍化）</strong>· 附赠药渣灰×1 · 已烙<strong>炉影印</strong>者禁二次强化。</div>
         ${rc.itemId ? `
           <div class="item-card-row" style="border-color:var(--gold-bright);">
-            <div><strong>正在重铸：【${rcInfo ? rcInfo.name : rc.itemId}】 → ×${rc.qtyOut || 2} 极品</strong><small>还需 ${rc.daysLeft} 天（总 ${rc.totalDays} 天）· 期间占炉不可入炉中界</small></div>
-            <span class="tag-pill gold">温养中</span>
+            <div><strong>正在淬丹：【${rcInfo ? rcInfo.name : rc.itemId}】 → ×1 极品（无倍化）</strong><small>还需 ${rc.daysLeft} 天（总 ${rc.totalDays} 天）· 出炉附赠药渣灰×1 · 期间占炉不可入炉中界</small></div>
+            <span class="tag-pill gold">淬丹中</span>
           </div>` : ""}
         ${elig.map(([id, q]) => {
           const info = BMYL.Catalog.items[id];
           const rule = BMYL.Constants.RECAST_RULES[Math.min(4, info.tier || 1)] || BMYL.Constants.RECAST_RULES[1];
           const marked = s.recastMarks && s.recastMarks[id];
           return `<div class="item-card-row" style="opacity:${marked ? 0.55 : 1};">
-            <div><strong>${info.name} <span class="tag-pill">${info.tier || 1}阶 · ×${q}</span>${marked ? ` <span class="tag-pill purple">已烙炉影印</span>` : ""}</strong><small>耗 ${rule.days}天 / 炉壁-${rule.wallCost}${rule.soulCost ? ` / 老君魂-${rule.soulCost}` : ""} → ×2极品</small></div>
-            <button class="jade-btn sm primary" data-recast="${id}" ${(marked || !!rc.itemId) ? "disabled" : ""}>${marked ? "已印" : "重铸"}</button>
+            <div><strong>${info.name} <span class="tag-pill">${info.tier || 1}品 · ×${q}</span>${marked ? ` <span class="tag-pill purple">已烙炉影印</span>` : ""}</strong><small>耗 ${rule.days}天 / 炉壁-${rule.wallCost}${rule.soulCost ? ` / 老君魂-${rule.soulCost}` : ""} → ×1无瑕极品（无倍化）+ 药渣灰×1</small></div>
+            <button class="jade-btn sm primary" data-recast="${id}" ${(marked || !!rc.itemId) ? "disabled" : ""}>${marked ? "已印" : "淬丹"}</button>
           </div>`;
-        }).join("") || `<p style="color:var(--text-dim);">暂无可重铸物品。</p>`}`;
+        }).join("") || `<p style="color:var(--text-dim);">暂无可淬丹的丹药。活草无法入炉直接倍化，请炉解为药渣灰后入墙角药圃培育！</p>`}`;
+    } else if (tab === "laojun") {
+      const lj = s.laojun || { awake: false, soul: 0, soulMax: 100, sleeping: true, fedCount: 0, loreStage: 0 };
+      const pills = Object.entries(s.items).filter(([id, q]) => q > 0 && BMYL.Catalog.items[id] && (/^DAN-/.test(id) || BMYL.Catalog.items[id].cat === "pill"));
+      const lores = BMYL.Constants.LAOJUN_LORE_STAGES || [];
+      bodyHtml = `
+        <div class="cycle-ribbon" style="border-color:rgba(255,217,130,0.45);">
+          太上老君：<strong>${!lj.awake ? "封印未醒（第1章激活）" : lj.sleeping ? "虚弱沉睡（投丹唤醒）" : `残魂 ${lj.soul}/${lj.soulMax || 100}`}</strong> ｜ 已供丹 <strong>${lj.fedCount || 0}</strong> 次 ｜ 已揭秘辛 <strong>${lj.loreStage || 0}/5</strong> 阶
+        </div>
+        <strong style="color:var(--gold-bright);font-size:12.5px;display:block;margin:6px 0 4px;">◈ 投丹养魂（仅收丹药，定期供养师尊并随境界解锁秘辛）</strong>
+        ${lj.awake ? (pills.length ? pills.map(([id, q]) => {
+          const info = BMYL.Catalog.items[id];
+          const soulGain = Math.min(35, 10 + (info.tier || 1) * 6);
+          return `<div class="item-card-row">
+            <div><strong>${info.name} <span class="tag-pill">${info.tier || 1}品 · ×${q}</span></strong><small>投喂师尊吸收药韵：老君魂力 +${soulGain} · 供丹次数 +1</small></div>
+            <button class="jade-btn sm primary" data-feed-lj="${id}">投丹</button>
+          </div>`;
+        }).join("") : `<p style="color:var(--text-dim);">储物袋暂无丹药可投喂，先炼几枚丹药吧。</p>`) : `<p style="color:var(--text-dim);">完成第1章《坠崖拾炉与偷丹激活》唤醒老君后开启养魂。</p>`}
+        <strong style="color:var(--gold-bright);font-size:12.5px;display:block;margin:10px 0 4px;">◈ 天庭秘辛（五阶剥洋葱 · 随修为与供丹逐步道破）</strong>
+        ${lores.map(st => {
+          const unlocked = (lj.loreStage || 0) >= st.stage;
+          return `<div class="item-card-row" style="opacity:${unlocked ? 1 : 0.48};">
+            <div><strong>${unlocked ? st.title : `🔒 第${st.stage}阶秘辛（未到时机）`}</strong><small>${unlocked ? "已揭示，点击右侧回看师尊原话" : `需达 Lv${st.minLv} 且累计投丹 ≥${st.minFed} 次，师尊方可透底`}</small></div>
+            <button class="jade-btn sm" data-view-lore="${st.stage}" ${unlocked ? "" : "disabled"}>${unlocked ? "回看" : "封口"}</button>
+          </div>`;
+        }).join("")}`;
     } else if (tab === "salvage") {
       const list = Object.entries(s.items).filter(([, q]) => q > 0).map(([id, q]) => ({ info: BMYL.Catalog.items[id], q })).filter(x => x.info && x.info.cat !== "ash");
       bodyHtml = list.length ? list.map(({ info, q }) => `
@@ -455,7 +501,8 @@ BMYL.RenderScenes = {
             <button class="panel-tab ${tab === "talisman" ? "active" : ""}" data-ftab="talisman">制符</button>
             <button class="panel-tab ${tab === "formation" ? "active" : ""}" data-ftab="formation">布阵</button>
             <button class="panel-tab ${tab === "flames" ? "active" : ""}" data-ftab="flames">异火</button>
-            <button class="panel-tab ${tab === "recast" ? "active" : ""}" data-ftab="recast">重铸</button>
+            <button class="panel-tab ${tab === "recast" ? "active" : ""}" data-ftab="recast">淬丹</button>
+            <button class="panel-tab ${tab === "laojun" ? "active" : ""}" data-ftab="laojun">养魂</button>
             <button class="panel-tab ${tab === "garden" ? "active" : ""}" data-ftab="garden">药圃</button>
             <button class="panel-tab ${tab === "forge" ? "active" : ""}" data-ftab="forge">炉铸</button>
             <button class="panel-tab ${tab === "salvage" ? "active" : ""}" data-ftab="salvage">炉解</button>
@@ -521,6 +568,15 @@ BMYL.RenderScenes = {
     host.querySelectorAll("[data-recast]").forEach(b => b.addEventListener("click", () => {
       const res = BMYL.Turn.startRecast(s, b.dataset.recast);
       app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+    }));
+    host.querySelectorAll("[data-feed-lj]").forEach(b => b.addEventListener("click", () => {
+      const res = BMYL.Turn.feedLaojun(s, b.dataset.feedLj);
+      app.toast(res.msg, res.ok ? "good" : "bad"); app.renderAll();
+      if (res.newLore) BMYL.RenderModals.openSimpleScroll(app, res.newLore.title, res.newLore.text);
+    }));
+    host.querySelectorAll("[data-view-lore]").forEach(b => b.addEventListener("click", () => {
+      const st = (BMYL.Constants.LAOJUN_LORE_STAGES || []).find(x => x.stage === +b.dataset.viewLore);
+      if (st) BMYL.RenderModals.openSimpleScroll(app, st.title, st.text);
     }));
     document.getElementById("btn-toggle-inside")?.addEventListener("click", () => {
       const res = BMYL.Turn.toggleInsideWorld(s);

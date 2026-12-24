@@ -27,7 +27,7 @@ window.BMYL = window.BMYL || {};
 
   // 2. 新增 28 条三界深度日常 / 斗嘴 / 天劫征兆 / 宗门政治 / 神话趣事事件
   const realmDaily = [
-    { id: "rd_01", tier: "small", realm: "人界", title: "青芜灶房的一碗热粥", text: "雨停夜深，柳阿婆端来热灵谷粥，拍着你发凉的肩膀：“别熬坏了根骨，天序院不把你当人，老婆子当你是个孩子。”",
+    { id: "rd_01", tier: "small", realm: "人界", title: "青云灶房的一碗热粥", text: "雨停夜深，柳阿婆端来热灵谷粥，拍着你发凉的肩膀：“别熬坏了根骨，天序院不把你当人，老婆子当你是个孩子。”",
       options: [{ text: "安心喝粥暖心", tag: "心魔-12/修速+", eff: { demon: -12, mood: 15, expBuff: 0.1 } }, { text: "把炉灰偷偷塞给阿婆补田", tag: "功德+6/阿婆好感", eff: { merit: 6, dao: { 护: 0.5 }, exp: 20 } }] },
     { id: "rd_02", tier: "small", realm: "any", minCh: 2, title: "灰团偷舔丹渣打饱嗝", text: "你刚关火开盖，灰团就扑进炉底把极品药渣舔得锃亮，打了个喷出火星子的饱嗝。",
       options: [{ text: "随它吃个痛快", tag: "炉壁+6/灵愿+", eff: { wallAdd: 6, wish: 4, mood: 8 } }, { text: "刮下一撮留着肥田", tag: "炉灰+2", eff: { items: { "HUI-01": 2 } } }] },
@@ -73,13 +73,13 @@ window.BMYL = window.BMYL || {};
       options: [{ text: "设坛收归香火网", tag: "修为+5000/神晶+", eff: { exp: 5000, stones: 320, merit: 15 } }, { text: "先分粮丹解燃眉急", tag: "功德+25/心魔-15", eff: { merit: 25, demon: -15, stones: -80 } }] },
     { id: "rd_23", tier: "opportunity", realm: "神界", minCh: 34, minLv: 201, title: "荒古神墓的风铃", text: "断碑间悬挂的青铜风铃忽然自鸣，映出上古共炉文明人人皆可问道炼丹的盛景。",
       options: [{ text: "静心观摩三息", tag: "神魂+12/悟性+2", eff: { body: { 神魂: 12 }, insight: 2, exp: 6000 } }, { text: "拓印碑角纹路", tag: "道源+120", eff: { ess: 120 } }] },
-    { id: "rd_24", tier: "opportunity", realm: "神界", minCh: 35, minLv: 211, title: "晦天哨塔的漏洞", text: "白阿离携吞金貂潜行三日，带回晦天神庭巡逻换防时刻表，还顺手摸走一袋神晶。",
+    { id: "rd_24", tier: "opportunity", realm: "神界", minCh: 35, minLv: 211, title: "假天庭哨塔的漏洞", text: "白阿离携吞金貂潜行三日，带回假天庭巡逻换防时刻表，还顺手摸走一袋神晶。",
       options: [{ text: "按图突袭粮仓", tag: "神晶+500/道源+90", eff: { stones: 500, ess: 90, exposureAdd: 15 } }, { text: "暂留作总攻情报", tag: "修为+8000/全队稳", eff: { exp: 8000, demon: -20 } }] },
     { id: "rd_25", tier: "small", realm: "神界", minCh: 34, minLv: 211, title: "炉谱缺页的梦境回响", text: "梦中老君站在空无一人的兜率宫，望着被撕去第一页的《太清天道炉谱》轻叹：“缺的不是功法，是让众生不再跪着的规矩。”",
       options: [{ text: "记于心底坚定道心", tag: "全道心+0.6/神魂+10", eff: { dao: { 护: 0.6, 问: 0.6, 容: 0.6 }, body: { 神魂: 10 } } }, { text: "醒来刻下警言", tag: "修为+7500", eff: { exp: 7500 } }] },
     { id: "rd_26", tier: "small", realm: "any", minCh: 7, minLv: 15, title: "丹灵小满学写自己名字", text: "小满蘸着温热的灵泉在炉台写得歪歪扭扭，还给灰团画了个胖乎乎的圈当脑袋。",
       options: [{ text: "手把手教她写「炉天问道」", tag: "心情+20/心魔-18", eff: { mood: 20, demon: -18, exp: 160 } }, { text: "赏她一颗灵谷糖", tag: "炉灰+3/丹毒-1", eff: { items: { "HUI-01": 3 }, toxin: -1 } }] },
-    { id: "rd_27", tier: "small", realm: "神界", minCh: 37, minLv: 230, title: "混沌神雷前夜", text: "终战将至，全队围坐神国小院煮着青芜灵谷粥。苏青梧笑问：“成主宰以后，第一道天条打算写什么？”",
+    { id: "rd_27", tier: "small", realm: "神界", minCh: 37, minLv: 230, title: "混沌神雷前夜", text: "终战将至，全队围坐神国小院煮着青云灵谷粥。苏青梧笑问：“成主宰以后，第一道天条打算写什么？”",
       options: [{ text: "「从此世间再无废籍」", tag: "全属性/心魔归零", eff: { demon: -100, body: { 筋骨: 10, 神魂: 10 }, exp: 10000 } }, { text: "「先放十天假喝粥」", tag: "气血灵力全满/心情+", eff: { hpPct: 1, qiPct: 1, mood: 25, exp: 6000 } }] },
     { id: "rd_28", tier: "small", realm: "any", minCh: 30, minLv: 154, title: "茶楼说书人的新段子", text: "下界茶楼竟已改口讲起《炉天问道》，说一位杂灵根少年踢翻破炉，一路烧穿了伪仙尊的凌霄宝殿！",
       options: [{ text: "笑掷一锭碎灵石打赏", tag: "功德+8/声望", eff: { merit: 8, stones: -5, exp: 120 } }, { text: "坐后排静静听完", tag: "悟性+1/心魔-12", eff: { insight: 1, demon: -12 } }] }

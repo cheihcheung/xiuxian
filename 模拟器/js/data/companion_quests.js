@@ -26,10 +26,10 @@ BMYL.CompanionQuests = {
     name: "桑禾",
     perk: "灵田产量+ / 回血+",
     stages: [
-      { stage: 1, title: "古树红绳",   minLv: 2,  costStones: 4,   reward: { exp: 90, items: { "CAO-001": 4, "HUI-01": 2 } }, text: "青芜后山风凉，桑禾给枯萎的古赤檀系上新红绳：“只要还记得浇水，它就一定会再发芽。”" },
+      { stage: 1, title: "古树红绳",   minLv: 2,  costStones: 4,   reward: { exp: 90, items: { "CAO-001": 4, "HUI-01": 2 } }, text: "青云后山风凉，桑禾给枯萎的古赤檀系上新红绳：“只要还记得浇水，它就一定会再发芽。”" },
       { stage: 2, title: "炉灰盘田",   minLv: 12, costStones: 20,  reward: { exp: 320, items: { "HUI-04": 2, "HUI-05": 1 } }, text: "她笑着捧起太清炉灰撒进废土，不出十日，一片嫩绿灵田生机盎然。" },
       { stage: 3, title: "四灵呼应",   minLv: 55, costStones: 110, reward: { exp: 3800, dao: { 容: 0.6 }, merit: 10 }, text: "赤檀鹿鸣与浮光潮生同时响应，桑禾轻轻拉住你的袖角：“这次再也不用怕守不住祠堂了。”" },
-      { stage: 4, title: "生机共主",   minLv: 140,costStones: 320, reward: { exp: 62000, body: { 丹田: 30 }, items: { "MYTH-P3000": 1 } }, text: "三界灵脉因她重焕翠绿，桑禾递来一杯温热灵茶：“打完仗，记得回青芜院吃饭呀。”" }
+      { stage: 4, title: "生机共主",   minLv: 140,costStones: 320, reward: { exp: 62000, body: { 丹田: 30 }, items: { "MYTH-P3000": 1 } }, text: "三界灵脉因她重焕翠绿，桑禾递来一杯温热灵茶：“打完仗，记得回青云院吃饭呀。”" }
     ]
   },
   xie: {
